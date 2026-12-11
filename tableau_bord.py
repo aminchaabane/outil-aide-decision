@@ -223,13 +223,13 @@ def _plans(pa, pb):
 
 def page_tableau(ctx):
     D_RES, D_DONNEES, PLEIN = ctx["D_RES"], ctx["D_DONNEES"], ctx["PLEIN"]
-    st.header(tr("6. Tableau de bord"))
+    st.header(tr("Tableau de bord"))
     st.caption(tr("Indicateurs et analyses du mémoire de Y. Hamouda (chapitres 5 à 7 : tableaux 6.4, 6.5 et 7.4, "
                   "figures 6.9 à 6.14, 7.11 et 7.12), recalculés à partir des plans produits par le modèle. "
                   "Comparez deux plans, par exemple Min-coût et Min-durée comme dans le mémoire."))
     runs = _executions(D_RES)
     if not runs:
-        st.info(tr("Aucun plan calculé. Lancez le modèle à l'étape 3 (idéalement une fois en Min-coût et une "
+        st.info(tr("Aucun plan calculé. Lancez le modèle dans EXPLORE › « Lancer le modèle » (idéalement une fois en Min-coût et une "
                    "fois en Min-durée)."))
         return
     st.markdown("**Plan A**")
@@ -498,8 +498,8 @@ def page_tableau(ctx):
         fig.update_xaxes(gridcolor=GRIS)
         fig.update_yaxes(gridcolor=GRIS)
         st.plotly_chart(fig, **PLEIN)
-        st.caption(tr("Comme les figures 6.14 et 7.12. Pour tracer un front de Pareto (section 5.4), lancez à "
-                      "l'étape 3 les variantes « sous contrainte » avec plusieurs valeurs de ε entre les deux "
+        st.caption(tr("Comme les figures 6.14 et 7.12. Pour tracer un front de Pareto (section 5.4), lancez dans "
+                      "EXPLORE › « Lancer le modèle » les variantes « sous contrainte » avec plusieurs valeurs de ε entre les deux "
                       "extrêmes : chaque plan de base s'ajoute à ce graphique et la ligne relie les plans non dominés."))
 
     # 8. Enseignements ------------------------------------------------------------

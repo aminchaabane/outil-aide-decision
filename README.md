@@ -31,21 +31,27 @@ so the deployed app starts with no results: run a "Quick test" in step 3 first. 
 want to keep. A long run can also be interrupted when the app sleeps; run "Standard" or "Thorough" efforts
 locally.
 
-## The six steps
+## Layout: BUILD · EXPLORE · ANALYZE
 
-| Step | What you do there |
-|---|---|
-| **1. Input data** | Choose or import an Excel instance and edit its sheets by domain: sites and deadlines, suppliers and materials (delivery schedule with chart), factory, transport (fleet, travel times), assembly (modes, resources), **network (latitude and longitude of each node, with a map preview, saved in the `coordonnees_noeuds` sheet that the model ignores)**. Save under a new name: the original is never overwritten. |
-| **2. Disruption scenarios** | Build a library of disruptions: supplier delay, unreliable supplier, partial delivery, buffer stock, factory capacity loss, crew loss, longer trips, unavailable vehicle, site storage capacity, deadline shift. Sensitivity series in one go (e.g. delays 10; 20; 40; 80, optionally crossed with buffer stocks). |
-| **3. Run the model** | Choose the objective (min duration, min cost, or one under a constraint on the other), the computing effort, seeds, free or fastest assembly modes, and replanning. The run continues in the background. |
-| **4. Results** | Indicators, base plan vs disrupted plan without replanning (absorption) vs with replanning (adaptation), value of replanning, Gantt chart, completion by site, comparison between runs, Excel export. |
-| **5. Network map** | Suppliers → factory → sites in a **3D view with icons** (buildings rise with assembly progress, trucks on the road) or a 2D view, with a period slider. Works without results ("network only"). |
-| **6. Dashboard** | Indicators and analyses from the thesis (tables 6.4, 6.5, 7.4; figures 6.9 to 6.14, 7.11, 7.12): cost items, production batches, trips, assembly modes, critical resources, material stocks, duration–cost space and non-dominated plans, with plan A / plan B comparison. |
+A top bar shows the tool, the current instance (project) and a **▶ Run** button. The left menu is grouped
+into three sections:
+
+| Section | Page | What you do there |
+|---|---|---|
+| **BUILD** | Input tables | List of the instance sheets by domain with row counts and a filter; table editor with **Add row, Duplicate, Delete, Import (CSV/Excel), Export (CSV), Validate** (empty cells, duplicates, negative values, unknown sites/modules/vehicles); save the instance under a new name (the original is never overwritten). |
+| | Network (coordinates) | Latitude and longitude of each node with a map preview and **Geocode** (OpenStreetMap Nominatim, Internet needed). |
+| | Disruption scenarios | Supplier delay, unreliable supplier, partial delivery, buffer stock, capacity or crew loss, longer trips, unavailable vehicle, site storage, deadline shift; sensitivity series in one go. |
+| **EXPLORE** | Run the model (**Launch Pad**) | New run: model (4 GA-SSGS variants) with **Options** (quick / standard / thorough preset, population, generations, seeds, assembly modes), optional **existing base plan** to replan from without re-optimising it, **model horizon**, **scenario checklist** with Select all and Search, summary with estimated time, **Run** button. |
+| | Run monitor | Progress of the current run and the list of all runs. |
+| **ANALYZE** | Output tables | Indicators, scenario comparison, value of replanning, Gantt chart, completion by site, full tables, Excel export, comparison between runs. |
+| | Network map | 3D view with icons (buildings rise with assembly progress, trucks on the road) or 2D view, with a period slider. |
+| | Dashboard | Indicators and analyses from the thesis, comparing plan A and plan B. |
 
 ## Folder layout
 
 ```
 app.py               main file (interface)
+.streamlit/config.toml  colour theme
 i18n.py              French / English translation (dictionary of displayed texts)
 carte.py, carte3d.py network map (2D and 3D) and coordinate editor
 tableau_bord.py      dashboard page

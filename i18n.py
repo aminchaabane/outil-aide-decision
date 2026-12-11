@@ -29,6 +29,19 @@ def tr(texte, **kw):
     return t.format(**kw) if kw else t
 
 
+def choix_memo(fn, label, options, memo, index=0, **kw):
+    """Menu (selectbox / radio) dont les libellés traduits se mettent à jour au changement de langue.
+
+    La valeur choisie est mémorisée dans st.session_state[memo] ; la clé du widget dépend de la langue,
+    ce qui force Streamlit à redessiner les options traduites sans perdre le choix."""
+    options = list(options)
+    cur = st.session_state.get(memo)
+    idx = options.index(cur) if cur in options else index
+    v = fn(label, options, index=idx, key=f"_{memo}_{langue()}", **kw)
+    st.session_state[memo] = v
+    return v
+
+
 def tr_etape(texte):
     """Étape de calcul écrite par moteur.py (« Graine 1 : plan de base (min_time) »)."""
     if langue() != "en" or not texte:
@@ -210,8 +223,8 @@ EN = {
 
     # --- 3. lancer
     "L'instance a des modifications non enregistrées : le modèle utilisera le fichier enregistré. "
-    "Enregistrez-la d'abord (étape 1).":
-        "The instance has unsaved changes: the model will use the saved file. Save it first (step 1).",
+    "Enregistrez-la d'abord (BUILD › « Tables d'entrée »).":
+        "The instance has unsaved changes: the model will use the saved file. Save it first (BUILD › \"Input tables\").",
     "Objectif": "Objective",
     "Variante du modèle": "Model variant",
     "Minimiser la durée (avec calendrier de livraisons)": "Minimise duration (with delivery schedule)",
@@ -248,7 +261,7 @@ EN = {
     "Durées indicatives sur l'instance 10 sites avec calendrier de livraisons (≈ 0,5 s par décodage).":
         "Indicative times on the 10-site instance with delivery schedule (≈ 0.5 s per decoding).",
     "Scénarios": "Scenarios",
-    "Scénarios de scen_B.xlsx (modifiables à l'étape 2).": "Scenarios from scen_B.xlsx (editable in step 2).",
+    "Scénarios de scen_B.xlsx (modifiables dans BUILD › « Scénarios »).": "Scenarios from scen_B.xlsx (editable in BUILD › \"Scenarios\").",
     "Exclus (perturbations de livraison) : ": "Excluded (delivery disruptions): ",
     "Scénarios à évaluer (vide = plan de base seulement)": "Scenarios to evaluate (empty = base plan only)",
     "Replanifier après chaque perturbation (comparer absorption et adaptation)":
@@ -264,18 +277,19 @@ EN = {
     " + {k} réoptimisations": " + {k} re-optimisations",
     "Nom de l'exécution": "Run name",
     "Lancer": "Run",
-    "Calcul lancé. Il continue même si vous fermez la page ; suivez-le ci-dessous ou à l'étape 4.":
-        "Run started. It continues even if you close the page; follow it below or in step 4.",
+    "Calcul lancé. Il continue même si vous fermez la page ; suivez-le ci-dessous ou dans EXPLORE › « Suivi des exécutions ».":
+        "Run started. It continues even if you close the page; follow it below or in EXPLORE › \"Run monitor\".",
     "Démarrage…": "Starting…",
     "Suivi : {ex}": "Progress: {ex}",
     "{etape} · génération {g}/{n} · {m:.1f} min": "{etape} · generation {g}/{n} · {m:.1f} min",
     "Arrêter le calcul": "Stop the run",
-    "Terminé en {m:.1f} min. Voir l'étape 4 « Résultats ».": "Finished in {m:.1f} min. See step 4 \"Results\".",
+    "Terminé en {m:.1f} min. Voir ANALYZE › « Tables de résultats ».":
+        "Finished in {m:.1f} min. See ANALYZE › \"Output tables\".",
     "Statut : {s} {err}": "Status: {s} {err}",
     "Journal du modèle": "Model log",
 
     # --- 4. résultats
-    "Aucun résultat pour l'instant. Lancez le modèle à l'étape 3.": "No results yet. Run the model in step 3.",
+    "Aucun résultat pour l'instant. Lancez le modèle dans EXPLORE › « Lancer le modèle ».": "No results yet. Run the model in EXPLORE › \"Run the model\".",
     "En cours : ": "Running: ",
     "Exécution": "Run",
     "{mod} · instance {inst} · pop {pop}, {gen} générations, graines {gr} · modes libres : {ml} · "
@@ -356,15 +370,15 @@ EN = {
     "Afficher": "Show",
     "Flux d'un plan calculé": "Flows of a computed plan",
     "Réseau seul (données de l'instance)": "Network only (instance data)",
-    "Aucun plan calculé : lancez le modèle (étape 3) ou affichez le réseau seul.":
-        "No computed plan: run the model (step 3) or show the network only.",
+    "Aucun plan calculé : lancez le modèle (EXPLORE › « Lancer le modèle ») ou affichez le réseau seul.":
+        "No computed plan: run the model (EXPLORE › \"Run the model\") or show the network only.",
     "Coordonnées des nœuds": "Node coordinates",
-    "Pour les modifier : étape 1 « Données d'entrée », domaine « Réseau (coordonnées) ».":
-        "To edit them: step 1 \"Input data\", domain \"Network (coordinates)\".",
+    "Pour les modifier : BUILD › « Réseau (coordonnées) ».":
+        "To edit them: BUILD › \"Network (coordinates)\".",
     "Coordonnées par défaut (hypothèses, région Montréal–Québec) : la carte illustre la structure du réseau, "
-    "pas les distances réelles. Modifiez-les à l'étape 1, domaine « Réseau (coordonnées) ».":
+    "pas les distances réelles. Modifiez-les dans BUILD › « Réseau (coordonnées) ».":
         "Default coordinates (assumptions, Montreal–Quebec City region): the map shows the network structure, "
-        "not real distances. Edit them in step 1, domain \"Network (coordinates)\".",
+        "not real distances. Edit them in BUILD › \"Network (coordinates)\".",
     "Période affichée (faire glisser pour suivre les flux dans le temps)":
         "Period shown (drag to follow the flows over time)",
     "Les flux affichés sont cumulés jusqu'à cette période ; les points sont les "
@@ -421,9 +435,9 @@ EN = {
     "Marge": "Slack",
     # éditeur de coordonnées
     "Localisation de chaque nœud du réseau (usine, fournisseurs de matières, sites de montage), "
-    "utilisée par la carte (étape 5). Le modèle n'utilise pas ces coordonnées : il travaille avec "
+    "utilisée par la carte (ANALYZE › « Carte du réseau »). Le modèle n'utilise pas ces coordonnées : il travaille avec "
     "les temps de trajet de la feuille travel_times.":
-        "Location of each network node (factory, material suppliers, assembly sites), used by the map (step 5). "
+        "Location of each network node (factory, material suppliers, assembly sites), used by the map (ANALYZE › \"Network map\"). "
         "The model does not use these coordinates: it works with the travel times of the travel_times sheet.",
     "L'instance ne contient pas encore de coordonnées. Les valeurs proposées sont des "
     "**hypothèses plausibles** (région Montréal–Québec, usine à Drummondville, sites rangés du plus "
@@ -471,8 +485,8 @@ EN = {
         "Indicators and analyses from Y. Hamouda's thesis (chapters 5 to 7: tables 6.4, 6.5 and 7.4, figures "
         "6.9 to 6.14, 7.11 and 7.12), recomputed from the plans produced by the model. Compare two plans, for "
         "example Min-cost and Min-duration as in the thesis.",
-    "Aucun plan calculé. Lancez le modèle à l'étape 3 (idéalement une fois en Min-coût et une fois en Min-durée).":
-        "No computed plan. Run the model in step 3 (ideally once in Min-cost and once in Min-duration).",
+    "Aucun plan calculé. Lancez le modèle dans EXPLORE › « Lancer le modèle » (idéalement une fois en Min-coût et une fois en Min-durée).":
+        "No computed plan. Run the model in EXPLORE › \"Run the model\" (ideally once in Min-cost and once in Min-duration).",
     "**Plan B** (comparaison, facultatif)": "**Plan B** (comparison, optional)",
     "(aucun)": "(none)",
     "Min-durée": "Min-duration",
@@ -572,11 +586,11 @@ EN = {
     "Plans non dominés": "Non-dominated plans",
     "Espace durée–coût : archives du GA et plans de base": "Duration–cost space: GA archives and base plans",
     "Coût total C ($)": "Total cost C ($)",
-    "Comme les figures 6.14 et 7.12. Pour tracer un front de Pareto (section 5.4), lancez à l'étape 3 les "
+    "Comme les figures 6.14 et 7.12. Pour tracer un front de Pareto (section 5.4), lancez dans EXPLORE › « Lancer le modèle » les "
     "variantes « sous contrainte » avec plusieurs valeurs de ε entre les deux extrêmes : chaque plan de base "
     "s'ajoute à ce graphique et la ligne relie les plans non dominés.":
         "As in figures 6.14 and 7.12. To trace a Pareto front (section 5.4), run the \"constrained\" variants in "
-        "step 3 with several values of ε between the two extremes: each base plan is added to this chart and the "
+        "EXPLORE › \"Run the model\" with several values of ε between the two extremes: each base plan is added to this chart and the "
         "line joins the non-dominated plans.",
     "Texte généré automatiquement à partir des indicateurs, sur le modèle de la section 7.6.5 du mémoire. À "
     "vérifier et à nuancer avant toute citation.":
@@ -604,34 +618,154 @@ EN = {
         "- One plan dominates the other (shorter and cheaper): **{n}**. Check the parameters (seeds, generations) "
         "before comparing.",
     "- Poste « {lab} » : {d:+,.0f} $ (B − A).": "- \"{lab}\" item: {d:+,.0f} $ (B − A).",
+    # --- interface BUILD / EXPLORE / ANALYZE
+    "Modélisateur de chaîne hors site": "Off-site supply chain modeler",
+    "usine → transport → montage": "factory → transport → assembly",
+    "Aller à « Lancer le modèle »": "Go to \"Run the model\"",
+    "PROJET (INSTANCE)": "PROJECT (INSTANCE)",
+    "Tables d'entrée": "Input tables",
+    "Table d'entrée": "Input table",
+    "Scénarios de perturbation": "Disruption scenarios",
+    "Lancer le modèle": "Run the model",
+    "Suivi des exécutions": "Run monitor",
+    "Tables de résultats": "Output tables",
+    "Carte du réseau": "Network map",
+    "Carte du réseau et des flux": "Network and flow map",
+    "Tableau de bord": "Dashboard",
+    "Autres tables": "Other tables",
+    "Importer une instance": "Import an instance",
+    "Filtrer": "Filter",
+    "Taper pour filtrer": "Type to filter",
+    "Lignes sélectionnées (pour dupliquer ou supprimer)": "Selected rows (to duplicate or delete)",
+    "Choisir des numéros de ligne": "Choose row numbers",
+    "Ajouter": "Add row",
+    "Annuler": "Discard",
+    "Dupliquer": "Duplicate",
+    "Supprimer": "Delete",
+    "Importer": "Import",
+    "Exporter": "Export",
+    "Valider": "Validate",
+    "Géocoder": "Geocode",
+    "Coordonnées des nœuds : BUILD › Réseau": "Node coordinates: BUILD › Network",
+    "Remplacer la table par un fichier CSV ou Excel (mêmes colonnes)":
+        "Replace the table with a CSV or Excel file (same columns)",
+    "Remplacer la table": "Replace the table",
+    "Colonnes manquantes : ": "Missing columns: ",
+    "Lignes": "Rows",
+    "Colonnes": "Columns",
+    "Validation": "Validation",
+    "non validée": "not validated",
+    "aucun problème": "no issues",
+    "{n} avertissement(s)": "{n} warning(s)",
+    "modifiée, non enregistrée": "modified, not saved",
+    "La table est vide.": "The table is empty.",
+    "{n} cellule(s) vide(s) dans la colonne « {c} ».": "{n} empty cell(s) in column \"{c}\".",
+    "{n} ligne(s) en double.": "{n} duplicate row(s).",
+    "{n} valeur(s) négative(s) dans « {c} ».": "{n} negative value(s) in \"{c}\".",
+    "« {c} » : valeurs absentes de {r} : {v}": "\"{c}\": values not found in {r}: {v}",
+    "Aucun problème détecté.": "No issues found.",
+    "ENREGISTRER L'INSTANCE": "SAVE THE INSTANCE",
+    "Aucune exécution lancée pendant cette session.": "No run started during this session.",
+    "TOUTES LES EXÉCUTIONS": "ALL RUNS",
+    "Statut": "Status",
+    "Graines": "Seeds",
+    "Durée (min)": "Duration (min)",
+    "Terminé": "Finished",
+    "Arrêté": "Stopped",
+    "Erreur": "Error",
+    "Ouvrir les résultats de": "Open the results of",
+    "Ouvrir dans ANALYZE": "Open in ANALYZE",
+    "Géocoder : trouver la latitude et la longitude à partir du nom du lieu":
+        "Geocode: find latitude and longitude from the place name",
+    "Recherche chaque lieu sur OpenStreetMap (service Nominatim, connexion Internet requise, environ 1 seconde par "
+    "lieu). Le lieu cherché est le texte entre parenthèses du libellé (ex. « site1 (Victoriaville) » → "
+    "Victoriaville), sinon le libellé entier.":
+        "Looks up each place on OpenStreetMap (Nominatim service, Internet connection required, about 1 second "
+        "per place). The place searched is the text in brackets in the label (e.g. \"site1 (Victoriaville)\" → "
+        "Victoriaville), otherwise the whole label.",
+    "Nœuds à géocoder": "Nodes to geocode",
+    "Préciser la région (ajouté à chaque recherche)": "Region (added to each search)",
+    "introuvable": "not found",
+    "{n} nœud(s) géocodé(s). Vérifiez sur la carte, puis enregistrez les coordonnées dans l'instance.":
+        "{n} node(s) geocoded. Check them on the map, then save the coordinates in the instance.",
+    "Échec du géocodage : ": "Geocoding failed: ",
+    # --- Launch Pad
+    "Nouvelle exécution": "New run",
+    "Modèle": "Model",
+    "Options": "Options",
+    "Cherche le plan le plus court en respectant le calendrier de livraisons des matières.":
+        "Finds the shortest plan that respects the material delivery schedule.",
+    "Cherche le plan le moins coûteux en respectant le calendrier de livraisons des matières.":
+        "Finds the cheapest plan that respects the material delivery schedule.",
+    "Plan le plus court dont le coût ne dépasse pas ε (sans calendrier de livraisons).":
+        "Shortest plan whose cost does not exceed ε (no delivery schedule).",
+    "Plan le moins coûteux dont la durée ne dépasse pas ε (sans calendrier de livraisons).":
+        "Cheapest plan whose duration does not exceed ε (no delivery schedule).",
+    "(optimiser un nouveau plan de base)": "(optimise a new base plan)",
+    "Aucun plan de base réutilisable": "No reusable base plan",
+    "Pour repartir d’un plan existant (replanification sans réoptimiser le plan de base), lancez d’abord ce modèle "
+    "sur cette instance : les exécutions faites avec cette version enregistrent leur plan de base.":
+        "To start from an existing plan (replanning without re-optimising the base plan), first run this model on "
+        "this instance: runs made with this version store their base plan.",
+    "Un plan de base existant évite de le réoptimiser : seuls les scénarios sont évalués (et réoptimisés si la "
+    "replanification est cochée).":
+        "An existing base plan is not re-optimised: only the scenarios are evaluated (and re-optimised if "
+        "replanning is checked).",
+    "Horizon du modèle": "Model horizon",
+    "Horizon": "Horizon",
+    "Période de début": "Start period",
+    "Période de fin (horizon)": "End period (horizon)",
+    "Le modèle commence toujours à la période 1.": "The model always starts at period 1.",
+    "Tout sélectionner": "Select all",
+    "Rechercher": "Search",
+    "Aucun scénario : composez-en dans BUILD › « Scénarios ».": "No scenario: build some in BUILD › \"Scenarios\".",
+    "Résumé": "Summary",
+    "existant": "existing",
+    "à optimiser": "to optimise",
+    "graines": "seeds",
+    "générations": "generations",
+    "Optimisations à lancer": "Optimisations to run",
+    "Une par graine pour le plan de base, plus une par scénario et par graine avec replanification.":
+        "One per seed for the base plan, plus one per scenario and per seed with replanning.",
+    "Durée estimée : ≈ {m:.0f} min (≈ {s:.0f} s par optimisation, plus le décodage des scénarios).":
+        "Estimated time: ≈ {m:.0f} min (≈ {s:.0f} s per optimisation, plus scenario decoding).",
 }
 
 AIDE_FR = """
-**Démarche**
+**Organisation : trois sections, comme dans un modélisateur de chaîne logistique**
 
-1. **Données d'entrée** : choisir une instance Excel, modifier les feuilles (échéances des sites, calendrier
-   d'approvisionnement des fournisseurs, capacités d'usine, flotte de véhicules, temps de trajet, modes de
-   montage…) puis l'enregistrer sous un nouveau nom. L'instance d'origine n'est jamais écrasée.
-2. **Scénarios de perturbation** : composer une bibliothèque de perturbations (retard ou défaillance
-   fournisseur, perte de capacité, véhicule indisponible, trajets plus longs…). Le générateur crée une série de
-   sensibilité en une fois (ex. retard 10 ; 20 ; 40 ; 80, éventuellement croisé avec des stocks tampons).
-3. **Lancer le modèle** : choisir l'objectif (durée, coût, ou l'un sous contrainte de l'autre), l'effort de
-   calcul, les graines, les modes de montage et la replanification. Le calcul tourne en arrière-plan.
-4. **Résultats** : indicateurs, comparaison des scénarios, valeur de la replanification, Gantt
-   usine → transport → montage, dates de fin par site, comparaison entre exécutions, export Excel.
-5. **Carte du réseau** : fournisseurs → usine → sites, en vue 3D avec icônes (chantiers qui montent avec
-   l'avancement, camions en route) ou en vue 2D, avec l'épaisseur des liens selon les quantités livrées et
-   l'état de chaque site à la période choisie. Les coordonnées se modifient à l'étape 1, domaine
-   « Réseau (coordonnées) » (hypothèses par défaut).
-6. **Tableau de bord** : indicateurs et analyses du mémoire de Yassine (coûts par poste, lots et voyages par
-   module, horizons des phases, fins de montage et échéances, modes, ressources critiques, stocks de matières,
-   espace durée–coût et plans non dominés), avec comparaison de deux plans (ex. Min-coût et Min-durée).
+**BUILD (construire le modèle)**
+
+* **Tables d'entrée** : la liste à gauche regroupe les feuilles de l'instance par domaine (sites et échéances,
+  fournisseurs et matières, usine, transport, montage) avec leur nombre de lignes ; un filtre permet de
+  retrouver une table. À droite, l'éditeur de la table choisie et ses boutons : ajouter une ligne, dupliquer
+  ou supprimer les lignes sélectionnées, importer (CSV ou Excel), exporter (CSV), valider (cellules vides,
+  doublons, valeurs négatives, sites, modules ou véhicules inconnus). Enregistrer ensuite l'instance sous un
+  nouveau nom : l'original n'est jamais écrasé.
+* **Réseau (coordonnées)** : latitude et longitude de chaque nœud (usine, fournisseurs, sites), avec aperçu
+  sur carte et **géocodage** automatique à partir du nom des villes (OpenStreetMap, connexion Internet).
+* **Scénarios de perturbation** : retard ou défaillance fournisseur, perte de capacité, véhicule
+  indisponible, trajets plus longs… et séries de sensibilité en une fois.
+
+**EXPLORE (lancer les calculs)**
+
+* **Lancer le modèle** (Launch Pad, aussi accessible par le bouton ▶ de la barre du haut) : modèle et ses
+  options, plan de base réutilisable, horizon, scénarios à cocher ; objectif (durée, coût, ou
+  l'un sous contrainte de l'autre), effort de calcul, graines, modes de montage, replanification.
+* **Suivi des exécutions** : avancement du calcul en cours et liste de toutes les exécutions.
+
+**ANALYZE (analyser les résultats)**
+
+* **Tables de résultats** : indicateurs, comparaison des scénarios, valeur de la replanification, Gantt,
+  dates de fin par site, tables complètes et export Excel, comparaison entre exécutions.
+* **Carte du réseau** : vue 3D avec icônes (chantiers qui montent avec l'avancement, camions en route) ou
+  vue 2D, avec curseur de période.
+* **Tableau de bord** : indicateurs et analyses du mémoire de Yassine, avec comparaison de deux plans.
 
 **Les trois plans comparés pour chaque scénario**
 
 * *Plan de base* : optimisé sur les données nominales.
-* *Sans replanification (absorption)* : le même plan (mêmes priorités) décodé sur les données perturbées ;
-  le décodeur SSGS décale les activités sans nouvelle optimisation.
+* *Sans replanification (absorption)* : le même plan (mêmes priorités) décodé sur les données perturbées.
 * *Avec replanification (adaptation)* : nouvelle optimisation GA sur les données perturbées ; si le GA trouve
   pire que le plan existant, le plan existant est conservé.
 
@@ -644,31 +778,40 @@ feuilles et les fichiers de résultats restent identiques dans les deux langues.
 """
 
 AIDE_EN = """
-**Workflow**
+**Layout: three sections, as in a supply chain modelling tool**
 
-1. **Input data**: choose an Excel instance, edit its sheets (site deadlines, supplier delivery schedule,
-   factory capacities, vehicle fleet, travel times, assembly modes…) then save it under a new name. The
-   original instance is never overwritten.
-2. **Disruption scenarios**: build a library of disruptions (supplier delay or failure, capacity loss,
-   unavailable vehicle, longer trips…). The generator creates a sensitivity series in one go (e.g. delay
-   10; 20; 40; 80, optionally crossed with buffer stocks).
-3. **Run the model**: choose the objective (duration, cost, or one constrained by the other), the computing
-   effort, the seeds, the assembly modes and replanning. The run continues in the background.
-4. **Results**: indicators, scenario comparison, value of replanning, factory → transport → assembly Gantt
-   chart, completion dates by site, comparison between runs, Excel export.
-5. **Network map**: suppliers → factory → sites, in a 3D view with icons (construction sites that rise with
-   progress, trucks on the road) or a 2D view, with link widths following the quantities delivered and the
-   status of each site in the chosen period. Coordinates are edited in step 1, domain "Network
-   (coordinates)" (default assumptions).
-6. **Dashboard**: indicators and analyses from Yassine's thesis (cost items, batches and trips by module,
-   phase horizons, assembly ends and deadlines, modes, critical resources, material stocks, duration–cost
-   space and non-dominated plans), comparing two plans (e.g. Min-cost and Min-duration).
+**BUILD (build the model)**
+
+* **Input tables**: the list on the left groups the instance sheets by domain (sites and deadlines,
+  suppliers and materials, factory, transport, assembly) with their row counts; a filter helps find a
+  table. On the right, the editor of the selected table and its buttons: add a row, duplicate or delete the
+  selected rows, import (CSV or Excel), export (CSV), validate (empty cells, duplicates, negative values,
+  unknown sites, modules or vehicles). Then save the instance under a new name: the original is never
+  overwritten.
+* **Network (coordinates)**: latitude and longitude of each node (factory, suppliers, sites), with a map
+  preview and automatic **geocoding** from the city names (OpenStreetMap, Internet connection).
+* **Disruption scenarios**: supplier delay or failure, capacity loss, unavailable vehicle, longer trips…
+  and sensitivity series in one go.
+
+**EXPLORE (run the computations)**
+
+* **Run the model** (Launch Pad, also reachable with the ▶ button in the top bar): model and its options,
+  reusable base plan, horizon, scenario checklist; objective (duration, cost, or one
+  constrained by the other), computing effort, seeds, assembly modes, replanning.
+* **Run monitor**: progress of the current run and list of all runs.
+
+**ANALYZE (analyse the results)**
+
+* **Output tables**: indicators, scenario comparison, value of replanning, Gantt chart, completion dates by
+  site, full tables and Excel export, comparison between runs.
+* **Network map**: 3D view with icons (construction sites that rise with progress, trucks on the road) or
+  2D view, with a period slider.
+* **Dashboard**: indicators and analyses from Yassine's thesis, comparing two plans.
 
 **The three plans compared for each scenario**
 
 * *Base plan*: optimised on the nominal data.
-* *Without replanning (absorption)*: the same plan (same priorities) decoded on the disrupted data; the
-  SSGS decoder shifts activities without a new optimisation.
+* *Without replanning (absorption)*: the same plan (same priorities) decoded on the disrupted data.
 * *With replanning (adaptation)*: a new GA optimisation on the disrupted data; if the GA finds a worse plan
   than the existing one, the existing plan is kept.
 

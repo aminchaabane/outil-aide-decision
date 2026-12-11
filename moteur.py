@@ -122,7 +122,15 @@ class Execution:
         noms = list(dict.fromkeys(sc["scenario"])) if not sc.empty else []
         replan = c.get("replanification", True)
         graines = [int(g) for g in c["graines"]]
-        self.etat["nb_etapes"] = len(graines) * (1 + (len(noms) if replan else 0))
+        # plan de base repris d'une exécution précédente (même modèle, même instance) : pas de réoptimisation
+        genes_base = {}
+        if c.get("plan_base"):
+            with open(os.path.join(os.path.dirname(self.dossier), c["plan_base"], "plans.pkl"), "rb") as fb:
+                anciens = pickle.load(fb)
+            genes_base = {k[1]: v["genes"] for k, v in anciens.items() if k[0] == "BASE" and v.get("genes") is not None}
+            if not genes_base:
+                raise ValueError(f"Aucun plan de base réutilisable dans {c['plan_base']}")
+        self.etat["nb_etapes"] = len(graines) * ((0 if genes_base else 1) + (len(noms) if replan else 0)) or 1
 
         self.log(f"Modèle : {os.path.basename(c['modele'])} ({mod._objective})")
         self.log(f"Instance : {os.path.basename(c['instance'])} | horizon {mod.HORIZON} | "
@@ -131,11 +139,18 @@ class Execution:
 
         lignes, journal_p, plans = [], [], {}
         for g in graines:
-            self.etape(f"Graine {g} : plan de base ({mod._objective})")
             d0 = copy.deepcopy(base_data)
-            base, arch = optimiser(mod, d0, g)
+            if genes_base:
+                gb = genes_base.get(g, next(iter(genes_base.values())))
+                base, arch = rs.decode_genes(mod, d0, gb), None
+                self.log(f"Graine {g} : plan de base repris de {c['plan_base']} "
+                         f"T={base.schedule['raw_time']:.1f} C={base.schedule['raw_cost']:.0f}")
+            else:
+                self.etape(f"Graine {g} : plan de base ({mod._objective})")
+                base, arch = optimiser(mod, d0, g)
             lignes.append({"Scenario": "BASE", "Graine": g, "Plan": "base", **rs.kpis(base)})
             plans[("BASE", g, "base")] = self.extraire(base, d0, arch)
+            plans[("BASE", g, "base")]["genes"] = [float(x) for x in base.genes]
 
             for nom in noms:
                 data = copy.deepcopy(base_data)

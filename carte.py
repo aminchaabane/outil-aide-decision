@@ -8,13 +8,14 @@ donnees/coordonnees/<instance>.csv (le fichier de l'instance n'est pas touché).
 import json
 import os
 import pickle
+import time
 
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from i18n import tr, langue
+from i18n import tr, langue, choix_memo
 
 # Coordonnées par défaut (hypothèses plausibles, région Montréal–Québec)
 USINE_DEF = ("Usine", 45.8833, -72.4834, "Drummondville")
@@ -161,7 +162,7 @@ def editeur_coordonnees(f, chemin_instance, d_donnees, PLEIN):
     """Bloc de l'étape 1 : modifier la latitude et la longitude de chaque nœud du réseau."""
     coord, source = lire_coord(d_donnees, chemin_instance, f)
     st.caption(tr("Localisation de chaque nœud du réseau (usine, fournisseurs de matières, sites de montage), "
-                  "utilisée par la carte (étape 5). Le modèle n'utilise pas ces coordonnées : il travaille avec "
+                  "utilisée par la carte (ANALYZE › « Carte du réseau »). Le modèle n'utilise pas ces coordonnées : il travaille avec "
                   "les temps de trajet de la feuille travel_times."))
     if source == "defaut":
         st.warning(tr("L'instance ne contient pas encore de coordonnées. Les valeurs proposées sont des "
@@ -171,9 +172,13 @@ def editeur_coordonnees(f, chemin_instance, d_donnees, PLEIN):
         st.info(tr("Coordonnées reprises d'un enregistrement précédent (donnees/coordonnees/). Enregistrez-les dans "
                    "l'instance pour qu'elles voyagent avec le fichier Excel."))
     cle = "coord_ed_" + os.path.basename(chemin_instance)
+    geo = st.session_state.setdefault("coord_geo", {})
+    if cle in geo:
+        coord = geo[cle]
+    ver = st.session_state.setdefault("coord_ver", {}).get(cle, 0)
     c1, c2 = st.columns([3, 2])
     with c1:
-        ed = st.data_editor(coord, key=cle, hide_index=True, height=420, disabled=["noeud", "type"], **PLEIN,
+        ed = st.data_editor(coord, key=f"{cle}_{ver}", hide_index=True, height=420, disabled=["noeud", "type"], **PLEIN,
                             column_config={
                                 "noeud": st.column_config.TextColumn(tr("Nœud")),
                                 "type": st.column_config.TextColumn("Type"),
@@ -184,9 +189,49 @@ def editeur_coordonnees(f, chemin_instance, d_donnees, PLEIN):
                                                                      min_value=-180.0, max_value=180.0)})
         st.caption(tr("Astuce : dans Google Maps, un clic droit sur un lieu affiche « latitude, longitude »."))
     with c2:
-        fond = st.radio(tr("Fond"), list(STYLES_FOND), horizontal=True, key="carte_fond_ed",
+        fond = choix_memo(st.radio, tr("Fond"), STYLES_FOND, "carte_fond_ed", horizontal=True,
                         label_visibility="collapsed", format_func=tr)
         st.plotly_chart(carte_noeuds(ed, style=STYLES_FOND[fond]), **PLEIN)
+    with st.expander("🌐 " + tr("Géocoder : trouver la latitude et la longitude à partir du nom du lieu")):
+        st.caption(tr("Recherche chaque lieu sur OpenStreetMap (service Nominatim, connexion Internet requise, "
+                      "environ 1 seconde par lieu). Le lieu cherché est le texte entre parenthèses du libellé "
+                      "(ex. « site1 (Victoriaville) » → Victoriaville), sinon le libellé entier."))
+        g1, g2 = st.columns([3, 2])
+        choix = g1.multiselect(tr("Nœuds à géocoder"), list(ed["noeud"].astype(str)),
+                               default=list(ed["noeud"].astype(str)), key=f"geo_sel_{cle}_{ver}")
+        suffixe = g2.text_input(tr("Préciser la région (ajouté à chaque recherche)"), "Québec, Canada",
+                                key=f"geo_suf_{cle}")
+        if st.button("🌐 " + tr("Géocoder"), key=f"geo_go_{cle}", disabled=not choix):
+            new, echecs = ed.copy(), []
+            barre = st.progress(0.0)
+            for i, n_ in enumerate(choix):
+                ligne = new.index[new["noeud"].astype(str) == n_][0]
+                lieu = lieu_recherche(new.loc[ligne, "libelle"], n_)
+                try:
+                    r = geocoder(lieu + (", " + suffixe if suffixe.strip() else ""))
+                except Exception as e_:  # noqa: BLE001
+                    r, echecs = None, echecs + [f"{n_} ({lieu}) : {e_}"]
+                    if i == 0:
+                        break
+                if r:
+                    new.loc[ligne, "lat"], new.loc[ligne, "lon"] = r[0], r[1]
+                elif not echecs or not echecs[-1].startswith(n_):
+                    echecs.append(f"{n_} ({lieu}) : " + tr("introuvable"))
+                barre.progress((i + 1) / len(choix))
+                time.sleep(1.1)
+            n_ok = len(choix) - len(echecs)
+            if n_ok:
+                geo[cle] = new
+                st.session_state["coord_ver"][cle] = ver + 1
+                st.session_state["_geo_msg"] = tr("{n} nœud(s) géocodé(s). Vérifiez sur la carte, puis enregistrez "
+                                                  "les coordonnées dans l'instance.", n=n_ok)
+            if echecs:
+                st.session_state["_geo_err"] = tr("Échec du géocodage : ") + " ; ".join(echecs[:6])
+            st.rerun()
+    if st.session_state.get("_geo_msg"):
+        st.success(st.session_state.pop("_geo_msg"))
+    if st.session_state.get("_geo_err"):
+        st.warning(st.session_state.pop("_geo_err"))
     b1, b2, _ = st.columns([2, 2, 3])
     if b1.button(tr("Enregistrer les coordonnées dans cette instance"), type="primary"):
         manquant = ed[ed[["lat", "lon"]].isna().any(axis=1)]
@@ -210,9 +255,30 @@ def editeur_coordonnees(f, chemin_instance, d_donnees, PLEIN):
         ch = chemin_coord(d_donnees, chemin_instance)
         if os.path.exists(ch):
             os.remove(ch)
-        st.session_state.pop(cle, None)
+        geo.pop(cle, None)
+        st.session_state["coord_ver"][cle] = ver + 1
         st.rerun()
     return ed
+
+
+def lieu_recherche(libelle, noeud):
+    """Texte entre parenthèses du libellé (« site1 (Victoriaville) » → Victoriaville), sinon le libellé."""
+    lib = str(libelle) if libelle is not None and str(libelle) != "nan" else str(noeud)
+    if "(" in lib and ")" in lib:
+        return lib[lib.rindex("(") + 1:lib.rindex(")")].strip()
+    return lib
+
+
+def geocoder(lieu):
+    """Latitude et longitude d'un lieu via Nominatim (OpenStreetMap). Renvoie None si introuvable."""
+    import urllib.parse
+    import urllib.request
+    url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(
+        {"q": lieu, "format": "json", "limit": 1})
+    req = urllib.request.Request(url, headers={"User-Agent": "outil-aide-decision/1.0 (Streamlit app)"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        d = json.loads(r.read().decode("utf-8"))
+    return (float(d[0]["lat"]), float(d[0]["lon"])) if d else None
 
 
 def _interp(a, b, x):
@@ -220,18 +286,18 @@ def _interp(a, b, x):
 
 
 def page_carte(ctx):
-    st.header(tr("5. Carte du réseau et des flux"))
+    st.header(tr("Carte du réseau et des flux"))
     D_DONNEES, D_RES, CAT, L_PLAN, PLEIN = (ctx[k] for k in ("D_DONNEES", "D_RES", "CAT", "L_PLAN", "PLEIN"))
 
     fini = sorted([d for d in os.listdir(D_RES) if os.path.exists(os.path.join(D_RES, d, "plans.pkl"))],
                   key=lambda d: os.path.getmtime(os.path.join(D_RES, d)), reverse=True)
-    mode = st.radio(tr("Afficher"), ["Flux d'un plan calculé", "Réseau seul (données de l'instance)"],
-                    horizontal=True, index=0 if fini else 1, key="carte_mode", format_func=tr)
+    mode = choix_memo(st.radio, tr("Afficher"), ["Flux d'un plan calculé", "Réseau seul (données de l'instance)"],
+                      "carte_mode", horizontal=True, index=0 if fini else 1, format_func=tr)
 
     plan, instance_ch = None, None
     if mode.startswith("Flux"):
         if not fini:
-            st.info(tr("Aucun plan calculé : lancez le modèle (étape 3) ou affichez le réseau seul."))
+            st.info(tr("Aucun plan calculé : lancez le modèle (EXPLORE › « Lancer le modèle ») ou affichez le réseau seul."))
             st.stop()
         c0, c1, c2, c3 = st.columns([3, 2, 1, 2])
         run = c0.selectbox(tr("Exécution"), fini, index=fini.index(st.session_state["execution"])
@@ -255,10 +321,10 @@ def page_carte(ctx):
     coord, source = lire_coord(D_DONNEES, instance_ch, f)
     with st.expander("📍 " + tr("Coordonnées des nœuds")):
         st.dataframe(coord, hide_index=True, **PLEIN)
-        st.caption(tr("Pour les modifier : étape 1 « Données d'entrée », domaine « Réseau (coordonnées) »."))
+        st.caption(tr("Pour les modifier : BUILD › « Réseau (coordonnées) »."))
     if source == "defaut":
         st.caption("⚠️ " + tr("Coordonnées par défaut (hypothèses, région Montréal–Québec) : la carte illustre la "
-                              "structure du réseau, pas les distances réelles. Modifiez-les à l'étape 1, domaine "
+                              "structure du réseau, pas les distances réelles. Modifiez-les dans BUILD › "
                               "« Réseau (coordonnées) »."))
 
     pos = coord.set_index("noeud")[["lat", "lon", "libelle", "type"]]
@@ -307,9 +373,9 @@ def page_carte(ctx):
             etats[s_] = None
     STYLE = STYLES_FOND
     c_r, c_f = st.columns([1, 1])
-    rendu = c_r.radio(tr("Affichage"), ["Vue 3D avec icônes", "Vue 2D"], horizontal=True, key="carte_rendu",
+    rendu = choix_memo(c_r.radio, tr("Affichage"), ["Vue 3D avec icônes", "Vue 2D"], "carte_rendu", horizontal=True,
                       label_visibility="collapsed", format_func=tr)
-    fond = c_f.radio(tr("Fond"), list(STYLE), horizontal=True, key="carte_fond", label_visibility="collapsed",
+    fond = choix_memo(c_f.radio, tr("Fond"), STYLE, "carte_fond", horizontal=True, label_visibility="collapsed",
                      format_func=tr)
     if rendu == "Vue 3D avec icônes":
         from carte3d import deck_reseau, legende_html

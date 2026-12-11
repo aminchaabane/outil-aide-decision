@@ -23,21 +23,30 @@ quand ce sera possible ; l'outil fonctionne de la même façon.
 
 L'interface s'ouvre dans le navigateur (http://localhost:8501).
 
-## Les six étapes
+## Organisation de l'interface : BUILD · EXPLORE · ANALYZE
 
-| Étape | Ce qu'on y fait |
-|---|---|
-| **1. Données d'entrée** | Choisir ou importer une instance Excel. Modifier les feuilles, regroupées par domaine : sites et échéances, fournisseurs et matières (calendrier d'approvisionnement avec graphique), usine, transport (flotte, trajets), montage (modes, ressources), **réseau (latitude et longitude de chaque nœud, avec aperçu sur carte ; enregistrées dans la feuille `coordonnees_noeuds` de l'instance, que le modèle ignore)**. Enregistrer sous un nouveau nom : l'original n'est jamais écrasé. |
-| **2. Scénarios de perturbation** | Charger ou créer une bibliothèque (scen_A, scen_B…). Tableau modifiable avec menu des 10 types de perturbation. Générateur de **séries de sensibilité** : par ex. retard 10 ; 20 ; 40 ; 80, éventuellement croisé avec plusieurs stocks tampons. Vérification des cibles inconnues dans l'instance. |
-| **3. Lancer le modèle** | Objectif : min durée, min coût, min durée sous budget (C ≤ ε), min coût sous délai (T ≤ ε). Effort de calcul (préréglages), graines, horizon, modes de montage libres ou imposés, replanification oui/non, choix des scénarios. Le calcul tourne **en arrière-plan** (on peut fermer la page) avec barre d'avancement, journal et bouton d'arrêt. |
-| **4. Résultats** | Vue d'ensemble (T, C, faisabilité, décomposition des coûts, tableau par scénario), comparaison des scénarios (ΔT, ΔC, en valeur ou en %, absorption vs adaptation), **valeur de la replanification**, **Gantt interactif** de n'importe quel plan, dates de fin par site vs échéances, comparaison de plusieurs exécutions (ex. min durée vs min coût, instance d'origine vs modifiée), exports Excel. |
-| **5. Carte du réseau** | Fournisseurs → usine → sites sur une carte. Épaisseur des liens selon les quantités livrées, curseur de période pour suivre les flux dans le temps (véhicules en route, chargés ou à vide, et état de chaque site : pas commencé, en cours, terminé à temps ou en retard), tableau par site (livraisons, voyages, fin du montage, marge sur l'échéance). Deux affichages : **Vue 3D avec icônes** (par défaut : usine, fournisseurs d'acier et de béton, chantiers à venir, en cours avec grue ou terminés, camions chargés ou à vide ; chaque chantier est un bâtiment 3D qui monte avec l'avancement du montage, coloré selon son état ; clic droit + glisser pour tourner la vue) et **Vue 2D** (carte plane). Fonctionne aussi sans résultat (« réseau seul »). |
-| **6. Tableau de bord** | Indicateurs et analyses du mémoire de Yassine recalculés sur les plans du modèle, avec comparaison de deux plans (ex. Min-coût et Min-durée) : indicateurs clés et écarts (tableaux 6.4 et 7.4), coûts par poste (tableau 6.5), lots de production par module et horizons des phases (fig. 6.10 et 6.11), voyages par module et par véhicule (fig. 6.12), fins de montage et échéances, modes d'exécution (fig. 6.13), ressources critiques et stocks de matières (sections 5.3.4, 7.6.3, 7.6.4), espace durée–coût avec archives du GA et plans non dominés (fig. 6.14, 7.12), enseignements rédigés automatiquement (section 7.6.5). |
+Une barre en haut affiche l'outil, l'instance (le projet) et un bouton **▶ Lancer**. Le menu de gauche est
+regroupé en trois sections :
+
+| Section | Page | Ce qu'on y fait |
+|---|---|---|
+| **BUILD** | Tables d'entrée | Liste des feuilles de l'instance par domaine avec leur nombre de lignes et un filtre ; éditeur de la table avec **Ajouter, Dupliquer, Supprimer, Importer (CSV/Excel), Exporter (CSV), Valider** (cellules vides, doublons, valeurs négatives, sites/modules/véhicules inconnus) ; enregistrement sous un nouveau nom (l'original n'est jamais écrasé). |
+| | Réseau (coordonnées) | Latitude et longitude de chaque nœud avec aperçu sur carte et **Géocoder** (OpenStreetMap Nominatim, Internet requis). |
+| | Scénarios de perturbation | Retard ou défaillance fournisseur, livraison partielle, stock tampon, perte de capacité ou d'équipe, trajets plus longs, véhicule indisponible, stockage sur site, décalage d'échéance ; séries de sensibilité en une fois. |
+| **EXPLORE** | Lancer le modèle (**Launch Pad**) | Nouvelle exécution : modèle (4 variantes GA-SSGS) avec **Options** (préréglage rapide / standard / approfondi, population, générations, graines, modes de montage), **plan de base existant** facultatif pour replanifier sans le réoptimiser, **horizon du modèle**, **liste de scénarios à cocher** avec « Tout sélectionner » et recherche, résumé avec durée estimée, bouton **Lancer**. |
+| | Suivi des exécutions | Avancement du calcul en cours et liste de toutes les exécutions. |
+| **ANALYZE** | Tables de résultats | Indicateurs, comparaison des scénarios, valeur de la replanification, Gantt, fins par site, tables complètes, export Excel, comparaison entre exécutions. |
+| | Carte du réseau | Vue 3D avec icônes (chantiers qui montent avec l'avancement, camions en route) ou vue 2D, curseur de période. |
+| | Tableau de bord | Indicateurs et analyses du mémoire, comparaison plan A / plan B. |
+
+Un plan de base n'est réutilisable que s'il provient d'une exécution faite avec cette version (le moteur
+enregistre désormais son chromosome), avec le même modèle et la même instance.
 
 ## Organisation du dossier
 
 ```
 app.py               interface (fichier principal, aussi pour Streamlit Community Cloud)
+.streamlit/config.toml thème de couleurs
 i18n.py              traduction français / anglais (dictionnaire des textes affichés)
 README.md            présentation en anglais
 carte.py             page « Carte du réseau » et édition des coordonnées
