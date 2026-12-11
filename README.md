@@ -74,7 +74,9 @@ There are no ifcopenshell wheels for Python 3.8, so the geometry is computed **i
 by a small pure-Python STEP reader in `bim.py`. No extra dependency; works on Streamlit Community Cloud.
 Elements are linked to activities by the saved link table, else an `Activite` / `Activity` Pset property,
 else an automatic split (elements sorted by storey, spread over activities in proportion to required
-modules). Sample models are schematic buildings, not the real ones.
+modules). Sample models are plausible modular buildings generated from req_modules (floor panels → slabs, wall panels →
+façades with real IFC window openings and an entrance door, volumetric modules inside, foundations, gable
+roof); windows follow their wall's activity and the roof the last activity. They are not the real designs.
 
 ## Notes
 

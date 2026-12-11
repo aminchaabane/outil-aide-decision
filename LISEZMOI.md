@@ -111,8 +111,11 @@ Commencer par un test rapide, puis relancer en standard ou approfondi les scéna
   enregistrée, une propriété `Activite` / `Activity` dans un Pset de l'IFC, sinon une **répartition
   automatique** (éléments triés par étage, répartis sur les activités au prorata des modules requis). Pour une
   vraie maquette, ajouter un Pset `Activite` dans Revit/Archicad ou corriger la table dans BUILD.
-* **Maquettes d'exemple** : bâtiments schématiques (un bloc par unité de module requise, empilés dans l'ordre
-  des activités) ; ils illustrent la démarche, ce ne sont pas les vrais bâtiments.
+* **Maquettes d'exemple** : bâtiments modulaires IFC4 construits depuis req_modules : panneaux de plancher →
+  dalles d'étage, panneaux de mur → façades percées de fenêtres (vraies ouvertures IFC, porte d'entrée au
+  rez-de-chaussée), modules volumétriques et cellules à l'intérieur, plus fondations, toiture à deux pans et
+  pignons (Pset `Origine` = « architecture (ajouté) »). Fenêtres et porte suivent l'activité de leur mur, la
+  toiture la dernière activité. Ce sont des bâtiments plausibles, pas les vrais plans.
 * Testé sur un export Revit IFC2x3 (115 éléments). Les très grosses maquettes (> 50–100 Mo) chargent
   lentement, car le fichier est envoyé au navigateur.
 * Sur Streamlit Community Cloud, les fichiers importés disparaissent au redémarrage de l'application ;

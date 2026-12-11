@@ -370,9 +370,31 @@ def ordre_activites(f, site):
     return out
 
 
+def _categorie(module):
+    """Catégorie d'un module selon son nom : plancher, mur, toit, cellule (salle de bain) ou volumétrique."""
+    m = str(module).lower()
+    if "floor" in m or "slab" in m or "plancher" in m or "dalle" in m:
+        return "plancher"
+    if "roof" in m or "toit" in m:
+        return "toit"
+    if "wall" in m or "mur" in m or "facade" in m or "façade" in m:
+        return "mur"
+    if "toilet" in m or "pod" in m or "bath" in m or "salle" in m:
+        return "cellule"
+    return "volume"
+
+
 def generer_ifc(f, site, nom_projet="Projet modulaire", par_etage=8):
-    """Maquette IFC4 schématique d'un site : un élément par unité de module requise (req_modules),
-    posé dans l'ordre des activités ; Pset « GA_SSGS » (Site, Activite, Module, Unite) et quantités."""
+    """Maquette IFC4 d'un bâtiment modulaire pour un site, construite à partir de req_modules.
+
+    Chaque unité de module requise devient un élément : panneaux de plancher → dalles d'étage, panneaux de
+    mur → murs extérieurs (avec fenêtres, et la porte d'entrée au rez-de-chaussée, percés par de vraies
+    ouvertures IFC), modules volumétriques et cellules → modules dans l'enveloppe. S'y ajoutent les
+    éléments d'architecture nécessaires à un bâtiment complet : fondations, toiture à deux pans, pignons, et
+    l'enveloppe manquante si l'instance n'a pas de panneaux. Pset « GA_SSGS » : Site, Activite, Module,
+    Unite, Origine. Les fenêtres et la porte suivent l'activité de leur mur ; la toiture, la dernière
+    activité ; les fondations, la première."""
+    import math
     req = f["req_modules"]
     req = req[req["site"].astype(str) == site]
     lignes, n = [], [0]
@@ -389,9 +411,14 @@ def generer_ifc(f, site, nom_projet="Projet modulaire", par_etage=8):
         s = str(s).replace("'", "''")
         return "'" + "".join(c if ord(c) < 128 else "\\X2\\%04X\\X0\\" % ord(c) for c in s) + "'"
 
-    o = E("IFCCARTESIANPOINT((0.,0.,0.))")
+    def P3(x, y, z):
+        return E("IFCCARTESIANPOINT((%.3f,%.3f,%.3f))" % (x, y, z))
+
+    o = P3(0, 0, 0)
     dz, dx = E("IFCDIRECTION((0.,0.,1.))"), E("IFCDIRECTION((1.,0.,0.))")
+    dy = E("IFCDIRECTION((0.,1.,0.))")
     ax0 = E("IFCAXIS2PLACEMENT3D(%s,%s,%s)" % (o, dz, dx))
+    ax_x = E("IFCAXIS2PLACEMENT3D(%s,%s,%s)" % (o, dx, dy))  # extrusion selon X, profil dans le plan (Y, Z)
     ctx = E("IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-05,%s,$)" % ax0)
     body = E("IFCGEOMETRICREPRESENTATIONSUBCONTEXT('Body','Model',*,*,*,*,%s,$,.MODEL_VIEW.,$)" % ctx)
     u1 = E("IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.)")
@@ -409,75 +436,235 @@ def generer_ifc(f, site, nom_projet="Projet modulaire", par_etage=8):
 
     styles = {}
 
-    def style(module, rgb):
-        if module not in styles:
+    def style(nom, rgb, transp=0.0):
+        if nom not in styles:
             col = E("IFCCOLOURRGB($,%.3f,%.3f,%.3f)" % tuple(rgb))
-            sh = E("IFCSURFACESTYLESHADING(%s,0.)" % col)
-            styles[module] = E("IFCSURFACESTYLE(%s,.BOTH.,(%s))" % (S(module), sh))
-        return styles[module]
+            sh = E("IFCSURFACESTYLESHADING(%s,%.2f)" % (col, transp))
+            styles[nom] = E("IFCSURFACESTYLE(%s,.BOTH.,(%s))" % (S(nom), sh))
+        return styles[nom]
 
-    mods = list(dict.fromkeys(req["module"].astype(str)))
-    rgb_mod = {m: C_MODULES[i % len(C_MODULES)] for i, m in enumerate(mods)}
-    cols, rows, lx_s, ly_s, h_et = 4, 2, 6.2, 4.7, 3.3
-    etages, contenus = {}, {}
-
-    def etage(k):
-        if k not in etages:
-            pt = E("IFCCARTESIANPOINT((0.,0.,%.2f))" % (k * h_et))
-            pl = E("IFCLOCALPLACEMENT(%s,%s)" % (pl_bat, E("IFCAXIS2PLACEMENT3D(%s,$,$)" % pt)))
-            etages[k] = (E("IFCBUILDINGSTOREY(%s,$,%s,$,$,%s,$,$,.ELEMENT.,%.2f)" % (
-                G("etage", k), S("Niveau %d" % k if k else "Rez-de-chaussée"), pl, k * h_et)), pl)
-            contenus[k] = []
-        return etages[k]
-
-    def boite(parent_pl, x, y, z, lx, ly, lz):
-        pt = E("IFCCARTESIANPOINT((%.3f,%.3f,%.3f))" % (x, y, z))
-        pl = E("IFCLOCALPLACEMENT(%s,%s)" % (parent_pl, E("IFCAXIS2PLACEMENT3D(%s,$,$)" % pt)))
-        p2 = E("IFCAXIS2PLACEMENT2D(%s,$)" % E("IFCCARTESIANPOINT((0.,0.))"))
-        prof = E("IFCRECTANGLEPROFILEDEF(.AREA.,$,%s,%.3f,%.3f)" % (p2, lx, ly))
-        sol = E("IFCEXTRUDEDAREASOLID(%s,%s,%s,%.3f)" % (prof, ax0, dz, lz))
-        return pl, sol
-
-    def element(typ, enum, nom, otype, k, pl, sol, sty, props, vol, cle):
-        E("IFCSTYLEDITEM(%s,(%s),$)" % (sol, sty))
-        rep = E("IFCSHAPEREPRESENTATION(%s,'Body','SweptSolid',(%s))" % (body, sol))
-        pds = E("IFCPRODUCTDEFINITIONSHAPE($,$,(%s))" % rep)
-        el = E("%s(%s,$,%s,$,%s,%s,%s,$,%s)" % (typ, G("el", *cle), S(nom), S(otype), pl, pds, enum))
-        contenus[k].append(el)
-        pv = [E("IFCPROPERTYSINGLEVALUE(%s,$,IFCLABEL(%s),$)" % (S(a), S(b))) for a, b in props]
-        ps = E("IFCPROPERTYSET(%s,$,'GA_SSGS',$,(%s))" % (G("ps", *cle), ",".join(pv)))
-        E("IFCRELDEFINESBYPROPERTIES(%s,$,$,$,(%s),%s)" % (G("rp", *cle), el, ps))
-        qv = E("IFCQUANTITYVOLUME('NetVolume',$,$,%.3f,$)" % vol)
-        qs = E("IFCELEMENTQUANTITY(%s,$,'Qto_GA_SSGS',$,$,(%s))" % (G("qs", *cle), qv))
-        E("IFCRELDEFINESBYPROPERTIES(%s,$,$,$,(%s),%s)" % (G("rq", *cle), el, qs))
-
+    # ---------------- programme : unités de modules dans l'ordre des activités ----------------
     acts = ordre_activites(f, site)
     act_mod = {a: [] for a in acts}
     for _, l in req.iterrows():
         act_mod.setdefault(str(l["activity"]), []).append((str(l["module"]), int(l["quantity"])))
-    slot = 0
-    W, D = cols * lx_s, rows * ly_s
+    unites = []  # (activité, module, n° d'unité, catégorie)
     for a in acts:
-        if not act_mod.get(a):
-            if slot == 0 and not any(x for x in contenus.values()):  # première activité sans module : fondations
-                _, pl0 = etage(0)
-                pl, sol = boite(pl0, W / 2 - lx_s / 2, D / 2 - ly_s / 2, -0.6, W + 0.6, D + 0.6, 0.6)
-                element("IFCFOOTING", ".PAD_FOOTING.", "Fondations", "Fondations", 0, pl, sol,
-                        style("Fondations", [0.55, 0.55, 0.55]),
-                        [("Site", site), ("Activite", a), ("Module", "—"), ("Unite", "1")],
-                        (W + 0.6) * (D + 0.6) * 0.6, (a, "fond"))
-            continue
-        for mod, q in act_mod[a]:
+        for mod, q in act_mod.get(a, []):
             for u in range(q):
-                k, r = divmod(slot, cols * rows)
-                cx, cy = (r % cols) * lx_s, (r // cols) * ly_s
-                typ, enum, lx, ly, lz, ox, oy = _forme(mod)
-                _, plk = etage(k)
-                pl, sol = boite(plk, cx + ox, cy + oy, 0.0, lx, ly, lz)
-                element(typ, enum, "%s-%d" % (mod, u + 1), mod, k, pl, sol, style(mod, rgb_mod[mod]),
-                        [("Site", site), ("Activite", a), ("Module", mod), ("Unite", str(u + 1))],
-                        lx * ly * lz, (a, mod, u))
-                slot += 1
+                unites.append((a, mod, u + 1, _categorie(mod)))
+    par_cat = {c: [x for x in unites if x[3] == c] for c in ("plancher", "mur", "toit", "cellule", "volume")}
+    mods = list(dict.fromkeys(x[1] for x in unites))
+    rgb_mod = {m: C_MODULES[i % len(C_MODULES)] for i, m in enumerate(mods)}
+    premiere = acts[0] if acts else "—"
+    derniere = acts[-1] if acts else "—"
+
+    # ---------------- gabarit du bâtiment ----------------
+    cols, rows = 4, 2
+    lx_s, ly_s, h_et, ep, ep_dalle = 6.2, 4.7, 3.3, 0.3, 0.3
+    W, D = cols * lx_s + 2 * ep, rows * ly_s + 2 * ep
+    vol = par_cat["volume"] + par_cat["cellule"]
+    n_et = max(1, int(math.ceil(len(vol) / float(cols * rows)))) if vol else \
+        max(1, int(math.ceil(len(par_cat["plancher"]) / 4.0)))
+
+    def repartir(liste):
+        """Répartit une liste d'unités sur les étages, dans l'ordre."""
+        out = {k: [] for k in range(n_et)}
+        for i, x in enumerate(liste):
+            out[min(n_et - 1, i * n_et // max(len(liste), 1))].append(x)
+        return out
+
+    vol_et = {k: vol[k * cols * rows:(k + 1) * cols * rows] for k in range(n_et)}
+    pl_et, mur_et = repartir(par_cat["plancher"]), repartir(par_cat["mur"])
+
+    def act_etage(k):
+        """Activité « de référence » d'un étage pour les éléments ajoutés (premier module posé à cet étage)."""
+        for lst in (pl_et[k], vol_et.get(k, []), mur_et[k]):
+            if lst:
+                return lst[0][0]
+        return premiere
+
+    etages, contenus = {}, {}
+
+    def etage(k):
+        if k not in etages:
+            pt = P3(0, 0, k * h_et)
+            pl = E("IFCLOCALPLACEMENT(%s,%s)" % (pl_bat, E("IFCAXIS2PLACEMENT3D(%s,$,$)" % pt)))
+            nom = "Niveau %d" % k if k else "Rez-de-chaussée"
+            if k == n_et:
+                nom = "Comble et toiture"
+            etages[k] = (E("IFCBUILDINGSTOREY(%s,$,%s,$,$,%s,$,$,.ELEMENT.,%.2f)" % (
+                G("etage", k), S(nom), pl, k * h_et)), pl)
+            contenus[k] = []
+        return etages[k]
+
+    def placement(parent_pl, x, y, z):
+        return E("IFCLOCALPLACEMENT(%s,%s)" % (parent_pl, E("IFCAXIS2PLACEMENT3D(%s,$,$)" % P3(x, y, z))))
+
+    def boite(lx, ly, lz):
+        """Solide extrudé : rectangle lx × ly centré sur l'origine locale, hauteur lz."""
+        p2 = E("IFCAXIS2PLACEMENT2D(%s,$)" % E("IFCCARTESIANPOINT((0.,0.))"))
+        prof = E("IFCRECTANGLEPROFILEDEF(.AREA.,$,%s,%.3f,%.3f)" % (p2, lx, ly))
+        return E("IFCEXTRUDEDAREASOLID(%s,%s,%s,%.3f)" % (prof, ax0, dz, lz))
+
+    def prisme(points, longueur):
+        """Profil polygonal dans le plan (Y, Z), extrudé selon X."""
+        pts = [E("IFCCARTESIANPOINT((%.3f,%.3f))" % p) for p in points]
+        poly = E("IFCPOLYLINE((%s))" % ",".join(pts + [pts[0]]))
+        prof = E("IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,%s)" % poly)
+        return E("IFCEXTRUDEDAREASOLID(%s,%s,%s,%.3f)" % (prof, ax_x, dz, longueur))
+
+    def forme(sol, sty):
+        E("IFCSTYLEDITEM(%s,(%s),$)" % (sol, sty))
+        rep = E("IFCSHAPEREPRESENTATION(%s,'Body','SweptSolid',(%s))" % (body, sol))
+        return E("IFCPRODUCTDEFINITIONSHAPE($,$,(%s))" % rep)
+
+    def psets(el, cle, a, module, unite, origine, vol_m3):
+        pv = [E("IFCPROPERTYSINGLEVALUE(%s,$,IFCLABEL(%s),$)" % (S(x), S(y)))
+              for x, y in (("Site", site), ("Activite", a), ("Module", module), ("Unite", unite),
+                           ("Origine", origine))]
+        ps = E("IFCPROPERTYSET(%s,$,'GA_SSGS',$,(%s))" % (G("ps", *cle), ",".join(pv)))
+        E("IFCRELDEFINESBYPROPERTIES(%s,$,$,$,(%s),%s)" % (G("rp", *cle), el, ps))
+        if vol_m3:
+            qv = E("IFCQUANTITYVOLUME('NetVolume',$,$,%.3f,$)" % vol_m3)
+            qs = E("IFCELEMENTQUANTITY(%s,$,'Qto_GA_SSGS',$,$,(%s))" % (G("qs", *cle), qv))
+            E("IFCRELDEFINESBYPROPERTIES(%s,$,$,$,(%s),%s)" % (G("rq", *cle), el, qs))
+
+    def element(k, typ, attrs_fin, nom, otype, pl, pds, a, module, unite, origine, vol_m3, cle):
+        el = E("%s(%s,$,%s,$,%s,%s,%s,$,%s)" % (typ, G("el", *cle), S(nom), S(otype), pl, pds, attrs_fin))
+        contenus[k].append(el)
+        psets(el, cle, a, module, unite, origine, vol_m3)
+        return el
+
+    MOD, AJ = "module du modèle", "architecture (ajouté)"
+    st_mur = style("Façade", [0.87, 0.84, 0.77])
+    st_dalle = style("Dalle", [0.72, 0.72, 0.74])
+    st_vitre = style("Vitrage", [0.55, 0.74, 0.90], 0.45)
+    st_porte = style("Porte", [0.42, 0.28, 0.18])
+    st_toit = style("Toiture", [0.42, 0.20, 0.16])
+    st_fond = style("Fondations", [0.55, 0.55, 0.55])
+
+    # ---------------- fondations ----------------
+    _, pl0 = etage(0)
+    pl = placement(pl0, W / 2, D / 2, -0.8)
+    element(0, "IFCFOOTING", ".STRIP_FOOTING.", "Fondations", "Fondations", pl,
+            forme(boite(W + 0.8, D + 0.8, 0.8), st_fond), premiere, "—", "1", AJ, (W + .8) * (D + .8) * .8,
+            ("fond",))
+
+    for k in range(n_et):
+        _, plk = etage(k)
+        # ---- dalles (panneaux de plancher) : bandes selon X ----
+        dalles = pl_et[k] or [(act_etage(k), None, 1, "plancher")]
+        nb = len(dalles)
+        larg = (W - 2 * ep) / nb
+        for i, (a, mod, u, _c) in enumerate(dalles):
+            x = ep + larg * (i + 0.5)
+            pl = placement(plk, x, D / 2, 0.0)
+            sty = st_dalle
+            element(k, "IFCSLAB", ".FLOOR.", "%s-%d" % (mod, u) if mod else "Dalle N%d" % k,
+                    mod or "Dalle", pl, forme(boite(larg - 0.02, D - 2 * ep, ep_dalle), sty), a, mod or "—",
+                    str(u), MOD if mod else AJ, larg * (D - 2 * ep) * ep_dalle, ("dalle", k, i))
+        # ---- modules volumétriques et cellules ----
+        for i, (a, mod, u, cat) in enumerate(vol_et.get(k, [])):
+            cx = ep + (i % cols + 0.5) * lx_s
+            cy = ep + (i // cols + 0.5) * ly_s
+            if cat == "cellule":
+                lx, ly = 2.4, 2.4
+                cx, cy = cx - lx_s / 2 + 1.5, cy - ly_s / 2 + 1.5
+            else:
+                lx, ly = lx_s - 0.3, ly_s - 0.3
+            lz = h_et - ep_dalle - 0.15
+            pl = placement(plk, cx, cy, ep_dalle)
+            element(k, "IFCBUILDINGELEMENTPROXY", ".ELEMENT.", "%s-%d" % (mod, u), mod, pl,
+                    forme(boite(lx, ly, lz), style(mod, rgb_mod[mod])), a, mod, str(u), MOD, lx * ly * lz,
+                    ("vol", k, i))
+        # ---- murs extérieurs (panneaux de mur), avec fenêtres et porte ----
+        murs = mur_et[k]
+        cotes = [("S", W), ("E", D), ("N", W), ("O", D)]
+        perim = 2 * (W + D)
+        if murs:
+            nb_cote = [max(1, int(round(len(murs) * L / perim))) for _, L in cotes]
+            while sum(nb_cote) > len(murs) and max(nb_cote) > 1:
+                nb_cote[nb_cote.index(max(nb_cote))] -= 1
+            while sum(nb_cote) < len(murs):
+                nb_cote[[0, 2, 1, 3][sum(nb_cote) % 4]] += 1
+        else:
+            nb_cote = [1, 1, 1, 1]
+        it = iter(murs)
+        for c, ((cote, L), nbc) in enumerate(zip(cotes, nb_cote)):
+            lseg = L / nbc
+            for j in range(nbc):
+                x = next(it, None)
+                if x is not None and len(murs) < 4 and c >= len(murs):
+                    x = None
+                a, mod, u = (x[0], x[1], x[2]) if x else (act_etage(k), None, 1)
+                s0 = lseg * j
+                if cote == "S":
+                    cx, cy, lx, ly = s0 + lseg / 2, ep / 2, lseg, ep
+                elif cote == "N":
+                    cx, cy, lx, ly = W - s0 - lseg / 2, D - ep / 2, lseg, ep
+                elif cote == "E":
+                    cx, cy, lx, ly = W - ep / 2, s0 + lseg / 2, ep, lseg
+                else:
+                    cx, cy, lx, ly = ep / 2, D - s0 - lseg / 2, ep, lseg
+                pl = placement(plk, cx, cy, 0.0)
+                cle = ("mur", k, c, j)
+                mur = element(k, "IFCWALL", ".SOLIDWALL.", "%s-%d" % (mod, u) if mod else "Mur %s N%d" % (cote, k),
+                              mod or "Mur extérieur", pl, forme(boite(lx, ly, h_et), st_mur), a, mod or "—", str(u),
+                              MOD if mod else AJ, lx * ly * h_et, cle)
+                # baies : fenêtres réparties sur le segment ; porte d'entrée au centre de la façade sud du RDC
+                nf = max(1, int(lseg // 3.1))
+                for b in range(nf):
+                    t = (b + 0.5) / nf - 0.5  # position relative le long du segment
+                    porte = (k == 0 and cote == "S" and j == nb_cote[0] // 2 and b == nf // 2)
+                    wl, hl, z0 = (1.4, 2.2, 0.0) if porte else (1.4, 1.5, 0.9)
+                    if cote in ("S", "N"):
+                        ox, oy, olx, oly, glx, gly = cx + t * lseg, cy, wl, ep + 0.2, wl, 0.08
+                    else:
+                        ox, oy, olx, oly, glx, gly = cx, cy + t * lseg, ep + 0.2, wl, 0.08, wl
+                    plo = placement(plk, ox, oy, z0)
+                    ouv = E("IFCOPENINGELEMENT(%s,$,'Baie',$,$,%s,%s,$,.OPENING.)" % (
+                        G("ouv", *(cle + (b,))), plo, forme(boite(olx, oly, hl), st_vitre)))
+                    E("IFCRELVOIDSELEMENT(%s,$,$,$,%s,%s)" % (G("vd", *(cle + (b,))), mur, ouv))
+                    plf = placement(plk, ox, oy, z0)
+                    if porte:
+                        fen = element(k, "IFCDOOR", "%.2f,%.2f,.DOOR.,.SINGLE_SWING_LEFT.,$" % (hl, wl),
+                                      "Porte d'entrée", "Porte", plf,
+                                      forme(boite(max(glx, .06) if cote in ("S", "N") else glx,
+                                                  gly if cote in ("S", "N") else max(gly, .06), hl), st_porte),
+                                      a, "—", "1", AJ, None, cle + ("p",))
+                    else:
+                        fen = element(k, "IFCWINDOW", "%.2f,%.2f,.WINDOW.,.SINGLE_PANEL.,$" % (hl, wl),
+                                      "Fenêtre %s N%d-%d-%d" % (cote, k, j + 1, b + 1), "Fenêtre", plf,
+                                      forme(boite(glx, gly, hl), st_vitre), a, "—", "1", AJ, None, cle + (b,))
+                    E("IFCRELFILLSELEMENT(%s,$,$,$,%s,%s)" % (G("fi", *(cle + (b,))), ouv, fen))
+
+    # ---------------- comble : dalle haute, toiture à deux pans et pignons ----------------
+    kt = n_et
+    _, plt = etage(kt)
+    toits = par_cat["toit"] or [(derniere, None, 1, "toit")]
+    a_toit = toits[-1][0]
+    pl = placement(plt, W / 2, D / 2, 0.0)
+    element(kt, "IFCSLAB", ".ROOF.", "Dalle haute", "Dalle haute", pl,
+            forme(boite(W, D, ep_dalle), st_dalle), toits[0][0], "—", "1", AJ, W * D * ep_dalle, ("dalle_haute",))
+    R, deb, epr = 0.36 * D, 0.6, 0.3
+    z0 = ep_dalle
+    nb = len(toits)
+    for i, (a, mod, u, _c) in enumerate(toits):  # un pan de toiture (bande selon X) par panneau de toit
+        x0, x1 = -deb + (W + 2 * deb) * i / nb, -deb + (W + 2 * deb) * (i + 1) / nb
+        pl = placement(plt, x0, 0.0, z0)
+        prof = [(-deb, -0.05), (D / 2, R), (D + deb, -0.05), (D + deb, -0.05 - epr), (D / 2, R - epr),
+                (-deb, -0.05 - epr)]
+        element(kt, "IFCSLAB", ".ROOF.", "%s-%d" % (mod, u) if mod else "Toiture", mod or "Toiture", pl,
+                forme(prisme(prof, x1 - x0), st_toit), a, mod or "—", str(u), MOD if mod else AJ,
+                (x1 - x0) * epr * 2 * math.hypot(D / 2 + deb, R), ("toit", i))
+    for i, x0 in enumerate((0.0, W - ep)):
+        pl = placement(plt, x0, 0.0, z0)
+        prof = [(0.0, 0.0), (D, 0.0), (D / 2, R * D / (D + 2 * deb) * 0.98)]
+        element(kt, "IFCWALL", ".GABLEWALL." if False else ".SOLIDWALL.", "Pignon %s" % ("O", "E")[i],
+                "Pignon", pl, forme(prisme(prof, ep), st_mur), a_toit, "—", "1", AJ, D * R / 2 * ep,
+                ("pignon", i))
+
     E("IFCRELAGGREGATES(%s,$,$,$,%s,(%s))" % (G("ag3"), bat, ",".join(etages[k][0] for k in sorted(etages))))
     for k in sorted(etages):
         if contenus[k]:
@@ -627,9 +814,11 @@ def page_build_bim(ctx):
                 st.rerun()
     with c2:
         st.markdown("**" + tr("Maquettes d'exemple") + "**")
-        st.caption(tr("Génère, pour chaque site sans maquette, un bâtiment schématique IFC4 : un élément par "
-                      "unité de module requise (feuille req_modules), empilé dans l'ordre des activités, avec un "
-                      "Pset « GA_SSGS » (Activite, Module) qui fait le lien avec le modèle."))
+        st.caption(tr("Génère, pour chaque site sans maquette, un bâtiment modulaire IFC4 à partir de la feuille "
+                      "req_modules : panneaux de plancher → dalles, panneaux de mur → façades percées de fenêtres "
+                      "(porte au rez-de-chaussée), modules volumétriques à l'intérieur, plus fondations, toiture à "
+                      "deux pans et pignons. Un Pset « GA_SSGS » (Activite, Module, Origine) fait le lien avec le "
+                      "modèle."))
         ecraser = st.checkbox(tr("Remplacer aussi les maquettes existantes"), key="bim_ecr")
         if st.button(tr("Générer les maquettes d'exemple"), key="bim_gen"):
             os.makedirs(d, exist_ok=True)
@@ -745,11 +934,16 @@ def page_analyze_bim(ctx):
             st.session_state["bim_t"] = int(fins[len(fins) // 2])  # par défaut : la moitié des activités montées
             st.session_state["_bim_cle"] = (run, site)
         t = st.slider(tr("Période"), 0, int(T) + 1, key="bim_t")
-        cmap = {"fini": C_FINI, "cours": C_COURS, "afaire": C_AFAIRE, "sans": C_SANS}
+        reel = st.toggle(tr("Éléments montés dans leurs couleurs réelles"), value=True, key="bim_reel") \
+            if hasattr(st, "toggle") else True
+        cmap = {"fini": None if reel else C_FINI, "cours": C_COURS, "afaire": C_AFAIRE, "sans": C_SANS}
         for g in el["GlobalId"]:
-            couleurs[g] = cmap[_etat(lien.get(g), t, plan, site)]
-        legende = [{"couleur": C_FINI, "texte": tr("monté")}, {"couleur": C_COURS, "texte": tr("en cours")},
-                   {"couleur": C_AFAIRE, "texte": tr("à venir")}]
+            c = cmap[_etat(lien.get(g), t, plan, site)]
+            if c is not None:
+                couleurs[g] = c
+        legende = [{"couleur": [0.87, 0.84, 0.77, 1] if reel else C_FINI,
+                    "texte": tr("monté (couleurs de la maquette)") if reel else tr("monté")},
+                   {"couleur": C_COURS, "texte": tr("en cours")}, {"couleur": C_AFAIRE, "texte": tr("à venir")}]
     elif mode == "Par module":
         mcol = el["Module (Pset)"].replace("—", None).fillna(el["ObjectType"]).fillna(el["Type"])
         mods = list(dict.fromkeys([str(m) for m in mcol]))
@@ -816,9 +1010,13 @@ def page_analyze_bim(ctx):
                            file_name="%s_elements_ifc.csv" % site, mime="text/csv")
     with t3:
         q = pd.DataFrame({"Activité": [lien.get(g) for g in el["GlobalId"]], "Type": el["Type"],
-                          "Volume (m³)": el["Volume (m³)"]})
+                          "Volume (m³)": el["Volume (m³)"],
+                          "mod": [m not in (None, "", "—") for m in el["Module (Pset)"]]})
         agg = q.groupby("Activité").agg(**{"Éléments IFC": ("Type", "size"),
+                                           "Éléments-modules (Pset Module)": ("mod", "sum"),
                                            "Volume (m³)": ("Volume (m³)", "sum")})
+        if not q["mod"].any():
+            agg = agg.drop(columns=["Éléments-modules (Pset Module)"])
         req = f.get("req_modules")
         if req is not None:
             rq = req[req["site"].astype(str) == site].groupby(req["activity"].astype(str))["quantity"].sum()
@@ -828,5 +1026,7 @@ def page_analyze_bim(ctx):
             agg["Fin"] = [deb[a]["Finish"] if a in deb else None for a in agg.index]
             agg = agg.sort_values("Début")
         st.caption(tr("Compare les éléments de la maquette aux modules requis par le modèle pour chaque activité : "
-                      "un écart signale une maquette et une instance qui ne décrivent pas le même ouvrage."))
+                      "un écart signale une maquette et une instance qui ne décrivent pas le même ouvrage. Les "
+                      "fenêtres, portes, toiture et fondations ajoutées comptent dans « Éléments IFC », pas dans "
+                      "« Éléments-modules »."))
         st.dataframe(agg.rename(columns=lambda c: tr(c)).rename_axis(tr("Activité")), **PLEIN)
