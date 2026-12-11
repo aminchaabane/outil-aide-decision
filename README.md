@@ -38,6 +38,7 @@ into three sections:
 
 | Section | Page | What you do there |
 |---|---|---|
+| **MODELS** | Model library (home page) | Each instance is a **model**: **cards** or **list** view (checkboxes), search, sort (recent, name, oldest), data status (✅ / ⚠️ / ⛔), path, last update, runs, linked data (coordinates, BIM, routes). Actions on the selection: **New** (copy of a model or empty tables), **Rename** (+ description), **Duplicate**, **Download** (.xlsx), **Delete** (with confirmation), **Import** (.xlsx or .zip), **Export** (re-importable .zip with coordinates, BIM models and routes), **Validate data**. **Open** loads the model into BUILD, EXPLORE and ANALYZE. **Run status queue** panel on the right. |
 | **BUILD** | Input tables | List of the instance sheets by domain with row counts and a filter; table editor with **Add row, Duplicate, Delete, Import (CSV/Excel), Export (CSV), Validate** (empty cells, duplicates, negative values, unknown sites/modules/vehicles); save the instance under a new name (the original is never overwritten). |
 | | Network (coordinates) | Latitude and longitude of each node with a map preview and **Geocode** (OpenStreetMap Nominatim, Internet needed). |
 | | BIM models (IFC) | One IFC model per site: **import an .ifc** (IFC2x3, IFC4, IFC4x3) or **generate sample models** from the instance; editable **IFC element ↔ activity link** table. |
@@ -57,6 +58,8 @@ app.py               main file (interface)
 i18n.py              French / English translation (dictionary of displayed texts)
 carte.py, carte3d.py network map (2D and 3D) and coordinate editor
 tableau_bord.py      dashboard page
+bibliotheque.py      home page: model library, actions, run status queue
+app_valid.py         table validation (BUILD and model library)
 routes.py            road routes (embedded simplified highway network, optional OSRM, cache in donnees/routes/)
 bim.py               BIM pages: IFC reader (pure Python), sample models, link with activities
 composants/ifc_viewer/ IFC 3D viewer (web-ifc + three.js, prebuilt: nothing to install)

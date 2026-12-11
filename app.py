@@ -294,7 +294,7 @@ MENU = [
                              ("analyze_dash", "📈", "Tableau de bord"),
                              ("analyze_bim", "🏢", "Maquette BIM (IFC)")]),
 ]
-CODES = [c for _, _, items in MENU for c, _, _ in items] + ["aide"]
+CODES = [c for _, _, items in MENU for c, _, _ in items] + ["aide", "accueil"]
 
 
 def aller(code):
@@ -303,8 +303,11 @@ def aller(code):
 
 st.sidebar.radio("Langue · Language", list(LANGUES), format_func=LANGUES.get, horizontal=True, key="langue")
 if st.session_state.get("_page") not in CODES:
-    st.session_state["_page"] = "build_tables"
+    st.session_state["_page"] = "accueil"
 page = st.session_state["_page"]
+st.sidebar.markdown('<div class="ad-section">' + tr("MODÈLES") + '</div>', unsafe_allow_html=True)
+st.sidebar.button("🗂️  " + tr("Bibliothèque de modèles"), key="nav_accueil", on_click=aller, args=("accueil",),
+                  type="primary" if page == "accueil" else "secondary", **PLEIN)
 for sec, sec_fr, items in MENU:
     st.sidebar.markdown(f'<div class="ad-section">{sec}{"" if langue() == "en" else " · " + sec_fr.upper()}</div>',
                         unsafe_allow_html=True)
@@ -321,7 +324,7 @@ if "_instance_suivante" in st.session_state:
 if "instance" not in st.session_state or st.session_state["instance"] not in insts:
     st.session_state["instance"] = "input_10_sites_echelonne.xlsx" if "input_10_sites_echelonne.xlsx" in insts \
         else (insts[0] if insts else None)
-st.sidebar.markdown('<div class="ad-section">' + tr("PROJET (INSTANCE)") + '</div>', unsafe_allow_html=True)
+st.sidebar.markdown('<div class="ad-section">' + tr("MODÈLE OUVERT") + '</div>', unsafe_allow_html=True)
 st.sidebar.selectbox(tr("Instance (données)"), insts, key="instance", label_visibility="collapsed")
 if st.session_state.get("modifie"):
     st.sidebar.warning(tr("Modifications non enregistrées : ") + ", ".join(sorted(st.session_state["modifie"])))
@@ -376,37 +379,7 @@ def suivi_execution():
 # ----------------------------------------------------------------------------
 # Validation d'une table d'entrée
 # ----------------------------------------------------------------------------
-REFS = {"site": ("site_parameters", "site"), "module": ("prod_capacity", "module"),
-        "vehicle": ("vehicle_availability", "vehicle")}
-
-
-def valider(f, feuille):
-    """Contrôles simples : cellules vides, doublons, valeurs négatives, références inconnues."""
-    df = f[feuille]
-    msgs = []
-    if df.empty:
-        return [("warning", tr("La table est vide."))]
-    vides = df.isna().sum()
-    for col, n in vides[vides > 0].items():
-        msgs.append(("warning", tr("{n} cellule(s) vide(s) dans la colonne « {c} ».", n=int(n), c=col)))
-    nd = int(df.duplicated().sum())
-    if nd:
-        msgs.append(("warning", tr("{n} ligne(s) en double.", n=nd)))
-    for col in df.select_dtypes("number").columns:
-        nn = int((df[col] < 0).sum())
-        if nn:
-            msgs.append(("warning", tr("{n} valeur(s) négative(s) dans « {c} ».", n=nn, c=col)))
-    for col, (ref_f, ref_c) in REFS.items():
-        cols = [c_ for c_ in df.columns if c_ == col or (col == "site" and c_ == "to" and feuille == "travel_times")]
-        if not cols or ref_f == feuille or ref_f not in f:
-            continue
-        connus = set(f[ref_f][ref_c].dropna().astype(str))
-        for c_ in cols:
-            inc = sorted(set(df[c_].dropna().astype(str)) - connus - {"factory"})
-            if inc:
-                msgs.append(("error", tr("« {c} » : valeurs absentes de {r} : {v}", c=c_, r=ref_f,
-                                         v=", ".join(inc[:8]) + (" …" if len(inc) > 8 else ""))))
-    return msgs or [("success", tr("Aucun problème détecté."))]
+from app_valid import REFS, valider  # noqa: E402,F401
 
 
 def entete_table(cle, titre, desc=""):
@@ -1174,6 +1147,14 @@ elif page == "analyze_bim":
     from bim import page_analyze_bim
     page_analyze_bim({"instance": nom, "feuilles": f, "D_DONNEES": D_DONNEES, "D_RES": D_RES, "PLEIN": PLEIN,
                       "L_PLAN": L_PLAN})
+
+# ============================================================================
+# BIBLIOTHÈQUE DE MODÈLES (accueil)
+# ============================================================================
+elif page == "accueil":
+    from bibliotheque import page_modeles
+    page_modeles({"D_DONNEES": D_DONNEES, "D_RES": D_RES, "PLEIN": PLEIN, "excel_bytes": excel_bytes,
+                  "MODELES": MODELES, "STATUTS": STATUTS})
 
 # ============================================================================
 # AIDE

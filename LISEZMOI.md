@@ -30,6 +30,7 @@ regroupé en trois sections :
 
 | Section | Page | Ce qu'on y fait |
 |---|---|---|
+| **MODÈLES** | Bibliothèque de modèles (page d'accueil) | Chaque instance est un **modèle** : vue **cartes** ou **liste** (cases à cocher), recherche, tri (récents, nom, anciens), état des données (✅ / ⚠️ / ⛔), chemin, dernière mise à jour, exécutions, données liées (coordonnées, BIM, tracés). Actions sur la sélection : **Nouveau** (copie d'un modèle ou tables vides), **Renommer** (+ description), **Dupliquer**, **Télécharger** (.xlsx), **Supprimer** (avec confirmation), **Importer** (.xlsx ou .zip), **Exporter** (.zip réimportable avec coordonnées, maquettes BIM et tracés), **Valider les données**. **Ouvrir** charge le modèle dans BUILD, EXPLORE et ANALYZE. Panneau **File des exécutions** à droite. |
 | **BUILD** | Tables d'entrée | Liste des feuilles de l'instance par domaine avec leur nombre de lignes et un filtre ; éditeur de la table avec **Ajouter, Dupliquer, Supprimer, Importer (CSV/Excel), Exporter (CSV), Valider** (cellules vides, doublons, valeurs négatives, sites/modules/véhicules inconnus) ; enregistrement sous un nouveau nom (l'original n'est jamais écrasé). |
 | | Réseau (coordonnées) | Latitude et longitude de chaque nœud avec aperçu sur carte et **Géocoder** (OpenStreetMap Nominatim, Internet requis). |
 | | Maquettes BIM (IFC) | Une maquette IFC par site : **import d'un .ifc** (IFC2x3, IFC4, IFC4x3) ou **maquettes d'exemple générées** depuis l'instance ; table de **lien éléments IFC ↔ activités** (modifiable). |
@@ -56,12 +57,15 @@ routes.py            tracés routiers (réseau autoroutier simplifié embarqué,
 carte3d.py           vue 3D de la carte (pydeck, fourni avec Streamlit : rien à installer)
 icones/              icônes des nœuds (PNG) et leurs sources SVG modifiables
 tableau_bord.py      page « Tableau de bord »
+bibliotheque.py      page d'accueil « Modèles » (bibliothèque, actions, file des exécutions)
+app_valid.py         validation des tables (BUILD et bibliothèque)
 bim.py               pages BIM : lecture IFC (Python pur), maquettes d'exemple, lien avec les activités
 composants/ifc_viewer/ visionneuse 3D IFC (web-ifc + three.js, déjà compilée : rien à installer)
 moteur.py            exécution d'un calcul (appelé par l'interface, ou seul : python moteur.py resultats/<dossier>)
 run_scenarios.py     perturbations et indicateurs (banc d'essai du 2026-12-05, réutilisé)
 modeles/             les 4 scripts de Yassine, non modifiés
 donnees/             instances Excel (input_10_sites_echelonne.xlsx, instance_test.xlsx + celles que vous enregistrez)
+donnees/modeles.json descriptions des modèles (bibliothèque)
 donnees/bim/         maquettes IFC par instance (<site>.ifc) et tables de lien (<site>_lien.csv)
 donnees/coordonnees/ coordonnées des nœuds pour la carte (une table par instance, créée quand vous l'enregistrez)
 scenarios/           bibliothèques de scénarios (scen_A, scen_B, scenarios_exemple + les vôtres)

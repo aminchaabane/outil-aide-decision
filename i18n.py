@@ -729,6 +729,76 @@ EN = {
         "One per seed for the base plan, plus one per scenario and per seed with replanning.",
     "Durée estimée : ≈ {m:.0f} min (≈ {s:.0f} s par optimisation, plus le décodage des scénarios).":
         "Estimated time: ≈ {m:.0f} min (≈ {s:.0f} s per optimisation, plus scenario decoding).",
+    # --- bibliothèque de modèles ---
+    'Données valides': 'Valid data',
+    '{n} erreur(s) dans les données': '{n} data error(s)',
+    'Modèles': 'Models',
+    "Chaque instance de données est un modèle : ouvrez-en un pour le modifier (BUILD), le calculer (EXPLORE) et analyser ses résultats (ANALYZE). Sélectionnez un ou plusieurs modèles, puis utilisez la barre d'actions.": 'Each data instance is a model: open one to edit it (BUILD), compute it (EXPLORE) and analyse its results (ANALYZE). Select one or more models, then use the action bar.',
+    'Rechercher par nom': 'Search by name',
+    'Tri': 'Sort',
+    'Vue': 'View',
+    'Seulement les modèles sélectionnés': 'Selected models only',
+    'Aucun modèle ne correspond à la recherche.': 'No model matches the search.',
+    "Icône d'état : ✅ données valides · ⚠️ avertissements · ⛔ erreurs (détail avec « Valider les données »).": 'Status icon: ✅ valid data · ⚠️ warnings · ⛔ errors (details with "Validate data").',
+    'Sélection : {s}': 'Selection: {s}',
+    'un modèle « {n} » existe déjà': 'a model "{n}" already exists',
+    'File des exécutions': 'Run status queue',
+    'Aucune exécution récente.': 'No recent runs.',
+    'Ouvrir la sélection': 'Open selection',
+    'Sélectionnez un seul modèle.': 'Select a single model.',
+    'Description': 'Description',
+    'À partir de': 'Based on',
+    'Tables vides (garder seulement la structure des feuilles)': 'Empty tables (keep only the sheet structure)',
+    'Créer le modèle': 'Create model',
+    'Renommer': 'Rename',
+    'Nouveau nom': 'New name',
+    'Appliquer': 'Apply',
+    'Les fichiers Excel et leurs données liées (coordonnées, maquettes BIM, tracés routiers) seront supprimés définitivement. Les exécutions déjà calculées sont conservées.': 'The Excel files and their linked data (coordinates, BIM models, road routes) will be permanently deleted. Runs already computed are kept.',
+    'Je confirme la suppression': 'I confirm the deletion',
+    'Supprimer définitivement': 'Delete permanently',
+    "Fichier Excel d'instance (.xlsx) ou archive exportée par cet outil (.zip, avec coordonnées, maquettes BIM et tracés).": 'Instance Excel file (.xlsx) or archive exported by this tool (.zip, with coordinates, BIM models and routes).',
+    'Valider les données': 'Validate data',
+    "aucun fichier .xlsx à la racine de l'archive": 'no .xlsx file at the root of the archive',
+    '{k} exécution(s) · dernière : {s}': '{k} run(s) · last: {s}',
+    'Aucune exécution': 'No runs',
+    'Modèle GA-SSGS · {s} sites · {a} activités · {m} modules': 'GA-SSGS model · {s} sites · {a} activities · {m} modules',
+    'Nouveau': 'New',
+    'Archive .zip : modèle, coordonnées, maquettes BIM et tracés routiers (réimportable).': '.zip archive: model, coordinates, BIM models and road routes (re-importable).',
+    'Cartes': 'Cards',
+    'Liste': 'List',
+    'NOM': 'NAME',
+    'CHEMIN': 'PATH',
+    'DERNIÈRE MODIFICATION': 'LAST MODIFIED',
+    'SITES': 'SITES',
+    'EXÉCUTIONS': 'RUNS',
+    'OUVERT': 'OPEN',
+    'Nouveau modèle': 'New model',
+    'Nom invalide.': 'Invalid name.',
+    'Renommer « {n} »': 'Rename "{n}"',
+    'Télécharger le fichier Excel du modèle.': "Download the model's Excel file.",
+    'Télécharger les fichiers Excel des modèles sélectionnés (.zip).': 'Download the Excel files of the selected models (.zip).',
+    'Supprimer {k} modèle(s) ?': 'Delete {k} model(s)?',
+    'Importer un modèle': 'Import a model',
+    'Une archive réimportable par modèle sélectionné.': 'One re-importable archive per selected model.',
+    'aucune': 'none',
+    'Ouvrir': 'Open',
+    'Ce nom existe déjà.': 'This name already exists.',
+    'Import impossible : {e}': 'Import failed: {e}',
+    'Aucun problème détecté dans les {n} feuilles.': 'No problem found in the {n} sheets.',
+    '… et {n} autre(s).': '… and {n} more.',
+    'Chemin': 'Path',
+    'Dernière mise à jour': 'Last updated',
+    'Sélectionné': 'Selected',
+    'Sélectionner': 'Select',
+    'Validation des données de « {n} »': 'Data validation of "{n}"',
+    'coordonnées': 'coordinates',
+    'tracés OSRM': 'OSRM routes',
+    'Bibliothèque de modèles': 'Model library',
+    'MODÈLES': 'MODELS',
+    'MODÈLE OUVERT': 'OPEN MODEL',
+    'Modèles récents': 'Recent models',
+    'Nom (A → Z)': 'Name (A → Z)',
+    'Plus anciens': 'Oldest first',
     # --- carte : routes et flux ---
     "Par défaut, chaque liaison suit le plus court chemin sur un réseau autoroutier simplifié du Québec (A-10, A-15, A-20, A-30, A-35, A-40, A-50, A-55, A-73), sans Internet : c'est une approximation. Le bouton calcule les tracés routiers exacts avec OSRM (données OpenStreetMap, Internet requis) et les garde dans donnees/routes/ ; ils sont recalculés si vous déplacez un nœud.": 'By default, each link follows the shortest path on a simplified Québec highway network (A-10, A-15, A-20, A-30, A-35, A-40, A-50, A-55, A-73), with no Internet: this is an approximation. The button computes the exact road routes with OSRM (OpenStreetMap data, Internet needed) and keeps them in donnees/routes/; they are recomputed if you move a node.',
     'Calculer les tracés routiers exacts (OSRM)': 'Compute exact road routes (OSRM)',
@@ -847,6 +917,10 @@ EN = {
 AIDE_FR = """
 **Organisation : trois sections, comme dans un modélisateur de chaîne logistique**
 
+**MODÈLES (page d'accueil)** : bibliothèque des instances, chacune étant un modèle (vue cartes ou liste, recherche,
+tri, état des données) ; actions Nouveau, Renommer, Dupliquer, Télécharger, Supprimer, Importer, Exporter,
+Valider les données ; « Ouvrir » charge le modèle dans les trois sections ; file des exécutions à droite.
+
 **BUILD (construire le modèle)**
 
 * **Tables d'entrée** : la liste à gauche regroupe les feuilles de l'instance par domaine (sites et échéances,
@@ -897,6 +971,10 @@ feuilles et les fichiers de résultats restent identiques dans les deux langues.
 
 AIDE_EN = """
 **Layout: three sections, as in a supply chain modelling tool**
+
+**MODELS (home page)**: library of instances, each one a model (cards or list view, search, sort, data
+status); New, Rename, Duplicate, Download, Delete, Import, Export, Validate data actions; "Open" loads the model
+into the three sections; run status queue on the right.
 
 **BUILD (build the model)**
 
