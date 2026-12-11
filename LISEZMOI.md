@@ -32,12 +32,14 @@ regroupé en trois sections :
 |---|---|---|
 | **BUILD** | Tables d'entrée | Liste des feuilles de l'instance par domaine avec leur nombre de lignes et un filtre ; éditeur de la table avec **Ajouter, Dupliquer, Supprimer, Importer (CSV/Excel), Exporter (CSV), Valider** (cellules vides, doublons, valeurs négatives, sites/modules/véhicules inconnus) ; enregistrement sous un nouveau nom (l'original n'est jamais écrasé). |
 | | Réseau (coordonnées) | Latitude et longitude de chaque nœud avec aperçu sur carte et **Géocoder** (OpenStreetMap Nominatim, Internet requis). |
+| | Maquettes BIM (IFC) | Une maquette IFC par site : **import d'un .ifc** (IFC2x3, IFC4, IFC4x3) ou **maquettes d'exemple générées** depuis l'instance ; table de **lien éléments IFC ↔ activités** (modifiable). |
 | | Scénarios de perturbation | Retard ou défaillance fournisseur, livraison partielle, stock tampon, perte de capacité ou d'équipe, trajets plus longs, véhicule indisponible, stockage sur site, décalage d'échéance ; séries de sensibilité en une fois. |
 | **EXPLORE** | Lancer le modèle (**Launch Pad**) | Nouvelle exécution : modèle (4 variantes GA-SSGS) avec **Options** (préréglage rapide / standard / approfondi, population, générations, graines, modes de montage), **plan de base existant** facultatif pour replanifier sans le réoptimiser, **horizon du modèle**, **liste de scénarios à cocher** avec « Tout sélectionner » et recherche, résumé avec durée estimée, bouton **Lancer**. |
 | | Suivi des exécutions | Avancement du calcul en cours et liste de toutes les exécutions. |
 | **ANALYZE** | Tables de résultats | Indicateurs, comparaison des scénarios, valeur de la replanification, Gantt, fins par site, tables complètes, export Excel, comparaison entre exécutions. |
 | | Carte du réseau | Vue 3D avec icônes (chantiers qui montent avec l'avancement, camions en route) ou vue 2D, curseur de période. |
 | | Tableau de bord | Indicateurs et analyses du mémoire, comparaison plan A / plan B. |
+| | Maquette BIM (IFC) | **Visionneuse 3D** de la maquette du site, colorée par **avancement du montage** d'un plan calculé (curseur de période), par module ou par activité ; fiche d'un élément au clic ; quantités par étage, type et activité comparées aux modules requis. |
 
 Un plan de base n'est réutilisable que s'il provient d'une exécution faite avec cette version (le moteur
 enregistre désormais son chromosome), avec le même modèle et la même instance.
@@ -53,10 +55,13 @@ carte.py             page « Carte du réseau » et édition des coordonnées
 carte3d.py           vue 3D de la carte (pydeck, fourni avec Streamlit : rien à installer)
 icones/              icônes des nœuds (PNG) et leurs sources SVG modifiables
 tableau_bord.py      page « Tableau de bord »
+bim.py               pages BIM : lecture IFC (Python pur), maquettes d'exemple, lien avec les activités
+composants/ifc_viewer/ visionneuse 3D IFC (web-ifc + three.js, déjà compilée : rien à installer)
 moteur.py            exécution d'un calcul (appelé par l'interface, ou seul : python moteur.py resultats/<dossier>)
 run_scenarios.py     perturbations et indicateurs (banc d'essai du 2026-12-05, réutilisé)
 modeles/             les 4 scripts de Yassine, non modifiés
 donnees/             instances Excel (input_10_sites_echelonne.xlsx, instance_test.xlsx + celles que vous enregistrez)
+donnees/bim/         maquettes IFC par instance (<site>.ifc) et tables de lien (<site>_lien.csv)
 donnees/coordonnees/ coordonnées des nœuds pour la carte (une table par instance, créée quand vous l'enregistrez)
 scenarios/           bibliothèques de scénarios (scen_A, scen_B, scenarios_exemple + les vôtres)
 resultats/           une sous-dossier par exécution : config.json, journal.txt, resultats.xlsx, plans.pkl
@@ -95,6 +100,23 @@ Commencer par un test rapide, puis relancer en standard ou approfondi les scéna
   plusieurs graines avant de conclure).
 * Le calendrier échelonné de l'instance 10 sites (acier 14 000 × 5 livraisons) reste une hypothèse
   à confirmer avec Yassine.
+
+## Module BIM (IFC)
+
+* **Pourquoi pas ifcopenshell ?** Il n'existe pas de version pour Python 3.8. La géométrie est donc calculée
+  **dans le navigateur** par web-ifc (WebAssembly, même moteur que les visionneuses IFC.js / That Open), et
+  la sémantique (étages, éléments, Psets, quantités) par un petit lecteur STEP en Python pur (`bim.py`).
+  Aucune dépendance à installer ; fonctionne aussi sur Streamlit Community Cloud.
+* **Lien avec le modèle** : un élément est rattaché à une activité par, dans l'ordre, la table de lien
+  enregistrée, une propriété `Activite` / `Activity` dans un Pset de l'IFC, sinon une **répartition
+  automatique** (éléments triés par étage, répartis sur les activités au prorata des modules requis). Pour une
+  vraie maquette, ajouter un Pset `Activite` dans Revit/Archicad ou corriger la table dans BUILD.
+* **Maquettes d'exemple** : bâtiments schématiques (un bloc par unité de module requise, empilés dans l'ordre
+  des activités) ; ils illustrent la démarche, ce ne sont pas les vrais bâtiments.
+* Testé sur un export Revit IFC2x3 (115 éléments). Les très grosses maquettes (> 50–100 Mo) chargent
+  lentement, car le fichier est envoyé au navigateur.
+* Sur Streamlit Community Cloud, les fichiers importés disparaissent au redémarrage de l'application ;
+  ajoutez-les au dépôt (donnees/bim/) pour les garder.
 
 ## Langue de l'interface
 

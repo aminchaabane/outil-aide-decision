@@ -1,0 +1,10 @@
+{
+  "name": "ifc-viewer-streamlit",
+  "private": true,
+  "description": "Source de composants/ifc_viewer/viewer.js (npm install && npm run build)",
+  "scripts": {
+    "build": "esbuild main.js --bundle --minify --format=iife --target=es2019 --outfile=../ifc_viewer/viewer.js && cp node_modules/web-ifc/web-ifc.wasm ../ifc_viewer/"
+  },
+  "dependencies": { "three": "0.187.0", "web-ifc": "0.0.81" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

@@ -40,12 +40,14 @@ into three sections:
 |---|---|---|
 | **BUILD** | Input tables | List of the instance sheets by domain with row counts and a filter; table editor with **Add row, Duplicate, Delete, Import (CSV/Excel), Export (CSV), Validate** (empty cells, duplicates, negative values, unknown sites/modules/vehicles); save the instance under a new name (the original is never overwritten). |
 | | Network (coordinates) | Latitude and longitude of each node with a map preview and **Geocode** (OpenStreetMap Nominatim, Internet needed). |
+| | BIM models (IFC) | One IFC model per site: **import an .ifc** (IFC2x3, IFC4, IFC4x3) or **generate sample models** from the instance; editable **IFC element ↔ activity link** table. |
 | | Disruption scenarios | Supplier delay, unreliable supplier, partial delivery, buffer stock, capacity or crew loss, longer trips, unavailable vehicle, site storage, deadline shift; sensitivity series in one go. |
 | **EXPLORE** | Run the model (**Launch Pad**) | New run: model (4 GA-SSGS variants) with **Options** (quick / standard / thorough preset, population, generations, seeds, assembly modes), optional **existing base plan** to replan from without re-optimising it, **model horizon**, **scenario checklist** with Select all and Search, summary with estimated time, **Run** button. |
 | | Run monitor | Progress of the current run and the list of all runs. |
 | **ANALYZE** | Output tables | Indicators, scenario comparison, value of replanning, Gantt chart, completion by site, full tables, Excel export, comparison between runs. |
 | | Network map | 3D view with icons (buildings rise with assembly progress, trucks on the road) or 2D view, with a period slider. |
 | | Dashboard | Indicators and analyses from the thesis, comparing plan A and plan B. |
+| | BIM model (IFC) | **3D viewer** of the site model, coloured by **assembly progress** of a computed plan (period slider), by module or by activity; click an element for its details; quantities by storey, type and activity compared with the required modules. |
 
 ## Folder layout
 
@@ -55,6 +57,8 @@ app.py               main file (interface)
 i18n.py              French / English translation (dictionary of displayed texts)
 carte.py, carte3d.py network map (2D and 3D) and coordinate editor
 tableau_bord.py      dashboard page
+bim.py               BIM pages: IFC reader (pure Python), sample models, link with activities
+composants/ifc_viewer/ IFC 3D viewer (web-ifc + three.js, prebuilt: nothing to install)
 moteur.py            runs a computation in a separate process
 run_scenarios.py     disruptions and indicators
 modeles/             Yassine's 4 scripts, unmodified
@@ -62,6 +66,15 @@ donnees/             Excel instances
 scenarios/           scenario libraries
 icones/              node icons (PNG) and their SVG sources
 ```
+
+## BIM / IFC module
+
+There are no ifcopenshell wheels for Python 3.8, so the geometry is computed **in the browser** by web-ifc
+(WebAssembly) inside a static Streamlit component, and the semantics (storeys, elements, Psets, quantities)
+by a small pure-Python STEP reader in `bim.py`. No extra dependency; works on Streamlit Community Cloud.
+Elements are linked to activities by the saved link table, else an `Activite` / `Activity` Pset property,
+else an automatic split (elements sorted by storey, spread over activities in proportion to required
+modules). Sample models are schematic buildings, not the real ones.
 
 ## Notes
 

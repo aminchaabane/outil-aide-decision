@@ -285,12 +285,14 @@ div[data-testid="stPopover"] button p {font-size: 0.86rem; line-height: 1.25;}
 MENU = [
     ("BUILD", "Construire", [("build_tables", "📋", "Tables d'entrée"),
                              ("build_reseau", "🗺️", "Réseau (coordonnées)"),
+                             ("build_bim", "🏗️", "Maquettes BIM (IFC)"),
                              ("build_scen", "⚡", "Scénarios de perturbation")]),
     ("EXPLORE", "Explorer", [("explore_run", "▶️", "Lancer le modèle"),
                              ("explore_suivi", "⏱️", "Suivi des exécutions")]),
     ("ANALYZE", "Analyser", [("analyze_res", "📊", "Tables de résultats"),
                              ("analyze_map", "🌍", "Carte du réseau"),
-                             ("analyze_dash", "📈", "Tableau de bord")]),
+                             ("analyze_dash", "📈", "Tableau de bord"),
+                             ("analyze_bim", "🏢", "Maquette BIM (IFC)")]),
 ]
 CODES = [c for _, _, items in MENU for c, _, _ in items] + ["aide"]
 
@@ -564,6 +566,20 @@ elif page == "build_reseau":
                  tr("Latitude et longitude des nœuds du réseau (pour la carte ; ignorée par le modèle)."))
     from carte import editeur_coordonnees
     editeur_coordonnees(f, os.path.join(D_DONNEES, nom), D_DONNEES, PLEIN)
+
+# ============================================================================
+# BUILD · MAQUETTES BIM (IFC)
+# ============================================================================
+elif page == "build_bim":
+    nom, f = instance_courante()
+    if not f:
+        st.info(tr("Aucune instance. Importez un fichier Excel."))
+        st.stop()
+    entete_table(tr("Table d'entrée"), tr("Maquettes BIM (IFC)"),
+                 tr("Maquette numérique IFC de chaque site et lien de ses éléments avec les activités du modèle "
+                    "(pour la visualisation ; ignorée par le modèle)."))
+    from bim import page_build_bim
+    page_build_bim({"instance": nom, "feuilles": f, "D_DONNEES": D_DONNEES, "PLEIN": PLEIN})
 
 # ============================================================================
 # EXPLORE · SUIVI DES EXÉCUTIONS
@@ -1149,6 +1165,15 @@ elif page == "analyze_map":
 elif page == "analyze_dash":
     from tableau_bord import page_tableau
     page_tableau({"D_DONNEES": D_DONNEES, "D_RES": D_RES, "PLEIN": PLEIN})
+
+# ============================================================================
+# 7. MAQUETTE BIM (IFC)
+# ============================================================================
+elif page == "analyze_bim":
+    nom, f = instance_courante()
+    from bim import page_analyze_bim
+    page_analyze_bim({"instance": nom, "feuilles": f, "D_DONNEES": D_DONNEES, "D_RES": D_RES, "PLEIN": PLEIN,
+                      "L_PLAN": L_PLAN})
 
 # ============================================================================
 # AIDE

@@ -729,6 +729,78 @@ EN = {
         "One per seed for the base plan, plus one per scenario and per seed with replanning.",
     "Durée estimée : ≈ {m:.0f} min (≈ {s:.0f} s par optimisation, plus le décodage des scénarios).":
         "Estimated time: ≈ {m:.0f} min (≈ {s:.0f} s per optimisation, plus scenario decoding).",
+    # --- module BIM (IFC) ---
+    "Une maquette IFC (IFC2x3, IFC4 ou IFC4x3) par site. Les fichiers sont rangés dans donnees/bim/{d}/ ; l'instance Excel n'est pas modifiée.": 'One IFC model (IFC2x3, IFC4 or IFC4x3) per site. Files are stored in donnees/bim/{d}/; the Excel instance is not modified.',
+    'Lien éléments IFC ↔ activités du modèle': 'Link between IFC elements and model activities',
+    "Chaque élément est rattaché à une activité d'assemblage du site. Ordre de priorité : cette table (si enregistrée) > propriété « Activite » / « Activity » d'un Pset de l'IFC > répartition automatique (éléments triés par étage, répartis sur les activités au prorata des modules requis).": 'Each element is attached to one assembly activity of the site. Priority: this table (if saved) > an "Activite" / "Activity" property in an IFC Pset > automatic split (elements sorted by storey, spread over the activities in proportion to the required modules).',
+    'Site': 'Site',
+    'Enregistrer le lien': 'Save the link',
+    'Maquette BIM (IFC)': 'BIM model (IFC)',
+    'Maquettes BIM (IFC)': 'BIM models (IFC)',
+    "Exécution (pour l'avancement)": 'Run (for progress)',
+    'Couleurs': 'Colours',
+    'Activité : {a}': 'Activity: {a}',
+    'Clic gauche + glisser : tourner · molette : zoom · clic droit + glisser : déplacer · cliquer un élément pour sa fiche. Géométrie calculée dans le navigateur (web-ifc).': 'Left-drag: rotate · wheel: zoom · right-drag: pan · click an element for its details. Geometry is computed in the browser (web-ifc).',
+    'Chargement de la maquette…': 'Loading the model…',
+    "L'instance ne contient aucun site.": 'The instance has no site.',
+    'Fichier .ifc': '.ifc file',
+    "Génère, pour chaque site sans maquette, un bâtiment schématique IFC4 : un élément par unité de module requise (feuille req_modules), empilé dans l'ordre des activités, avec un Pset « GA_SSGS » (Activite, Module) qui fait le lien avec le modèle.": 'Generates, for each site without a model, a schematic IFC4 building: one element per required module unit (req_modules sheet), stacked in activity order, with a "GA_SSGS" Pset (Activite, Module) that links it to the model.',
+    'Remplacer aussi les maquettes existantes': 'Also replace existing models',
+    "Générer les maquettes d'exemple": 'Generate sample models',
+    'Lien enregistré.': 'Link saved.',
+    'Revenir au lien automatique': 'Back to automatic link',
+    "Aucune maquette IFC pour l'instance {i}. Importez-en une ou générez les maquettes d'exemple dans BUILD › « Maquettes BIM (IFC) ».": 'No IFC model for instance {i}. Import one or generate the sample models in BUILD › "BIM models (IFC)".',
+    'Éléments montés': 'Elements assembled',
+    'Avancement': 'Progress',
+    'Fin du montage du site': 'Site assembly finish',
+    'Quantités par étage et par type': 'Quantities by storey and type',
+    'Éléments': 'Elements',
+    'Quantités par activité': 'Quantities by activity',
+    'Schéma {s} · projet « {p} » · {n} étages · {e} éléments': 'Schema {s} · project "{p}" · {n} storeys · {e} elements',
+    'Exporter (CSV)': 'Export (CSV)',
+    'Compare les éléments de la maquette aux modules requis par le modèle pour chaque activité : un écart signale une maquette et une instance qui ne décrivent pas le même ouvrage.': "Compares the model's elements with the modules the optimisation model requires for each activity: a gap means the BIM model and the instance do not describe the same building.",
+    'Associer au site {s}': 'Attach to site {s}',
+    '{n} maquette(s) générée(s).': '{n} model(s) generated.',
+    'Retirer la maquette de': 'Remove the model of',
+    'Retirer': 'Remove',
+    'monté': 'assembled',
+    'en cours': 'in progress',
+    'à venir': 'not started',
+    'Module : {m}': 'Module: {m}',
+    'Montage : t = {s:.0f} → {f:.0f}': 'Assembly: t = {s:.0f} → {f:.0f}',
+    'Aucun élément de cette maquette ne porte de propriété « Activite » : le lien avec les activités est une répartition automatique, à vérifier dans BUILD › « Maquettes BIM (IFC) ».': 'No element of this model carries an "Activite" property: the link to activities is an automatic split, to check in BUILD › "BIM models (IFC)".',
+    'Total': 'Total',
+    'État à t = {t}': 'Status at t = {t}',
+    'Activité': 'Activity',
+    'Importer une maquette IFC': 'Import an IFC model',
+    "Ce fichier n'est pas un IFC au format STEP (.ifc).": 'This file is not an IFC STEP file (.ifc).',
+    'Maquette enregistrée pour {s}.': 'Model saved for {s}.',
+    "Maquettes d'exemple": 'Sample models',
+    'Source': 'Source',
+    '(aucune : maquette seule)': '(none: model only)',
+    'Étage': 'Storey',
+    'première activité ({a})': 'first activity ({a})',
+    'dernière activité ({a})': 'last activity ({a})',
+    'Maquette numérique IFC de chaque site et lien de ses éléments avec les activités du modèle (pour la visualisation ; ignorée par le modèle).': "IFC digital model of each site and link of its elements with the model's activities (for visualisation; ignored by the optimisation model).",
+    'Fichier': 'File',
+    'Schéma': 'Schema',
+    'Étages': 'Storeys',
+    'Liés par Pset': 'Linked by Pset',
+    'Taille (ko)': 'Size (KB)',
+    'Avancement du montage': 'Assembly progress',
+    'Par module': 'By module',
+    'Par activité': 'By activity',
+    "Couleurs d'origine (IFC)": 'Original IFC colours',
+    'GlobalId': 'GlobalId',
+    'Nom': 'Name',
+    'ObjectType': 'ObjectType',
+    'Module (Pset)': 'Module (Pset)',
+    'Activité (Pset)': 'Activity (Pset)',
+    'Volume (m³)': 'Volume (m³)',
+    'Psets': 'Psets',
+    'Activité (lien)': 'Activity (link)',
+    'Éléments IFC': 'IFC elements',
+    'Modules requis (modèle)': 'Required modules (model)',
 }
 
 AIDE_FR = """
@@ -744,6 +816,8 @@ AIDE_FR = """
   nouveau nom : l'original n'est jamais écrasé.
 * **Réseau (coordonnées)** : latitude et longitude de chaque nœud (usine, fournisseurs, sites), avec aperçu
   sur carte et **géocodage** automatique à partir du nom des villes (OpenStreetMap, connexion Internet).
+* **Maquettes BIM (IFC)** : une maquette IFC par site (import d'un fichier .ifc ou maquettes d'exemple
+  générées depuis l'instance) et table de lien entre les éléments IFC et les activités d'assemblage.
 * **Scénarios de perturbation** : retard ou défaillance fournisseur, perte de capacité, véhicule
   indisponible, trajets plus longs… et séries de sensibilité en une fois.
 
@@ -761,6 +835,9 @@ AIDE_FR = """
 * **Carte du réseau** : vue 3D avec icônes (chantiers qui montent avec l'avancement, camions en route) ou
   vue 2D, avec curseur de période.
 * **Tableau de bord** : indicateurs et analyses du mémoire de Yassine, avec comparaison de deux plans.
+* **Maquette BIM (IFC)** : visionneuse 3D de la maquette de chaque site (calculée dans le navigateur),
+  colorée selon l'avancement du montage d'un plan calculé à la période choisie, par module ou par activité ;
+  quantités par étage, par type et par activité, comparées aux modules requis par le modèle.
 
 **Les trois plans comparés pour chaque scénario**
 
@@ -790,6 +867,8 @@ AIDE_EN = """
   overwritten.
 * **Network (coordinates)**: latitude and longitude of each node (factory, suppliers, sites), with a map
   preview and automatic **geocoding** from the city names (OpenStreetMap, Internet connection).
+* **BIM models (IFC)**: one IFC model per site (import an .ifc file or generate sample models from the
+  instance) and a table linking the IFC elements to the assembly activities.
 * **Disruption scenarios**: supplier delay or failure, capacity loss, unavailable vehicle, longer trips…
   and sensitivity series in one go.
 
@@ -807,6 +886,9 @@ AIDE_EN = """
 * **Network map**: 3D view with icons (construction sites that rise with progress, trucks on the road) or
   2D view, with a period slider.
 * **Dashboard**: indicators and analyses from Yassine's thesis, comparing two plans.
+* **BIM model (IFC)**: 3D viewer of each site's model (computed in the browser), coloured by the assembly
+  progress of a computed plan at the chosen period, by module or by activity; quantities by storey, type and
+  activity, compared with the modules required by the model.
 
 **The three plans compared for each scenario**
 
