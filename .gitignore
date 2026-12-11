@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+resultats/
+donnees/coordonnees/
+.venv/
+venv/
