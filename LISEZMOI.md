@@ -37,7 +37,7 @@ regroupé en trois sections :
 | **EXPLORE** | Lancer le modèle (**Launch Pad**) | Nouvelle exécution : modèle (4 variantes GA-SSGS) avec **Options** (préréglage rapide / standard / approfondi, population, générations, graines, modes de montage), **plan de base existant** facultatif pour replanifier sans le réoptimiser, **horizon du modèle**, **liste de scénarios à cocher** avec « Tout sélectionner » et recherche, résumé avec durée estimée, bouton **Lancer**. |
 | | Suivi des exécutions | Avancement du calcul en cours et liste de toutes les exécutions. |
 | **ANALYZE** | Tables de résultats | Indicateurs, comparaison des scénarios, valeur de la replanification, Gantt, fins par site, tables complètes, export Excel, comparaison entre exécutions. |
-| | Carte du réseau | Vue 3D avec icônes (chantiers qui montent avec l'avancement, camions en route) ou vue 2D, curseur de période. |
+| | Carte du réseau | Vue 3D avec icônes (chantiers qui montent avec l'avancement, camions en route) ou vue 2D ; **flux tracés sur les routes** (réseau autoroutier simplifié hors ligne, ou tracés exacts OSRM avec Internet), épaisseur = volume livré, flèches de sens, points animés = flux en cours, bouton **▶ Lecture** pour animer les périodes, tableau des liaisons (km, durée, volumes, voyages). |
 | | Tableau de bord | Indicateurs et analyses du mémoire, comparaison plan A / plan B. |
 | | Maquette BIM (IFC) | **Visionneuse 3D** de la maquette du site, colorée par **avancement du montage** d'un plan calculé (curseur de période), par module ou par activité ; fiche d'un élément au clic ; quantités par étage, type et activité comparées aux modules requis. |
 
@@ -52,6 +52,7 @@ app.py               interface (fichier principal, aussi pour Streamlit Communit
 i18n.py              traduction français / anglais (dictionnaire des textes affichés)
 README.md            présentation en anglais
 carte.py             page « Carte du réseau » et édition des coordonnées
+routes.py            tracés routiers (réseau autoroutier simplifié embarqué, OSRM en option, cache donnees/routes/)
 carte3d.py           vue 3D de la carte (pydeck, fourni avec Streamlit : rien à installer)
 icones/              icônes des nœuds (PNG) et leurs sources SVG modifiables
 tableau_bord.py      page « Tableau de bord »

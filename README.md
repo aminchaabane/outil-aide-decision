@@ -45,7 +45,7 @@ into three sections:
 | **EXPLORE** | Run the model (**Launch Pad**) | New run: model (4 GA-SSGS variants) with **Options** (quick / standard / thorough preset, population, generations, seeds, assembly modes), optional **existing base plan** to replan from without re-optimising it, **model horizon**, **scenario checklist** with Select all and Search, summary with estimated time, **Run** button. |
 | | Run monitor | Progress of the current run and the list of all runs. |
 | **ANALYZE** | Output tables | Indicators, scenario comparison, value of replanning, Gantt chart, completion by site, full tables, Excel export, comparison between runs. |
-| | Network map | 3D view with icons (buildings rise with assembly progress, trucks on the road) or 2D view, with a period slider. |
+| | Network map | 3D view with icons (buildings rise with assembly progress, trucks on the road) or 2D view; **flows drawn on roads** (simplified offline highway network, or exact OSRM routes with Internet), width = delivered volume, direction arrows, moving dots = flows in progress, **▶ Play** button to animate periods, link table (km, time, volumes, trips). |
 | | Dashboard | Indicators and analyses from the thesis, comparing plan A and plan B. |
 | | BIM model (IFC) | **3D viewer** of the site model, coloured by **assembly progress** of a computed plan (period slider), by module or by activity; click an element for its details; quantities by storey, type and activity compared with the required modules. |
 
@@ -57,6 +57,7 @@ app.py               main file (interface)
 i18n.py              French / English translation (dictionary of displayed texts)
 carte.py, carte3d.py network map (2D and 3D) and coordinate editor
 tableau_bord.py      dashboard page
+routes.py            road routes (embedded simplified highway network, optional OSRM, cache in donnees/routes/)
 bim.py               BIM pages: IFC reader (pure Python), sample models, link with activities
 composants/ifc_viewer/ IFC 3D viewer (web-ifc + three.js, prebuilt: nothing to install)
 moteur.py            runs a computation in a separate process

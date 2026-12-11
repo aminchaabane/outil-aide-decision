@@ -343,6 +343,33 @@ def page_carte(ctx):
     cal = f["initial_nonrenewable"] if "initial_nonrenewable" in f else pd.DataFrame(
         columns=["resource", "period", "quantity"])
 
+    # --- Tracés routiers des liaisons
+    import routes as R_
+    cache_r = R_.lire_cache(D_DONNEES, instance_ch)
+    rts = R_.routes_reseau(pos, sites, fourn, cache_r)
+    n_osrm = sum(1 for r in rts.values() if r["source"] == "OSRM")
+    with st.expander("🛣️ " + tr("Tracés routiers ({a}/{b} exacts, OSRM)", a=n_osrm, b=len(rts))):
+        st.caption(tr("Par défaut, chaque liaison suit le plus court chemin sur un réseau autoroutier simplifié "
+                      "du Québec (A-10, A-15, A-20, A-30, A-35, A-40, A-50, A-55, A-73), sans Internet : c'est une "
+                      "approximation. Le bouton calcule les tracés routiers exacts avec OSRM (données "
+                      "OpenStreetMap, Internet requis) et les garde dans donnees/routes/ ; ils sont recalculés si "
+                      "vous déplacez un nœud."))
+        b1, b2, _ = st.columns([2, 2, 3])
+        if b1.button(tr("Calculer les tracés routiers exacts (OSRM)"), key="r_osrm"):
+            barre = st.progress(0.0)
+            cache_r, n_ok, err = R_.calculer_osrm(pos, sites, fourn, cache_r, progression=barre.progress)
+            if n_ok:
+                R_.ecrire_cache(D_DONNEES, instance_ch, cache_r)
+            if err:
+                st.warning(tr("{n} tracé(s) non calculé(s) (connexion Internet ?) : {e}", n=len(err),
+                              e="; ".join(err[:3])))
+            else:
+                st.success(tr("{n} tracé(s) calculé(s).", n=n_ok))
+            rts = R_.routes_reseau(pos, sites, fourn, cache_r)
+        if cache_r and b2.button(tr("Revenir au réseau simplifié"), key="r_simpl"):
+            os.remove(R_.chemin_cache(D_DONNEES, instance_ch))
+            rts = R_.routes_reseau(pos, sites, fourn, {})
+
     # --- Données du plan
     T = pd.DataFrame(plan["transport"] or []) if plan else pd.DataFrame()
     A = pd.DataFrame(plan["assembly"] or []) if plan else pd.DataFrame()
@@ -351,9 +378,27 @@ def page_carte(ctx):
     if plan:
         st.markdown(_esp(tr("**T = {t:.0f} périodes · C = {c:,.0f}**", t=plan["raw_time"], c=plan["raw_cost"]))
                     + ("" if plan.get("penalty", 0) <= 1e-6 else " · ⚠️ " + tr("plan infaisable")))
-        t = st.slider(tr("Période affichée (faire glisser pour suivre les flux dans le temps)"), 0, t_max, t_max,
+        if "_carte_t_next" in st.session_state:  # avance automatique (bouton Lecture)
+            st.session_state["carte_t"] = st.session_state.pop("_carte_t_next")
+        if st.session_state.get("carte_t", 0) > t_max or st.session_state.get("_carte_tmax") != t_max:
+            st.session_state["carte_t"] = t_max
+            st.session_state["_carte_tmax"] = t_max
+        cs, cp, cv = st.columns([8, 1.3, 1.6])
+        t = cs.slider(tr("Période affichée (faire glisser pour suivre les flux dans le temps)"), 0, t_max,
+                      key="carte_t",
                       help=tr("Les flux affichés sont cumulés jusqu'à cette période ; les points sont les "
                               "véhicules en route à cette période."))
+        joue = st.session_state.get("carte_play", False)
+        cp.markdown("<div style='height:1.7rem'></div>", unsafe_allow_html=True)
+        if cp.button("⏸ " + tr("Pause") if joue else "▶ " + tr("Lecture"), key="carte_play_btn",
+                     help=tr("Fait avancer la période automatiquement pour animer les flux.")):
+            joue = not joue
+            st.session_state["carte_play"] = joue
+            if joue and t >= t_max:
+                st.session_state["_carte_t_next"] = 0
+                st.rerun()
+        pas = cv.selectbox(tr("Pas"), [1, 2, 5, 10, 20], index=2, key="carte_pas",
+                           help=tr("Nombre de périodes par image pendant la lecture."))
 
     # Sites, colorés selon leur état à la période t (valeurs internes en français)
     etats = {}
@@ -377,12 +422,14 @@ def page_carte(ctx):
                       label_visibility="collapsed", format_func=tr)
     fond = choix_memo(c_f.radio, tr("Fond"), STYLE, "carte_fond", horizontal=True, label_visibility="collapsed",
                      format_func=tr)
+    from carte3d import flux_liaisons
+    flux = flux_liaisons(pos, sites, fourn, rts, plan, T, t, cal, req, t_max)
     if rendu == "Vue 3D avec icônes":
         from carte3d import deck_reseau, legende_html
         q_f = cal[cal["period"] <= (t if plan else 10 ** 9)].groupby(cal["resource"].astype(str))["quantity"].sum()
         q_tot = cal.groupby(cal["resource"].astype(str))["quantity"].sum()
         deck = deck_reseau(pos, sites, fourn, coord, plan, T, A, t, etats, req, q_f, q_tot, sp, tt,
-                           _vue(coord, STYLE[fond]), en_ligne=STYLE[fond] != "white-bg")
+                           _vue(coord, STYLE[fond]), en_ligne=STYLE[fond] != "white-bg", rts=rts, flux=flux)
         # Streamlit < 1.42 va chercher un jeton Mapbox sur Internet avant d'afficher toute carte pydeck,
         # même sans fond Mapbox : un jeton fictif évite cette dépendance (fonds CARTO ou sans fond).
         try:
@@ -394,9 +441,12 @@ def page_carte(ctx):
         st.pydeck_chart(deck, **PLEIN)
         st.markdown(legende_html(), unsafe_allow_html=True)
         st.caption(tr("Chaque chantier est un bâtiment qui monte avec l'avancement du montage (part des activités "
-                      "terminées à la période affichée) ; l'enveloppe grise représente le bâtiment terminé. "
-                      "Épaisseur des arcs : quantités livrées. Survoler un élément pour le détail. Clic droit + "
-                      "glisser (ou Ctrl + glisser) pour tourner la vue. Fond de carte © OpenStreetMap, © CARTO."))
+                      "terminées à la période affichée) ; l'enveloppe grise représente le bâtiment terminé. Les "
+                      "flux suivent les routes : épaisseur = quantités livrées jusqu'à la période, flèches = sens "
+                      "(orange : matières vers l'usine ; bleu : modules vers les chantiers), points animés = flux "
+                      "en cours (camions chargés, livraisons à venir). Survoler une route pour le détail. Clic "
+                      "droit + glisser (ou Ctrl + glisser) pour tourner la vue. Fond de carte © OpenStreetMap, "
+                      "© CARTO."))
     else:
         fig = go.Figure()
         # Flux fournisseurs -> usine (calendrier d'approvisionnement de l'instance)
@@ -405,11 +455,13 @@ def page_carte(ctx):
         for i, m in enumerate(fourn):
             q, qt = q_f.get(m, 0), q_tot.get(m, 0)
             w = 2 + 8 * (q / qt if qt else 0)
-            fig.add_trace(Trace(lat=[pos.loc[m, "lat"], ul], lon=[pos.loc[m, "lon"], uo], mode="lines",
+            pth = rts[(m, "factory")]["path"]
+            fig.add_trace(Trace(lat=[p_[1] for p_ in pth], lon=[p_[0] for p_ in pth], mode="lines",
                                 line=dict(width=w, color=C_FOURN), opacity=0.7, hoverinfo="skip",
                                 showlegend=False))
+            (mlo, mla), _ = R_.point_sur(pth, 0.5)
             fig.add_trace(Trace(
-                lat=[(pos.loc[m, "lat"] + ul) / 2], lon=[(pos.loc[m, "lon"] + uo) / 2], mode="markers",
+                lat=[mla], lon=[mlo], mode="markers",
                 marker=dict(size=9, color=C_FOURN), showlegend=False,
                 hovertemplate=_esp(tr("{n} → usine<br>{q:,.0f} / {qt:,.0f} unités livrées", n=pos.loc[m, "libelle"],
                                       q=q, qt=qt))
@@ -426,9 +478,11 @@ def page_carte(ctx):
         for s_ in sites:
             q = float(q_s.get(s_, 0)) if len(q_s) else 0.0
             w = 1 + 9 * (q / q_ref if q_ref else 0)
-            fig.add_trace(Trace(lat=[ul, pos.loc[s_, "lat"]], lon=[uo, pos.loc[s_, "lon"]], mode="lines",
+            pth = rts[("factory", s_)]["path"]
+            fig.add_trace(Trace(lat=[p_[1] for p_ in pth], lon=[p_[0] for p_ in pth], mode="lines",
                                 line=dict(width=w, color=C_SITE), opacity=0.55, hoverinfo="skip",
                                 showlegend=False))
+            (mlo, mla), _ = R_.point_sur(pth, 0.5)
             if plan and not T.empty:
                 d = T[(T["Site"] == s_) & (T["Arrive"] <= t)]
                 detail = "<br>".join(f"  {k} : {v:,.0f}" for k, v in d.groupby("Module")["Qty"].sum().items())
@@ -439,8 +493,10 @@ def page_carte(ctx):
             else:
                 txt = tr("usine → {n}<br>{q:,.0f} modules requis", n=pos.loc[s_, "libelle"], q=q)
             txt += "<br>" + tr("temps de trajet : {x} périodes", x=tt.get(s_, "?"))
+            txt += "<br>" + tr("Route : {d:.0f} km · ~{h:.1f} h", d=rts[("factory", s_)]["km"],
+                               h=rts[("factory", s_)]["h"])
             fig.add_trace(Trace(
-                lat=[(ul + pos.loc[s_, "lat"]) / 2], lon=[(uo + pos.loc[s_, "lon"]) / 2], mode="markers",
+                lat=[mla], lon=[mlo], mode="markers",
                 marker=dict(size=8, color=C_SITE), showlegend=False, hovertemplate=txt + "<extra></extra>"))
 
         # Véhicules en route à la période t
@@ -464,14 +520,27 @@ def page_carte(ctx):
                         a, b = (r.Site, "factory")
                     if r.Site not in pos.index:
                         continue
-                    la.append(_interp(pos.loc[a, "lat"], pos.loc[b, "lat"], x))
-                    lo.append(_interp(pos.loc[a, "lon"], pos.loc[b, "lon"], x))
+                    (lo_, la_), _ = R_.point_sur(rts[("factory", r.Site)]["path"], x if charge else 1 - x)
+                    la.append(la_)
+                    lo.append(lo_)
                     tx.append(f"{r.Vehicle} → {r.Site}<br>{r.Modules} × {r.Qty:.0f}<br>"
                               + tr("départ {a}, arrivée {b}, retour {c}", a=r.Depart, b=f"{r.Arrive:.0f}",
                                    c=f"{r.Retour:.0f}"))
                 fig.add_trace(Trace(lat=la, lon=lo, mode="markers", name=f"{nom} ({len(la)})",
                                     marker=dict(size=10, color=col), text=tx,
                                     hovertemplate="%{text}<extra></extra>"))
+
+        # Flux en cours : points qui avancent le long des routes avec la période
+        for (a_n, b_n), r in rts.items():
+            fx = flux.get((a_n, b_n), {})
+            if not fx.get("actif"):
+                continue
+            n = int(min(12, 4 + 8 * (fx.get("transit", 0) / max(fx.get("qt", 1) * 0.08, 1e-9))))
+            vit = 0.35 / max(r["h"], 0.3)
+            pts = [R_.point_sur(r["path"], ((t * vit) + i / float(n)) % 1.0)[0] for i in range(n)]
+            fig.add_trace(Trace(lat=[p_[1] for p_ in pts], lon=[p_[0] for p_ in pts], mode="markers",
+                                marker=dict(size=7, color=C_FOURN if r["type"] == "appro" else "#1757ac"),
+                                hoverinfo="skip", showlegend=False))
 
         # Nœuds
         if fourn:
@@ -510,10 +579,11 @@ def page_carte(ctx):
             height=640, margin=dict(t=10, b=10, l=10, r=10),
             legend=dict(orientation="h", y=0.01, x=0.01, bgcolor="rgba(255,255,255,0.85)"))
         st.plotly_chart(fig, **PLEIN)
-        st.caption(tr("Épaisseur des liens : quantité livrée (fournisseurs → usine : part du calendrier "
-                      "d'approvisionnement de l'instance ; usine → sites : modules livrés par le plan, ou modules "
-                      "requis en mode réseau seul). Survoler les points au milieu des liens pour le détail. Fond de "
-                      "carte © OpenStreetMap, © CARTO (nécessite une connexion Internet)."))
+        st.caption(tr("Les liens suivent les routes. Épaisseur : quantité livrée (fournisseurs → usine : part du "
+                      "calendrier d'approvisionnement de l'instance ; usine → sites : modules livrés par le plan, ou "
+                      "modules requis en mode réseau seul). Petits points : flux en cours. Survoler les points au "
+                      "milieu des liens pour le détail. Fond de carte © OpenStreetMap, © CARTO (nécessite une "
+                      "connexion Internet)."))
 
     # Tableau récapitulatif par site
     if plan and not T.empty:
@@ -531,3 +601,30 @@ def page_carte(ctx):
         }, index=sites)
         tab[tr("Marge")] = tab[tr("Échéance")] - tab[tr("Fin du montage")]
         st.dataframe(tab, **PLEIN)
+
+    # Tableau des liaisons (routes et flux)
+    lig = []
+    for (a_n, b_n), r in rts.items():
+        fx = flux.get((a_n, b_n), {})
+        lig.append({
+            tr("Liaison"): "%s → %s" % (pos.loc[a_n, "libelle"] if a_n != "factory" else tr("Usine"),
+                                        pos.loc[b_n, "libelle"] if b_n != "factory" else tr("Usine")),
+            tr("Flux"): tr("matières → usine") if r["type"] == "appro" else tr("modules → chantier"),
+            tr("Distance (km)"): round(r["km"]), tr("Durée route (h)"): round(r["h"], 1),
+            tr("Axes"): ", ".join(r.get("axes", [])) or "—", tr("Tracé"): tr(r["source"]),
+            tr("Livré à t"): fx.get("q", 0.0), tr("Total"): fx.get("qt", 0.0),
+            tr("En route à t"): fx.get("transit", 0.0), tr("Voyages"): fx.get("voyages", 0)})
+    with st.expander("🛣️ " + tr("Liaisons : routes et flux"), expanded=False):
+        st.dataframe(pd.DataFrame(lig), hide_index=True, **PLEIN)
+        st.caption(tr("Pour les fournisseurs, « En route » = quantités livrées dans les prochaines périodes "
+                      "(calendrier de l'instance) ; pour les chantiers, modules dans les camions chargés."))
+
+    # Lecture : avancer d'un pas puis réafficher
+    if plan and st.session_state.get("carte_play"):
+        time.sleep(0.6)
+        nxt = t + int(st.session_state.get("carte_pas", 5))
+        if nxt >= t_max:
+            nxt = t_max
+            st.session_state["carte_play"] = False
+        st.session_state["_carte_t_next"] = nxt
+        st.rerun()

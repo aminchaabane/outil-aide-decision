@@ -6,7 +6,8 @@
 * chaque chantier est un bâtiment 3D qui « monte » avec l'avancement du montage
   (part des activités terminées à la période affichée), dans une enveloppe transparente
   qui représente le bâtiment complet ;
-* arcs de flux dont l'épaisseur suit les quantités livrées.
+* tracés routiers (réseau autoroutier simplifié ou OSRM) dont l'épaisseur suit les quantités livrées,
+  flèches de sens, particules qui avancent avec la période et camions positionnés sur la route.
 Les icônes sont des PNG du dossier icones/ (sources SVG dans icones/svg/).
 """
 import base64
@@ -39,6 +40,10 @@ def _data_url(nom):
 
 def _icone(nom):
     return {"url": _data_url(nom), "width": 128, "height": 128, "anchorY": 120}
+
+
+def _icone_fleche(nom):
+    return {"url": _data_url(nom), "width": 64, "height": 64, "anchorY": 32}
 
 
 def _ascii(s):
@@ -82,48 +87,101 @@ def _metres(lat0, coord):
     return max(dlat, dlon, 5_000)
 
 
-def deck_reseau(pos, sites, fourn, coord, plan, T, A, t, etats, req, q_f, q_tot, sp, tt, vue, en_ligne):
+def flux_liaisons(pos, sites, fourn, rts, plan, T, t, cal, req, t_max):
+    """Statistiques de flux par liaison à la période t (utilisées par les vues 3D, 2D et le tableau)."""
+    out = {}
+    fen = max(5.0, 0.03 * max(t_max, 1))
+    for m in fourn:
+        c = cal[cal["resource"].astype(str) == m]
+        q = float(c[c["period"] <= (t if plan else 10 ** 9)]["quantity"].sum())
+        qt = float(c["quantity"].sum())
+        prochain = c[(c["period"] > t) & (c["period"] <= t + fen)]["quantity"].sum() if plan else 0.0
+        out[(m, "factory")] = {"q": q, "qt": qt, "transit": float(prochain), "actif": bool(prochain > 0) or
+                               (not plan and qt > 0), "voyages": int((c["quantity"] > 0).sum()),
+                               "unite": tr("unités")}
+    q_ref = 1.0
+    if plan and not T.empty:
+        voy = T.groupby(["Vehicle", "Depart", "Site"], as_index=False).agg(
+            Arrive=("Arrive", "first"), Qty=("Qty", "sum"))
+        q_ref = float(T.groupby("Site")["Qty"].sum().max() or 1)
+    for s_ in sites:
+        if plan and not T.empty:
+            Ts = T[T["Site"] == s_]
+            v = voy[voy["Site"] == s_]
+            en_route = v[(v["Depart"] <= t) & (t < v["Arrive"])]
+            out[("factory", s_)] = {"q": float(Ts[Ts["Arrive"] <= t]["Qty"].sum()), "qt": float(Ts["Qty"].sum()),
+                                    "transit": float(en_route["Qty"].sum()), "actif": not en_route.empty,
+                                    "voyages": int(len(v)), "voyages_t": int((v["Depart"] <= t).sum()),
+                                    "unite": tr("modules")}
+        else:
+            q = float(req.get(s_, 0)) if len(req) else 0.0
+            out[("factory", s_)] = {"q": q, "qt": q, "transit": 0.0, "actif": q > 0, "voyages": 0,
+                                    "unite": tr("modules")}
+    return out
+
+
+def deck_reseau(pos, sites, fourn, coord, plan, T, A, t, etats, req, q_f, q_tot, sp, tt, vue, en_ligne,
+                rts=None, flux=None):
+    from routes import point_sur, _cumul
     lat0 = float(coord["lat"].mean())
     etendue = _metres(lat0, coord)
     R = etendue * 0.024          # rayon des bâtiments (m)
     H = etendue * 0.10           # hauteur d'un chantier terminé (m)
     ul, uo = float(pos.loc["factory", "lat"]), float(pos.loc["factory", "lon"])
     couches = []
+    rts, flux = rts or {}, flux or {}
+    cumuls = {k: _cumul(r["path"]) for k, r in rts.items()}
 
-    # --- arcs fournisseurs -> usine
-    arcs = []
-    for m in fourn:
-        q, qt = float(q_f.get(m, 0)), float(q_tot.get(m, 0))
-        arcs.append({"src": [float(pos.loc[m, "lon"]), float(pos.loc[m, "lat"])], "dst": [uo, ul],
-                     "w": 2 + 5 * (q / qt if qt else 0), "c": [244, 114, 48, 200],
-                     "tip": _esp(tr("<b>{n} → usine</b><br>{q:,.0f} / {qt:,.0f} unités livrées", n=pos.loc[m, "libelle"],
-                                       q=q, qt=qt) + (tr(" à t = {t}", t=t) if plan else ""))})
-    # --- arcs usine -> sites
-    if plan and not T.empty:
-        q_s = T[T["Arrive"] <= t].groupby("Site")["Qty"].sum()
-        q_ref = T.groupby("Site")["Qty"].sum().max()
-    else:
-        q_s, q_ref = req, (req.max() if len(req) else 1)
-    for s_ in sites:
-        q = float(q_s.get(s_, 0)) if len(q_s) else 0.0
-        tip = tr("<b>usine → {n}</b><br>", n=pos.loc[s_, "libelle"])
-        if plan and not T.empty:
-            tip += tr("{q:,.0f} modules livrés à t = {t} / {tot:,.0f}", q=q, t=t, tot=T[T["Site"] == s_]["Qty"].sum())
-        else:
-            tip += tr("{q:,.0f} modules requis", q=q)
-        tip += "<br>" + tr("temps de trajet : {x} périodes", x=tt.get(s_, "?"))
-        arcs.append({"src": [uo, ul], "dst": [float(pos.loc[s_, "lon"]), float(pos.loc[s_, "lat"])],
-                     "w": 1 + 5 * (q / q_ref if q_ref else 0), "c": [37, 125, 224, 170],
-                     "tip": _esp(tip)})
-    # arcs dessinés comme chemins 3D (paraboles) : plus robuste que ArcLayer selon les versions de deck.gl
-    for a_ in arcs:
-        (x0, y0), (x1, y1) = a_["src"], a_["dst"]
-        d = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5 * 111000.0
-        a_["path"] = [[x0 + (x1 - x0) * k / 24, y0 + (y1 - y0) * k / 24,
-                       0.07 * d * 4 * (k / 24) * (1 - k / 24)] for k in range(25)]
-    couches.append(pdk.Layer("PathLayer", data=pd.DataFrame(arcs), get_path="path", get_color="c",
-                             get_width="w", width_min_pixels=2, width_max_pixels=9, width_scale=etendue * 0.003,
-                             joint_rounded=True, cap_rounded=True, pickable=True))
+    # --- routes : tracé de fond (tout le réseau), puis flux (épaisseur = volume cumulé livré)
+    fond, lignes, fleches, parts = [], [], [], []
+    for (a_n, b_n), r in rts.items():
+        fx = flux.get((a_n, b_n), {})
+        appro = r["type"] == "appro"
+        coul = [244, 114, 48] if appro else [23, 87, 172]
+        nom_a = pos.loc[a_n, "libelle"] if a_n != "factory" else tr("usine")
+        nom_b = pos.loc[b_n, "libelle"] if b_n != "factory" else tr("usine")
+        tip = "<b>%s → %s</b><br>" % (nom_a, nom_b)
+        tip += _esp(tr("{q:,.0f} / {qt:,.0f} {u} livrés", q=fx.get("q", 0), qt=fx.get("qt", 0),
+                       u=fx.get("unite", "")) + (tr(" à t = {t}", t=t) if plan else ""))
+        if fx.get("transit"):
+            tip += "<br>" + _esp(tr("en route : {x:,.0f} {u}", x=fx["transit"], u=fx.get("unite", "")))
+        tip += "<br>" + tr("Route : {d:.0f} km · ~{h:.1f} h", d=r["km"], h=r["h"])
+        if r.get("axes"):
+            tip += " · " + ", ".join(r["axes"])
+        tip += "<br><i>" + tr("tracé : {s}", s=tr(r["source"])) + "</i>"
+        if not appro:
+            tip += "<br>" + tr("temps de trajet (modèle) : {x} périodes", x=tt.get(b_n, "?"))
+        fond.append({"path": r["path"], "tip": tip})
+        part = fx.get("q", 0) / fx["qt"] if fx.get("qt") else 0.0
+        if part > 0 or not plan:
+            lignes.append({"path": r["path"], "w": 2.5 + 7.5 * part, "c": coul + [215], "tip": tip})
+        # flèches de sens (quatre par liaison)
+        for x in (0.22, 0.5, 0.78):
+            p_, ang = point_sur(r["path"], x, cumuls[(a_n, b_n)])
+            fleches.append({"p": p_, "a": ang, "icon": _icone_fleche("fleche_appro" if appro else
+                                                                       "fleche_livraison"), "tip": tip})
+        # particules animées : flux en cours à la période t (se déplacent quand t avance)
+        if fx.get("actif"):
+            n = int(min(14, 4 + 10 * (fx.get("transit", 0) / max(fx.get("qt", 1) * 0.08, 1e-9))))
+            vit = 0.35 / max(r["h"], 0.3)
+            for i in range(n):
+                xx = ((t * vit) + i / float(n)) % 1.0
+                p_, _ = point_sur(r["path"], xx, cumuls[(a_n, b_n)])
+                parts.append({"p": p_, "c": coul + [255], "tip": tip})
+    couches.append(pdk.Layer("PathLayer", data=pd.DataFrame(fond), get_path="path", get_color=[110, 120, 135, 110],
+                             get_width=3, width_units='"pixels"', joint_rounded=True, cap_rounded=True,
+                             pickable=True))
+    if lignes:
+        couches.append(pdk.Layer("PathLayer", data=pd.DataFrame(lignes), get_path="path", get_color="c",
+                                 get_width="w", width_units='"pixels"', joint_rounded=True, cap_rounded=True,
+                                 pickable=True))
+    if parts:
+        couches.append(pdk.Layer("ScatterplotLayer", data=pd.DataFrame(parts), get_position="p",
+                                 get_fill_color="c", get_line_color=[255, 255, 255, 255], stroked=True,
+                                 line_width_min_pixels=1.5, get_radius=5, radius_units='"pixels"', pickable=True))
+    if fleches:
+        couches.append(pdk.Layer("IconLayer", data=pd.DataFrame(fleches), get_icon="icon", get_position="p",
+                                 get_angle="a", get_size=30, size_scale=1, billboard=False, pickable=True))
 
     # --- bâtiments 3D des chantiers (avancement) + enveloppe du bâtiment complet
     bat, env = [], []
@@ -183,8 +241,12 @@ def deck_reseau(pos, sites, fourn, coord, plan, T, A, t, etats, req, q_f, q_tot,
                 x, a, b, nom = (t - r.Arrive) / max(1e-9, r.Retour - r.Arrive), r.Site, "factory", "camion_vide"
             else:
                 continue
-            la = pos.loc[a, "lat"] + (pos.loc[b, "lat"] - pos.loc[a, "lat"]) * x
-            lo = pos.loc[a, "lon"] + (pos.loc[b, "lon"] - pos.loc[a, "lon"]) * x
+            r_ = rts.get(("factory", r.Site))
+            if r_:
+                (lo, la), _ = point_sur(r_["path"], x if a == "factory" else 1 - x, cumuls[("factory", r.Site)])
+            else:
+                la = pos.loc[a, "lat"] + (pos.loc[b, "lat"] - pos.loc[a, "lat"]) * x
+                lo = pos.loc[a, "lon"] + (pos.loc[b, "lon"] - pos.loc[a, "lon"]) * x
             ico.append({"p": [float(lo), float(la), 0.0], "icon": _icone(nom), "s": 40,
                         "tip": f"<b>{r.Vehicle}</b> → {r.Site}<br>{r.Modules} × {r.Qty:.0f}<br>"
                                + tr("départ {a}, arrivée {b}, retour {c}", a=r.Depart, b=f"{r.Arrive:.0f}",
