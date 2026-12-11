@@ -119,7 +119,7 @@ function cadrer() {
   const r = Math.max(t.x, t.y, t.z) || 10;
   controls.target.copy(c);
   camera.near = r / 200; camera.far = r * 40; camera.updateProjectionMatrix();
-  camera.position.set(c.x + r * 1.1, c.y + r * 0.8, c.z + r * 1.3);
+  camera.position.set(c.x + r * 0.75, c.y + r * 0.5, c.z + r * 0.9);
   if (grille) scene.remove(grille);
   grille = new THREE.GridHelper(r * 3, 30, 0xb8c4d4, 0xdde3ea);
   grille.position.set(c.x, bb.min.y - 0.01, c.z);

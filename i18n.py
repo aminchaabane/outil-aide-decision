@@ -765,6 +765,7 @@ EN = {
     'réseau simplifié': 'simplified network',
     'direct': 'direct line',
     # --- module BIM (IFC) ---
+    "Génère, pour chaque site sans maquette, un ensemble modulaire IFC4 à partir de la feuille req_modules : trois ailes de hauteurs différentes (murs-rideaux à meneaux et auvent d'entrée ; fenêtres en bandeau ; fenêtres percées avec lames et balcons), toits en croupe avec débord. Panneaux de plancher → dalles, panneaux de mur → façades, modules volumétriques à l'intérieur. Un Pset « GA_SSGS » (Activite, Module, Origine) fait le lien avec le modèle.": 'Generates, for each site without a model, an IFC4 modular complex from the req_modules sheet: three wings of different heights (curtain walls with mullions and an entrance canopy; ribbon windows; punched windows with louvres and balconies), hip roofs with overhangs. Floor panels → slabs, wall panels → façades, volumetric modules inside. A "GA_SSGS" Pset (Activite, Module, Origine) links it to the model.',
     'Éléments montés dans leurs couleurs réelles': 'Assembled elements in their real colours',
     'monté (couleurs de la maquette)': 'assembled (model colours)',
     'Éléments-modules (Pset Module)': 'Module elements (Module Pset)',
