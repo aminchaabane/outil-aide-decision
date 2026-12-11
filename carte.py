@@ -14,6 +14,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from i18n import tr, langue
+
 # Coordonnées par défaut (hypothèses plausibles, région Montréal–Québec)
 USINE_DEF = ("Usine", 45.8833, -72.4834, "Drummondville")
 # sites rangés du plus proche au plus éloigné de l'usine (selon travel_times)
@@ -67,11 +69,11 @@ def coord_defaut(f):
         sites = sorted(sites, key=lambda s_: (tt.get(s_, 1e9), _tri_site(s_)))
     mats = sorted(set(f["initial_nonrenewable"]["resource"].astype(str)) if "initial_nonrenewable" in f else
                   set(f.get("available_nonrenewable", pd.DataFrame(columns=["resource"]))["resource"].astype(str)))
-    lignes = [{"noeud": "factory", "type": "Usine", "libelle": f"Usine ({USINE_DEF[3]})",
+    lignes = [{"noeud": "factory", "type": "Usine", "libelle": f"{tr('Usine')} ({USINE_DEF[3]})",
                "lat": USINE_DEF[1], "lon": USINE_DEF[2]}]
     for i, m in enumerate(mats):
         v, la, lo = FOURN_DEF[i % len(FOURN_DEF)]
-        lignes.append({"noeud": m, "type": "Fournisseur", "libelle": f"Fournisseur {m} ({v})",
+        lignes.append({"noeud": m, "type": "Fournisseur", "libelle": tr("Fournisseur {m} ({v})", m=m, v=v),
                        "lat": la + 0.05 * (i // len(FOURN_DEF)), "lon": lo})
     for i, s_ in enumerate(sites):
         v, la, lo = SITES_DEF[i % len(SITES_DEF)]
@@ -123,6 +125,12 @@ def _vue(coord, style, largeur=800, hauteur=540):
 
 
 STYLES_FOND = {"Carte (connexion Internet)": "carto-positron", "Sans fond de carte (hors ligne)": "white-bg"}
+TYPES_NOEUD = {"Usine": "Usine", "Fournisseur": "Fournisseurs", "Site": "Sites de montage"}
+
+
+def _esp(txt):
+    """Séparateur de milliers : espace en français, virgule en anglais."""
+    return txt if langue() == "en" else txt.replace(",", " ")
 
 
 def carte_noeuds(coord, hauteur=420, style="carto-positron"):
@@ -139,7 +147,7 @@ def carte_noeuds(coord, hauteur=420, style="carto-positron"):
                 fig.add_trace(Trace(lat=[cu["lat"].iloc[0], r.lat], lon=[cu["lon"].iloc[0], r.lon], mode="lines",
                                     line=dict(width=1.5, color=col), opacity=0.5, hoverinfo="skip",
                                     showlegend=False))
-        fig.add_trace(Trace(lat=d["lat"], lon=d["lon"], mode="markers+text", name={"Usine": "Usine"}.get(typ, typ + "s"),
+        fig.add_trace(Trace(lat=d["lat"], lon=d["lon"], mode="markers+text", name=tr(TYPES_NOEUD[typ]),
                             marker=dict(size=taille, color=col), text=d["noeud"], textposition="top center",
                             customdata=d["libelle"],
                             hovertemplate="%{customdata}<br>%{lat:.4f}, %{lon:.4f}<extra></extra>"))
@@ -152,46 +160,46 @@ def carte_noeuds(coord, hauteur=420, style="carto-positron"):
 def editeur_coordonnees(f, chemin_instance, d_donnees, PLEIN):
     """Bloc de l'étape 1 : modifier la latitude et la longitude de chaque nœud du réseau."""
     coord, source = lire_coord(d_donnees, chemin_instance, f)
-    st.caption("Localisation de chaque nœud du réseau (usine, fournisseurs de matières, sites de montage), "
-               "utilisée par la carte (étape 5). Le modèle n'utilise pas ces coordonnées : il travaille avec "
-               "les temps de trajet de la feuille travel_times.")
+    st.caption(tr("Localisation de chaque nœud du réseau (usine, fournisseurs de matières, sites de montage), "
+                  "utilisée par la carte (étape 5). Le modèle n'utilise pas ces coordonnées : il travaille avec "
+                  "les temps de trajet de la feuille travel_times."))
     if source == "defaut":
-        st.warning("L'instance ne contient pas encore de coordonnées. Les valeurs proposées sont des "
-                   "**hypothèses plausibles** (région Montréal–Québec, usine à Drummondville, sites rangés du plus "
-                   "proche au plus éloigné selon les temps de trajet). Remplacez-les par les vraies localisations.")
+        st.warning(tr("L'instance ne contient pas encore de coordonnées. Les valeurs proposées sont des "
+                      "**hypothèses plausibles** (région Montréal–Québec, usine à Drummondville, sites rangés du plus "
+                      "proche au plus éloigné selon les temps de trajet). Remplacez-les par les vraies localisations."))
     elif source == "csv":
-        st.info("Coordonnées reprises d'un enregistrement précédent (donnees/coordonnees/). Enregistrez-les dans "
-                "l'instance pour qu'elles voyagent avec le fichier Excel.")
+        st.info(tr("Coordonnées reprises d'un enregistrement précédent (donnees/coordonnees/). Enregistrez-les dans "
+                   "l'instance pour qu'elles voyagent avec le fichier Excel."))
     cle = "coord_ed_" + os.path.basename(chemin_instance)
     c1, c2 = st.columns([3, 2])
     with c1:
         ed = st.data_editor(coord, key=cle, hide_index=True, height=420, disabled=["noeud", "type"], **PLEIN,
                             column_config={
-                                "noeud": st.column_config.TextColumn("Nœud"),
+                                "noeud": st.column_config.TextColumn(tr("Nœud")),
                                 "type": st.column_config.TextColumn("Type"),
-                                "libelle": st.column_config.TextColumn("Libellé affiché"),
+                                "libelle": st.column_config.TextColumn(tr("Libellé affiché")),
                                 "lat": st.column_config.NumberColumn("Latitude", format="%.4f",
                                                                      min_value=-90.0, max_value=90.0),
                                 "lon": st.column_config.NumberColumn("Longitude", format="%.4f",
                                                                      min_value=-180.0, max_value=180.0)})
-        st.caption("Astuce : dans Google Maps, un clic droit sur un lieu affiche « latitude, longitude ».")
+        st.caption(tr("Astuce : dans Google Maps, un clic droit sur un lieu affiche « latitude, longitude »."))
     with c2:
-        fond = st.radio("Fond", list(STYLES_FOND), horizontal=True, key="carte_fond_ed",
-                        label_visibility="collapsed")
+        fond = st.radio(tr("Fond"), list(STYLES_FOND), horizontal=True, key="carte_fond_ed",
+                        label_visibility="collapsed", format_func=tr)
         st.plotly_chart(carte_noeuds(ed, style=STYLES_FOND[fond]), **PLEIN)
     b1, b2, _ = st.columns([2, 2, 3])
-    if b1.button("Enregistrer les coordonnées dans cette instance", type="primary"):
+    if b1.button(tr("Enregistrer les coordonnées dans cette instance"), type="primary"):
         manquant = ed[ed[["lat", "lon"]].isna().any(axis=1)]
         if not manquant.empty:
-            st.error("Latitude ou longitude manquante pour : " + ", ".join(manquant["noeud"].astype(str)))
+            st.error(tr("Latitude ou longitude manquante pour : ") + ", ".join(manquant["noeud"].astype(str)))
         else:
             with pd.ExcelWriter(chemin_instance, engine="openpyxl", mode="a", if_sheet_exists="replace") as w:
                 ed[COLS_COORD].to_excel(w, sheet_name=FEUILLE_COORD, index=False)
             if "feuilles" in st.session_state:
                 st.session_state["feuilles"][FEUILLE_COORD] = ed[COLS_COORD].copy()
-            st.success(f"Coordonnées enregistrées dans la feuille « {FEUILLE_COORD} » de "
-                       f"{os.path.basename(chemin_instance)} (les autres feuilles ne changent pas).")
-    if b2.button("Revenir aux hypothèses par défaut"):
+            st.success(tr("Coordonnées enregistrées dans la feuille « {f} » de {i} (les autres feuilles ne "
+                          "changent pas).", f=FEUILLE_COORD, i=os.path.basename(chemin_instance)))
+    if b2.button(tr("Revenir aux hypothèses par défaut")):
         if "feuilles" in st.session_state:
             st.session_state["feuilles"].pop(FEUILLE_COORD, None)
         from openpyxl import load_workbook
@@ -212,27 +220,27 @@ def _interp(a, b, x):
 
 
 def page_carte(ctx):
-    st.header("5. Carte du réseau et des flux")
+    st.header(tr("5. Carte du réseau et des flux"))
     D_DONNEES, D_RES, CAT, L_PLAN, PLEIN = (ctx[k] for k in ("D_DONNEES", "D_RES", "CAT", "L_PLAN", "PLEIN"))
 
     fini = sorted([d for d in os.listdir(D_RES) if os.path.exists(os.path.join(D_RES, d, "plans.pkl"))],
                   key=lambda d: os.path.getmtime(os.path.join(D_RES, d)), reverse=True)
-    mode = st.radio("Afficher", ["Flux d'un plan calculé", "Réseau seul (données de l'instance)"],
-                    horizontal=True, index=0 if fini else 1, key="carte_mode")
+    mode = st.radio(tr("Afficher"), ["Flux d'un plan calculé", "Réseau seul (données de l'instance)"],
+                    horizontal=True, index=0 if fini else 1, key="carte_mode", format_func=tr)
 
     plan, instance_ch = None, None
     if mode.startswith("Flux"):
         if not fini:
-            st.info("Aucun plan calculé : lancez le modèle (étape 3) ou affichez le réseau seul.")
+            st.info(tr("Aucun plan calculé : lancez le modèle (étape 3) ou affichez le réseau seul."))
             st.stop()
         c0, c1, c2, c3 = st.columns([3, 2, 1, 2])
-        run = c0.selectbox("Exécution", fini, index=fini.index(st.session_state["execution"])
+        run = c0.selectbox(tr("Exécution"), fini, index=fini.index(st.session_state["execution"])
                            if st.session_state.get("execution") in fini else 0)
         plans = pickle.load(open(os.path.join(D_RES, run, "plans.pkl"), "rb"))
         cfg = json.load(open(os.path.join(D_RES, run, "config.json"), encoding="utf-8"))
         cles = list(plans)
-        sc_ = c1.selectbox("Scénario", list(dict.fromkeys(k[0] for k in cles)), key="c_sc")
-        gr = c2.selectbox("Graine", sorted({k[1] for k in cles if k[0] == sc_}), key="c_gr")
+        sc_ = c1.selectbox(tr("Scénario"), list(dict.fromkeys(k[0] for k in cles)), key="c_sc")
+        gr = c2.selectbox(tr("Graine"), sorted({k[1] for k in cles if k[0] == sc_}), key="c_gr")
         pl = c3.selectbox("Plan", [k[2] for k in cles if k[0] == sc_ and k[1] == gr], format_func=L_PLAN.get,
                           key="c_pl")
         plan = plans[(sc_, gr, pl)]
@@ -245,12 +253,13 @@ def page_carte(ctx):
         f = st.session_state.get("feuilles") or pd.read_excel(instance_ch, sheet_name=None)
 
     coord, source = lire_coord(D_DONNEES, instance_ch, f)
-    with st.expander("📍 Coordonnées des nœuds"):
+    with st.expander("📍 " + tr("Coordonnées des nœuds")):
         st.dataframe(coord, hide_index=True, **PLEIN)
-        st.caption("Pour les modifier : étape 1 « Données d'entrée », domaine « Réseau (coordonnées) ».")
+        st.caption(tr("Pour les modifier : étape 1 « Données d'entrée », domaine « Réseau (coordonnées) »."))
     if source == "defaut":
-        st.caption("⚠️ Coordonnées par défaut (hypothèses, région Montréal–Québec) : la carte illustre la structure "
-                   "du réseau, pas les distances réelles. Modifiez-les à l'étape 1, domaine « Réseau (coordonnées) ».")
+        st.caption("⚠️ " + tr("Coordonnées par défaut (hypothèses, région Montréal–Québec) : la carte illustre la "
+                              "structure du réseau, pas les distances réelles. Modifiez-les à l'étape 1, domaine "
+                              "« Réseau (coordonnées) »."))
 
     pos = coord.set_index("noeud")[["lat", "lon", "libelle", "type"]]
     sites = [s_ for s_ in pos.index if pos.loc[s_, "type"] == "Site"]
@@ -274,13 +283,13 @@ def page_carte(ctx):
     t_max = int(np.ceil(max(plan["raw_time"], T["ReturnAvailable"].max() if not T.empty else 0))) if plan else 0
     t = t_max
     if plan:
-        st.markdown(f"**T = {plan['raw_time']:.0f} périodes · C = {plan['raw_cost']:,.0f}**".replace(",", " ")
-                    + ("" if plan.get("penalty", 0) <= 1e-6 else " · ⚠️ plan infaisable"))
-        t = st.slider("Période affichée (faire glisser pour suivre les flux dans le temps)", 0, t_max, t_max,
-                      help="Les flux affichés sont cumulés jusqu'à cette période ; les points sont les "
-                           "véhicules en route à cette période.")
+        st.markdown(_esp(tr("**T = {t:.0f} périodes · C = {c:,.0f}**", t=plan["raw_time"], c=plan["raw_cost"]))
+                    + ("" if plan.get("penalty", 0) <= 1e-6 else " · ⚠️ " + tr("plan infaisable")))
+        t = st.slider(tr("Période affichée (faire glisser pour suivre les flux dans le temps)"), 0, t_max, t_max,
+                      help=tr("Les flux affichés sont cumulés jusqu'à cette période ; les points sont les "
+                              "véhicules en route à cette période."))
 
-    # Sites, colorés selon leur état à la période t
+    # Sites, colorés selon leur état à la période t (valeurs internes en français)
     etats = {}
     for s_ in sites:
         if plan and not A.empty:
@@ -298,9 +307,10 @@ def page_carte(ctx):
             etats[s_] = None
     STYLE = STYLES_FOND
     c_r, c_f = st.columns([1, 1])
-    rendu = c_r.radio("Affichage", ["Vue 3D avec icônes", "Vue 2D"], horizontal=True, key="carte_rendu",
-                      label_visibility="collapsed")
-    fond = c_f.radio("Fond", list(STYLE), horizontal=True, key="carte_fond", label_visibility="collapsed")
+    rendu = c_r.radio(tr("Affichage"), ["Vue 3D avec icônes", "Vue 2D"], horizontal=True, key="carte_rendu",
+                      label_visibility="collapsed", format_func=tr)
+    fond = c_f.radio(tr("Fond"), list(STYLE), horizontal=True, key="carte_fond", label_visibility="collapsed",
+                     format_func=tr)
     if rendu == "Vue 3D avec icônes":
         from carte3d import deck_reseau, legende_html
         q_f = cal[cal["period"] <= (t if plan else 10 ** 9)].groupby(cal["resource"].astype(str))["quantity"].sum()
@@ -317,10 +327,10 @@ def page_carte(ctx):
             pass
         st.pydeck_chart(deck, **PLEIN)
         st.markdown(legende_html(), unsafe_allow_html=True)
-        st.caption("Chaque chantier est un bâtiment qui monte avec l'avancement du montage (part des activités "
-                   "terminées à la période affichée) ; l'enveloppe grise représente le bâtiment terminé. "
-                   "Épaisseur des arcs : quantités livrées. Survoler un élément pour le détail. Clic droit + "
-                   "glisser (ou Ctrl + glisser) pour tourner la vue. Fond de carte © OpenStreetMap, © CARTO.")
+        st.caption(tr("Chaque chantier est un bâtiment qui monte avec l'avancement du montage (part des activités "
+                      "terminées à la période affichée) ; l'enveloppe grise représente le bâtiment terminé. "
+                      "Épaisseur des arcs : quantités livrées. Survoler un élément pour le détail. Clic droit + "
+                      "glisser (ou Ctrl + glisser) pour tourner la vue. Fond de carte © OpenStreetMap, © CARTO."))
     else:
         fig = go.Figure()
         # Flux fournisseurs -> usine (calendrier d'approvisionnement de l'instance)
@@ -330,13 +340,15 @@ def page_carte(ctx):
             q, qt = q_f.get(m, 0), q_tot.get(m, 0)
             w = 2 + 8 * (q / qt if qt else 0)
             fig.add_trace(Trace(lat=[pos.loc[m, "lat"], ul], lon=[pos.loc[m, "lon"], uo], mode="lines",
-                                        line=dict(width=w, color=C_FOURN), opacity=0.7, hoverinfo="skip",
-                                        showlegend=False))
+                                line=dict(width=w, color=C_FOURN), opacity=0.7, hoverinfo="skip",
+                                showlegend=False))
             fig.add_trace(Trace(
                 lat=[(pos.loc[m, "lat"] + ul) / 2], lon=[(pos.loc[m, "lon"] + uo) / 2], mode="markers",
                 marker=dict(size=9, color=C_FOURN), showlegend=False,
-                hovertemplate=f"{pos.loc[m, 'libelle']} → usine<br>{q:,.0f} / {qt:,.0f} unités livrées"
-                              f"{' à t = ' + str(t) if plan else ''}<br>(calendrier de l'instance)<extra></extra>"))
+                hovertemplate=_esp(tr("{n} → usine<br>{q:,.0f} / {qt:,.0f} unités livrées", n=pos.loc[m, "libelle"],
+                                      q=q, qt=qt))
+                + (tr(" à t = {t}", t=t) if plan else "") + "<br>" + tr("(calendrier de l'instance)")
+                + "<extra></extra>"))
 
         # Flux usine -> sites
         if plan and not T.empty:
@@ -349,18 +361,18 @@ def page_carte(ctx):
             q = float(q_s.get(s_, 0)) if len(q_s) else 0.0
             w = 1 + 9 * (q / q_ref if q_ref else 0)
             fig.add_trace(Trace(lat=[ul, pos.loc[s_, "lat"]], lon=[uo, pos.loc[s_, "lon"]], mode="lines",
-                                        line=dict(width=w, color=C_SITE), opacity=0.55, hoverinfo="skip",
-                                        showlegend=False))
+                                line=dict(width=w, color=C_SITE), opacity=0.55, hoverinfo="skip",
+                                showlegend=False))
             if plan and not T.empty:
                 d = T[(T["Site"] == s_) & (T["Arrive"] <= t)]
                 detail = "<br>".join(f"  {k} : {v:,.0f}" for k, v in d.groupby("Module")["Qty"].sum().items())
-                txt = (f"usine → {pos.loc[s_, 'libelle']}<br>{q:,.0f} modules livrés à t = {t} "
-                       f"/ {T[T['Site'] == s_]['Qty'].sum():,.0f}<br>"
-                       f"{d[['Vehicle', 'Depart']].drop_duplicates().shape[0]} voyages · coût transport "
-                       f"{d['TransportCost'].sum():,.0f}<br>{detail}")
+                txt = tr("usine → {n}<br>{q:,.0f} modules livrés à t = {t} / {tot:,.0f}<br>{v} voyages · coût "
+                         "transport {c:,.0f}<br>", n=pos.loc[s_, "libelle"], q=q, t=t,
+                         tot=T[T["Site"] == s_]["Qty"].sum(), v=d[["Vehicle", "Depart"]].drop_duplicates().shape[0],
+                         c=d["TransportCost"].sum()) + detail
             else:
-                txt = f"usine → {pos.loc[s_, 'libelle']}<br>{q:,.0f} modules requis"
-            txt += f"<br>temps de trajet : {tt.get(s_, '?')} périodes"
+                txt = tr("usine → {n}<br>{q:,.0f} modules requis", n=pos.loc[s_, "libelle"], q=q)
+            txt += "<br>" + tr("temps de trajet : {x} périodes", x=tt.get(s_, "?"))
             fig.add_trace(Trace(
                 lat=[(ul + pos.loc[s_, "lat"]) / 2], lon=[(uo + pos.loc[s_, "lon"]) / 2], mode="markers",
                 marker=dict(size=8, color=C_SITE), showlegend=False, hovertemplate=txt + "<extra></extra>"))
@@ -372,13 +384,13 @@ def page_carte(ctx):
                 Modules=("Module", lambda x: ", ".join(sorted(set(x)))))
             aller = voy[(voy["Depart"] <= t) & (t < voy["Arrive"])]
             retour = voy[(voy["Arrive"] <= t) & (t < voy["Retour"])]
-            for df, nom, sym, col in ((aller, "Véhicule chargé (aller)", "circle", "#1757ac"),
-                                      (retour, "Véhicule à vide (retour)", "circle", "#9e9e9e")):
+            for df, charge, col in ((aller, True, "#1757ac"), (retour, False, "#9e9e9e")):
                 if df.empty:
                     continue
+                nom = tr("Véhicule chargé (aller)") if charge else tr("Véhicule à vide (retour)")
                 la, lo, tx = [], [], []
                 for r in df.itertuples():
-                    if nom.startswith("Véhicule chargé"):
+                    if charge:
                         x = (t - r.Depart) / max(1e-9, r.Arrive - r.Depart)
                         a, b = ("factory", r.Site)
                     else:
@@ -388,40 +400,41 @@ def page_carte(ctx):
                         continue
                     la.append(_interp(pos.loc[a, "lat"], pos.loc[b, "lat"], x))
                     lo.append(_interp(pos.loc[a, "lon"], pos.loc[b, "lon"], x))
-                    tx.append(f"{r.Vehicle} → {r.Site}<br>{r.Modules} × {r.Qty:.0f}<br>départ {r.Depart}, "
-                              f"arrivée {r.Arrive:.0f}, retour {r.Retour:.0f}")
+                    tx.append(f"{r.Vehicle} → {r.Site}<br>{r.Modules} × {r.Qty:.0f}<br>"
+                              + tr("départ {a}, arrivée {b}, retour {c}", a=r.Depart, b=f"{r.Arrive:.0f}",
+                                   c=f"{r.Retour:.0f}"))
                 fig.add_trace(Trace(lat=la, lon=lo, mode="markers", name=f"{nom} ({len(la)})",
-                                            marker=dict(size=10, color=col), text=tx,
-                                            hovertemplate="%{text}<extra></extra>"))
+                                    marker=dict(size=10, color=col), text=tx,
+                                    hovertemplate="%{text}<extra></extra>"))
 
         # Nœuds
         if fourn:
             fig.add_trace(Trace(
-                lat=pos.loc[fourn, "lat"], lon=pos.loc[fourn, "lon"], mode="markers+text", name="Fournisseurs",
+                lat=pos.loc[fourn, "lat"], lon=pos.loc[fourn, "lon"], mode="markers+text", name=tr("Fournisseurs"),
                 marker=dict(size=16, color=C_FOURN), text=[pos.loc[m, "libelle"] for m in fourn],
                 textposition="top center", textfont=dict(size=11, color="#1f1f1f"),
                 hovertemplate="%{text}<br>" + "<extra></extra>"))
-        fig.add_trace(Trace(lat=[ul], lon=[uo], mode="markers+text", name="Usine",
-                                    marker=dict(size=22, color=C_USINE), text=[pos.loc["factory", "libelle"]],
-                                    textposition="bottom center", textfont=dict(size=12, color="#1f1f1f"),
-                                    hovertemplate="%{text}<extra></extra>"))
+        fig.add_trace(Trace(lat=[ul], lon=[uo], mode="markers+text", name=tr("Usine"),
+                            marker=dict(size=22, color=C_USINE), text=[pos.loc["factory", "libelle"]],
+                            textposition="bottom center", textfont=dict(size=12, color="#1f1f1f"),
+                            hovertemplate="%{text}<extra></extra>"))
         groupes = {}
         for s_ in sites:
             groupes.setdefault(etats[s_] or "Sites", []).append(s_)
         for g, ss in groupes.items():
             tx = []
             for s_ in ss:
-                h = f"{pos.loc[s_, 'libelle']}<br>{req.get(s_, 0):,.0f} modules requis"
+                h = _esp(tr("{n}<br>{q:,.0f} modules requis", n=pos.loc[s_, "libelle"], q=req.get(s_, 0)))
                 if not sp.empty and s_ in sp.index:
-                    h += f"<br>échéance {sp.loc[s_, 'deadline']}"
+                    h += "<br>" + tr("échéance") + f" {sp.loc[s_, 'deadline']}"
                 if plan:
                     fin = plan["site_completion"].get(s_)
-                    h += f"<br>fin du montage {fin:.0f}" if fin is not None else ""
+                    h += ("<br>" + tr("fin du montage") + f" {fin:.0f}") if fin is not None else ""
                 tx.append(h)
             size = [12 + 14 * (req.get(s_, 0) / req.max() if len(req) and req.max() else 0) for s_ in ss]
             fig.add_trace(Trace(
                 lat=pos.loc[ss, "lat"], lon=pos.loc[ss, "lon"], mode="markers+text",
-                name=g if g != "Sites" else "Sites de montage",
+                name=tr(g) if g != "Sites" else tr("Sites de montage"),
                 marker=dict(size=size, color=C_ETAT.get(g, C_SITE)), text=[s_ for s_ in ss],
                 textposition="middle right", textfont=dict(size=11, color="#1f1f1f"),
                 customdata=tx, hovertemplate="%{customdata}<extra></extra>"))
@@ -431,24 +444,24 @@ def page_carte(ctx):
             height=640, margin=dict(t=10, b=10, l=10, r=10),
             legend=dict(orientation="h", y=0.01, x=0.01, bgcolor="rgba(255,255,255,0.85)"))
         st.plotly_chart(fig, **PLEIN)
-        st.caption("Épaisseur des liens : quantité livrée (fournisseurs → usine : part du calendrier "
-                   "d'approvisionnement de l'instance ; usine → sites : modules livrés par le plan, ou modules requis "
-                   "en mode réseau seul). Survoler les points au milieu des liens pour le détail. Fond de carte "
-                   "© OpenStreetMap, © CARTO (nécessite une connexion Internet).")
+        st.caption(tr("Épaisseur des liens : quantité livrée (fournisseurs → usine : part du calendrier "
+                      "d'approvisionnement de l'instance ; usine → sites : modules livrés par le plan, ou modules "
+                      "requis en mode réseau seul). Survoler les points au milieu des liens pour le détail. Fond de "
+                      "carte © OpenStreetMap, © CARTO (nécessite une connexion Internet)."))
 
     # Tableau récapitulatif par site
     if plan and not T.empty:
         tab = pd.DataFrame({
-            "Libellé": [pos.loc[s_, "libelle"] for s_ in sites],
-            "Temps de trajet": [tt.get(s_) for s_ in sites],
-            "Modules livrés (t)": [T[(T["Site"] == s_) & (T["Arrive"] <= t)]["Qty"].sum() for s_ in sites],
-            "Modules requis": [req.get(s_, 0) for s_ in sites],
-            "Voyages": [T[T["Site"] == s_][["Vehicle", "Depart"]].drop_duplicates().shape[0] for s_ in sites],
-            "1re arrivée": [T[T["Site"] == s_]["Arrive"].min() for s_ in sites],
-            "Dernière arrivée": [T[T["Site"] == s_]["Arrive"].max() for s_ in sites],
-            "Fin du montage": [plan["site_completion"].get(s_) for s_ in sites],
-            "Échéance": [sp["deadline"].get(s_) if not sp.empty else None for s_ in sites],
-            "État à t": [etats[s_] for s_ in sites],
+            tr("Libellé"): [pos.loc[s_, "libelle"] for s_ in sites],
+            tr("Temps de trajet"): [tt.get(s_) for s_ in sites],
+            tr("Modules livrés (t)"): [T[(T["Site"] == s_) & (T["Arrive"] <= t)]["Qty"].sum() for s_ in sites],
+            tr("Modules requis"): [req.get(s_, 0) for s_ in sites],
+            tr("Voyages"): [T[T["Site"] == s_][["Vehicle", "Depart"]].drop_duplicates().shape[0] for s_ in sites],
+            tr("1re arrivée"): [T[T["Site"] == s_]["Arrive"].min() for s_ in sites],
+            tr("Dernière arrivée"): [T[T["Site"] == s_]["Arrive"].max() for s_ in sites],
+            tr("Fin du montage"): [plan["site_completion"].get(s_) for s_ in sites],
+            tr("Échéance"): [sp["deadline"].get(s_) if not sp.empty else None for s_ in sites],
+            tr("État à t"): [tr(etats[s_]) if etats[s_] else None for s_ in sites],
         }, index=sites)
-        tab["Marge"] = tab["Échéance"] - tab["Fin du montage"]
+        tab[tr("Marge")] = tab[tr("Échéance")] - tab[tr("Fin du montage")]
         st.dataframe(tab, **PLEIN)

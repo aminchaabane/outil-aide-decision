@@ -1,6 +1,6 @@
 # Outil d'aide à la décision : interface du modèle GA-SSGS de Yassine
 
-Application web locale (Streamlit, en français) qui permet de **modifier les données d'entrée**,
+Application web (Streamlit, **bilingue français / anglais** : sélecteur en haut de la barre latérale) qui permet de **modifier les données d'entrée**,
 de **composer des scénarios de perturbation**, de **lancer les variantes du modèle** et de
 **visualiser les résultats** (indicateurs, comparaisons, Gantt usine → transport → montage).
 Le code de Yassine n'est pas modifié : il est importé tel quel depuis `modeles/`.
@@ -37,7 +37,9 @@ L'interface s'ouvre dans le navigateur (http://localhost:8501).
 ## Organisation du dossier
 
 ```
-app.py               interface
+app.py               interface (fichier principal, aussi pour Streamlit Community Cloud)
+i18n.py              traduction français / anglais (dictionnaire des textes affichés)
+README.md            présentation en anglais
 carte.py             page « Carte du réseau » et édition des coordonnées
 carte3d.py           vue 3D de la carte (pydeck, fourni avec Streamlit : rien à installer)
 icones/              icônes des nœuds (PNG) et leurs sources SVG modifiables
@@ -84,3 +86,18 @@ Commencer par un test rapide, puis relancer en standard ou approfondi les scéna
   plusieurs graines avant de conclure).
 * Le calendrier échelonné de l'instance 10 sites (acier 14 000 × 5 livraisons) reste une hypothèse
   à confirmer avec Yassine.
+
+## Langue de l'interface
+
+Le sélecteur « Langue · Language » en haut de la barre latérale passe toute l'interface en anglais
+(menus, pages, graphiques, carte, tableau de bord, aide) sans changer de page. Les données, les noms de
+feuilles Excel et les fichiers de résultats restent identiques. Pour corriger ou ajouter une traduction :
+dictionnaire `EN` dans `i18n.py` (clé = texte français, valeur = texte anglais).
+
+## Déploiement sur Streamlit Community Cloud
+
+Fichier principal : `app.py` ; dépendances : `requirements.txt`. Le dossier `resultats/` n'est pas dans le
+dépôt : l'application déployée démarre sans résultat (lancer un « test rapide » à l'étape 3). Sur le Cloud,
+les fichiers enregistrés (instances, scénarios, résultats) disparaissent quand l'application redémarre ou
+se met en veille : télécharger ce qu'il faut garder. Un calcul long peut aussi être interrompu par la mise
+en veille ; pour les calculs « standard » ou « approfondi », préférer une exécution locale.

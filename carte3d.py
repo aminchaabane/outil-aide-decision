@@ -19,6 +19,8 @@ import pandas as pd
 import pydeck as pdk
 import streamlit as st
 
+from i18n import tr, langue
+
 ICI = os.path.dirname(os.path.abspath(__file__))
 D_ICONES = os.path.join(ICI, "icones")
 
@@ -54,6 +56,7 @@ def legende_html():
              ("fournisseur_beton", "Fournisseur (béton)"), ("chantier_a_venir", "Chantier à venir"),
              ("chantier_en_cours", "Chantier en cours"), ("chantier_termine", "Chantier terminé"),
              ("camion_charge", "Camion chargé"), ("camion_vide", "Camion à vide (retour)")]
+    items = [(k, tr(v)) for k, v in items]
     cells = "".join(
         f'<span style="display:inline-flex;align-items:center;margin:0 14px 4px 0;font-size:0.85rem">'
         f'<img src="{_data_url(k)}" width="34" height="34" style="margin-right:4px">{lab}</span>'
@@ -61,9 +64,14 @@ def legende_html():
     etats = "".join(
         f'<span style="display:inline-flex;align-items:center;margin-right:14px;font-size:0.85rem">'
         f'<span style="width:12px;height:12px;background:rgb({c[0]},{c[1]},{c[2]});display:inline-block;'
-        f'margin-right:5px;border-radius:2px"></span>{lab}</span>'
+        f'margin-right:5px;border-radius:2px"></span>{tr(lab)}</span>'
         for lab, c in COUL_ETAT.items() if lab)
-    return f'<div>{cells}</div><div style="margin-top:2px">Bâtiments 3D : {etats}</div>'
+    return f'<div>{cells}</div><div style="margin-top:2px">{tr('Bâtiments 3D :')} {etats}</div>'
+
+
+def _esp(txt):
+    """Séparateur de milliers : espace en français, virgule en anglais."""
+    return txt if langue() == "en" else txt.replace(",", " ")
 
 
 def _metres(lat0, coord):
@@ -88,8 +96,8 @@ def deck_reseau(pos, sites, fourn, coord, plan, T, A, t, etats, req, q_f, q_tot,
         q, qt = float(q_f.get(m, 0)), float(q_tot.get(m, 0))
         arcs.append({"src": [float(pos.loc[m, "lon"]), float(pos.loc[m, "lat"])], "dst": [uo, ul],
                      "w": 2 + 5 * (q / qt if qt else 0), "c": [244, 114, 48, 200],
-                     "tip": f"<b>{pos.loc[m, 'libelle']} → usine</b><br>{q:,.0f} / {qt:,.0f} unités livrées"
-                            f"{' à t = ' + str(t) if plan else ''}".replace(",", " ")})
+                     "tip": _esp(tr("<b>{n} → usine</b><br>{q:,.0f} / {qt:,.0f} unités livrées", n=pos.loc[m, "libelle"],
+                                       q=q, qt=qt) + (tr(" à t = {t}", t=t) if plan else ""))})
     # --- arcs usine -> sites
     if plan and not T.empty:
         q_s = T[T["Arrive"] <= t].groupby("Site")["Qty"].sum()
@@ -98,15 +106,15 @@ def deck_reseau(pos, sites, fourn, coord, plan, T, A, t, etats, req, q_f, q_tot,
         q_s, q_ref = req, (req.max() if len(req) else 1)
     for s_ in sites:
         q = float(q_s.get(s_, 0)) if len(q_s) else 0.0
-        tip = f"<b>usine → {pos.loc[s_, 'libelle']}</b><br>"
+        tip = tr("<b>usine → {n}</b><br>", n=pos.loc[s_, "libelle"])
         if plan and not T.empty:
-            tip += f"{q:,.0f} modules livrés à t = {t} / {T[T['Site'] == s_]['Qty'].sum():,.0f}"
+            tip += tr("{q:,.0f} modules livrés à t = {t} / {tot:,.0f}", q=q, t=t, tot=T[T["Site"] == s_]["Qty"].sum())
         else:
-            tip += f"{q:,.0f} modules requis"
-        tip += f"<br>temps de trajet : {tt.get(s_, '?')} périodes"
+            tip += tr("{q:,.0f} modules requis", q=q)
+        tip += "<br>" + tr("temps de trajet : {x} périodes", x=tt.get(s_, "?"))
         arcs.append({"src": [uo, ul], "dst": [float(pos.loc[s_, "lon"]), float(pos.loc[s_, "lat"])],
                      "w": 1 + 5 * (q / q_ref if q_ref else 0), "c": [37, 125, 224, 170],
-                     "tip": tip.replace(",", " ")})
+                     "tip": _esp(tip)})
     # arcs dessinés comme chemins 3D (paraboles) : plus robuste que ArcLayer selon les versions de deck.gl
     for a_ in arcs:
         (x0, y0), (x1, y1) = a_["src"], a_["dst"]
@@ -126,14 +134,14 @@ def deck_reseau(pos, sites, fourn, coord, plan, T, A, t, etats, req, q_f, q_tot,
         e = etats.get(s_)
         fin = plan["site_completion"].get(s_) if plan else None
         dl = sp["deadline"].get(s_) if not sp.empty and s_ in sp.index else None
-        tip = (f"<b>{pos.loc[s_, 'libelle']}</b><br>État : {e or '—'}<br>"
-               f"Avancement : {n_fin}/{n_tot} activités ({100 * prog:.0f} %)" if n_tot else
+        tip = (tr("<b>{n}</b><br>État : {e}<br>Avancement : {a}/{b} activités ({p:.0f} %)",
+                  n=pos.loc[s_, "libelle"], e=tr(e) if e else "—", a=n_fin, b=n_tot, p=100 * prog) if n_tot else
                f"<b>{pos.loc[s_, 'libelle']}</b>")
-        tip += f"<br>{req.get(s_, 0):,.0f} modules requis".replace(",", " ")
+        tip += "<br>" + _esp(tr("{q:,.0f} modules requis", q=req.get(s_, 0)))
         if dl is not None:
-            tip += f"<br>Échéance : {dl:.0f}"
+            tip += "<br>" + tr("Échéance : {x:.0f}", x=dl)
         if fin is not None:
-            tip += f"<br>Fin du montage : {fin:.0f}"
+            tip += "<br>" + tr("Fin du montage : {x:.0f}", x=fin)
         p_ = [float(pos.loc[s_, "lon"]), float(pos.loc[s_, "lat"])]
         bat.append({"p": p_, "h": max(prog, 0.03) * H, "c": COUL_ETAT.get(e, COUL_ETAT[None]) + [235], "tip": tip})
         env.append({"p": p_, "h": H, "tip": tip})
@@ -156,8 +164,8 @@ def deck_reseau(pos, sites, fourn, coord, plan, T, A, t, etats, req, q_f, q_tot,
     for m in fourn:
         ico.append({"p": [float(pos.loc[m, "lon"]), float(pos.loc[m, "lat"]), 0.0],
                     "icon": _icone(icone_fournisseur(m)), "s": 58,
-                    "tip": f"<b>{pos.loc[m, 'libelle']}</b><br>{float(q_tot.get(m, 0)):,.0f} unités au calendrier"
-                           .replace(",", " ")})
+                    "tip": _esp(tr("<b>{n}</b><br>{q:,.0f} unités au calendrier", n=pos.loc[m, "libelle"],
+                                  q=float(q_tot.get(m, 0))))})
     for s_, b_ in zip(sites, bat):
         ico.append({"p": b_["p"] + [H * 1.02], "icon": _icone(ICONE_ETAT.get(etats.get(s_), "chantier_a_venir")),
                     "s": 54, "tip": b_["tip"]})
@@ -178,13 +186,14 @@ def deck_reseau(pos, sites, fourn, coord, plan, T, A, t, etats, req, q_f, q_tot,
             la = pos.loc[a, "lat"] + (pos.loc[b, "lat"] - pos.loc[a, "lat"]) * x
             lo = pos.loc[a, "lon"] + (pos.loc[b, "lon"] - pos.loc[a, "lon"]) * x
             ico.append({"p": [float(lo), float(la), 0.0], "icon": _icone(nom), "s": 40,
-                        "tip": f"<b>{r.Vehicle}</b> → {r.Site}<br>{r.Modules} × {r.Qty:.0f}<br>départ {r.Depart}, "
-                               f"arrivée {r.Arrive:.0f}, retour {r.Retour:.0f}"})
+                        "tip": f"<b>{r.Vehicle}</b> → {r.Site}<br>{r.Modules} × {r.Qty:.0f}<br>"
+                               + tr("départ {a}, arrivée {b}, retour {c}", a=r.Depart, b=f"{r.Arrive:.0f}",
+                                    c=f"{r.Retour:.0f}")})
     couches.append(pdk.Layer("IconLayer", data=pd.DataFrame(ico), get_icon="icon", get_position="p",
                              get_size="s", size_scale=1, pickable=True, billboard=True))
 
     # --- étiquettes
-    lab = [{"p": [uo, ul, 0.0], "txt": "Usine"}]
+    lab = [{"p": [uo, ul, 0.0], "txt": _ascii(tr("Usine"))}]
     lab += [{"p": [float(pos.loc[m, "lon"]), float(pos.loc[m, "lat"]), 0.0], "txt": _ascii(m).capitalize()}
             for m in fourn]
     lab += [{"p": b_["p"] + [0.0], "txt": s_} for s_, b_ in zip(sites, bat)]

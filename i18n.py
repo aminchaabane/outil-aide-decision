@@ -1,0 +1,681 @@
+# -*- coding: utf-8 -*-
+"""Traduction de l'interface (français / English).
+
+Le français est la langue de référence : chaque texte affiché passe par tr("texte français"),
+qui renvoie la traduction anglaise quand l'anglais est choisi dans la barre latérale.
+Les valeurs internes (options, clés, feuilles Excel, résultats) restent en français ;
+seul l'affichage change. Un texte absent du dictionnaire s'affiche en français.
+
+Interface translation (French / English). French is the reference language: every displayed
+text goes through tr("French text"), which returns the English translation when English is
+selected in the sidebar. Internal values stay in French; a missing entry falls back to French.
+"""
+import re
+
+import streamlit as st
+
+LANGUES = {"fr": "Français", "en": "English"}
+
+
+def langue():
+    return st.session_state.get("langue", "fr")
+
+
+def tr(texte, **kw):
+    """Texte dans la langue choisie ; les champs {x} sont remplis avec kw."""
+    if texte is None:
+        return texte
+    t = EN.get(texte, texte) if langue() == "en" else texte
+    return t.format(**kw) if kw else t
+
+
+def tr_etape(texte):
+    """Étape de calcul écrite par moteur.py (« Graine 1 : plan de base (min_time) »)."""
+    if langue() != "en" or not texte:
+        return texte
+    for a, b in (("Graine", "Seed"), ("plan de base", "base plan"), ("réoptimisation", "re-optimisation")):
+        texte = texte.replace(a, b)
+    return texte
+
+
+def texte_aide():
+    return AIDE_EN if langue() == "en" else AIDE_FR
+
+
+EN = {
+    # --- barre latérale et pages
+    "Aide à la décision": "Decision support",
+    "Modèle GA-SSGS de Yassine · usine → transport → montage": "Yassine's GA-SSGS model · factory → transport → assembly",
+    "Étape": "Step",
+    "Instance (données)": "Instance (data)",
+    "1. Données d'entrée": "1. Input data",
+    "2. Scénarios de perturbation": "2. Disruption scenarios",
+    "3. Lancer le modèle": "3. Run the model",
+    "4. Résultats": "4. Results",
+    "5. Carte du réseau": "5. Network map",
+    "6. Tableau de bord": "6. Dashboard",
+    "Aide": "Help",
+    "Modifications non enregistrées : ": "Unsaved changes: ",
+
+    # --- 1. données
+    "Sites": "Sites",
+    "Activités de montage": "Assembly activities",
+    "Modules requis": "Required modules",
+    "Véhicules": "Vehicles",
+    "Matières suivies": "Tracked materials",
+    "Domaine": "Domain",
+    "Sites et échéances": "Sites and deadlines",
+    "Fournisseurs et matières": "Suppliers and materials",
+    "Usine": "Factory",
+    "Transport": "Transport",
+    "Montage sur site": "On-site assembly",
+    "Réseau (coordonnées)": "Network (coordinates)",
+    "Toutes les feuilles": "All sheets",
+    "Feuille": "Sheet",
+    "Enregistrer": "Save",
+    "Nom de la nouvelle instance": "Name of the new instance",
+    "Enregistrer sous": "Save as",
+    "Télécharger": "Download",
+    "Importer une instance Excel": "Import an Excel instance",
+    "Fichier .xlsx au format du modèle de Yassine": ".xlsx file in the format of Yassine's model",
+    "Ajouter à la bibliothèque": "Add to the library",
+    "Aucune instance. Importez un fichier Excel.": "No instance. Import an Excel file.",
+    "Annuler toutes les modifications": "Discard all changes",
+    "Choisissez un autre nom : l'instance d'origine est conservée telle quelle.":
+        "Choose another name: the original instance is kept unchanged.",
+    "Instance enregistrée : donnees/{nf}": "Instance saved: donnees/{nf}",
+    "Calendrier d'approvisionnement (quantité livrée par période)": "Supply schedule (quantity delivered per period)",
+    "Période": "Period",
+    "période": "period",
+    "unités": "units",
+    # descriptions des feuilles
+    "Échéance contractuelle et pénalité de retard par période, par site.":
+        "Contractual deadline and delay penalty per period, by site.",
+    "Capacité de stockage des modules sur chaque site.": "Module storage capacity at each site.",
+    "Coût de stockage d'un module par période sur site.": "Storage cost of one module per period on site.",
+    "Calendrier d'approvisionnement : quantité livrée de chaque matière à chaque période "
+    "(période 1 = stock initial). Utilisé par les modèles « avec calendrier de livraisons ».":
+        "Supply schedule: quantity of each material delivered in each period (period 1 = initial stock). "
+        "Used by the \"with delivery schedule\" models.",
+    "Quantité totale disponible de chaque matière (modèles sans calendrier).":
+        "Total available quantity of each material (models without a schedule).",
+    "Consommation de matière par opération de fabrication de module.":
+        "Material consumption per module manufacturing operation.",
+    "Capacité des ressources renouvelables de l'usine (main-d'œuvre, machines).":
+        "Capacity of the factory's renewable resources (labour, machines).",
+    "Capacité de production (taille de lot) par type de module.": "Production capacity (batch size) per module type.",
+    "Capacité de stockage à l'usine par type de module.": "Factory storage capacity per module type.",
+    "Stock initial de modules finis à l'usine et coût de stockage.":
+        "Initial stock of finished modules at the factory and storage cost.",
+    "Durée de chaque opération de fabrication, par module.": "Duration of each manufacturing operation, by module.",
+    "Précédences entre opérations de fabrication.": "Precedences between manufacturing operations.",
+    "Ressources d'usine utilisées par chaque opération.": "Factory resources used by each operation.",
+    "Flotte : capacité (modules) et coût d'un voyage vers chaque site.":
+        "Fleet: capacity (modules) and cost of a trip to each site.",
+    "Temps de trajet usine ↔ site (périodes).": "Factory ↔ site travel time (periods).",
+    "Quels véhicules peuvent transporter quels modules.": "Which vehicles can carry which modules.",
+    "Temps de chargement et de déchargement par module.": "Loading and unloading time per module.",
+    "Modules requis par chaque activité de montage.": "Modules required by each assembly activity.",
+    "Modes d'exécution des activités de montage : durée et coût par mode.":
+        "Execution modes of assembly activities: duration and cost per mode.",
+    "Précédences entre activités de montage, par site.": "Precedences between assembly activities, by site.",
+    "Ressources renouvelables de montage disponibles sur chaque site.":
+        "Renewable assembly resources available at each site.",
+    "Ressources non renouvelables disponibles sur chaque site.": "Non-renewable resources available at each site.",
+    "Ressources renouvelables de montage utilisées, par activité et mode.":
+        "Renewable assembly resources used, by activity and mode.",
+    "Ressources non renouvelables de montage consommées, par activité et mode.":
+        "Non-renewable assembly resources consumed, by activity and mode.",
+    "Paramètres globaux (pondération, bornes de normalisation).": "Global parameters (weighting, normalisation bounds).",
+    "Latitude et longitude des nœuds du réseau (pour la carte ; ignorée par le modèle).":
+        "Latitude and longitude of the network nodes (for the map; ignored by the model).",
+
+    # --- 2. scénarios
+    "Chaque ligne est une perturbation. Plusieurs lignes portant le même nom de scénario se cumulent "
+    "(ex. retard + stock tampon).":
+        "Each row is a disruption. Several rows with the same scenario name are combined "
+        "(e.g. delay + buffer stock).",
+    "Bibliothèque de scénarios": "Scenario library",
+    "(nouveau, vide)": "(new, empty)",
+    "Ajouter une perturbation ou une série de sensibilité": "Add a disruption or a sensitivity series",
+    "Type": "Type",
+    "Cible : {x}": "Target: {x}",
+    "Sites (perte d'équipe)": "Sites (crew loss)",
+    "Début de fenêtre (période)": "Window start (period)",
+    "Fin de fenêtre (période, 0 = horizon)": "Window end (period, 0 = horizon)",
+    "Ampleur : {x} (plusieurs valeurs séparées par « ; » = une série)":
+        "Magnitude: {x} (several values separated by \";\" = a series)",
+    "Probabilité par livraison": "Probability per delivery",
+    "Nom du scénario (la valeur d'ampleur est ajoutée)": "Scenario name (the magnitude value is appended)",
+    "Ajouter aussi un stock tampon au même scénario": "Also add a buffer stock to the same scenario",
+    "Tampon (unités ; plusieurs valeurs « ; » = croisement)": "Buffer (units; several values \";\" = cross product)",
+    "Ajouter au tableau": "Add to the table",
+    "Scénario": "Scenario",
+    "Cible": "Target",
+    "Séparer plusieurs cibles par « ; ». Vide = toutes.": "Separate several targets with \";\". Empty = all.",
+    "Uniquement pour site_crew_loss": "Only for site_crew_loss",
+    "Début": "Start",
+    "Fin": "End",
+    "Ampleur": "Magnitude",
+    "« {s} » : cible inconnue dans l'instance : {b}": "\"{s}\": target not found in the instance: {b}",
+    "{n} scénarios, {l} lignes.": "{n} scenarios, {l} rows.",
+    "Enregistrer la bibliothèque sous": "Save the library as",
+    "Référence des perturbations": "Disruption reference",
+    "Effet": "Effect",
+    # perturbations
+    "Retard de livraison fournisseur": "Supplier delivery delay",
+    "matière (ex. acier)": "material (e.g. steel)",
+    "périodes de retard": "periods of delay",
+    "Décale de N périodes les livraisons de la matière prévues dans la fenêtre.":
+        "Shifts the material deliveries planned in the window by N periods.",
+    "Fournisseur peu fiable (retards aléatoires)": "Unreliable supplier (random delays)",
+    "matière": "material",
+    "retard maximal (périodes)": "maximum delay (periods)",
+    "Chaque livraison de la fenêtre est retardée avec la probabilité « prob », "
+    "d'un nombre de périodes tiré entre 1 et N (dépend de la graine).":
+        "Each delivery in the window is delayed with probability \"prob\", by a number of periods drawn "
+        "between 1 and N (depends on the seed).",
+    "Livraison partielle": "Partial delivery",
+    "fraction perdue (0 à 1)": "fraction lost (0 to 1)",
+    "Retire la fraction indiquée des quantités livrées dans la fenêtre (1 = annulée).":
+        "Removes the given fraction of the quantities delivered in the window (1 = cancelled).",
+    "Stock tampon (sécurité)": "Buffer (safety) stock",
+    "unités ajoutées": "units added",
+    "Ajoute des unités au stock initial (son coût n'est pas compté par le modèle).":
+        "Adds units to the initial stock (its cost is not counted by the model).",
+    "Perte de capacité à l'usine": "Factory capacity loss",
+    "ressource usine (labor, machine)": "factory resource (labor, machine)",
+    "Retire une fraction de la ressource renouvelable d'usine pendant la fenêtre.":
+        "Removes a fraction of the factory renewable resource during the window.",
+    "Perte d'équipe sur site": "On-site crew loss",
+    "ressource de montage (Operators…)": "assembly resource (Operators…)",
+    "Retire une fraction de la ressource de montage sur les sites de la colonne « site » "
+    "(tout l'horizon).":
+        "Removes a fraction of the assembly resource at the sites in the \"site\" column (whole horizon).",
+    "Allongement des trajets": "Longer travel times",
+    "site (vide = tous)": "site (empty = all)",
+    "hausse relative (0,5 = +50 %)": "relative increase (0.5 = +50%)",
+    "Multiplie par (1 + N) les temps de trajet vers/depuis le site.":
+        "Multiplies the travel times to/from the site by (1 + N).",
+    "Véhicule indisponible": "Vehicle unavailable",
+    "véhicule": "vehicle",
+    "Rend le véhicule inutilisable sur tout l'horizon.": "Makes the vehicle unusable over the whole horizon.",
+    "Capacité de stockage sur site": "On-site storage capacity",
+    "multiplicateur (0,5 = moitié)": "multiplier (0.5 = half)",
+    "Multiplie la capacité de stockage des modules sur le site.": "Multiplies the module storage capacity at the site.",
+    "Décalage d'échéance": "Deadline shift",
+    "site": "site",
+    "périodes (+ = plus tard)": "periods (+ = later)",
+    "Ajoute N périodes à l'échéance contractuelle du site.": "Adds N periods to the site's contractual deadline.",
+
+    # --- 3. lancer
+    "L'instance a des modifications non enregistrées : le modèle utilisera le fichier enregistré. "
+    "Enregistrez-la d'abord (étape 1).":
+        "The instance has unsaved changes: the model will use the saved file. Save it first (step 1).",
+    "Objectif": "Objective",
+    "Variante du modèle": "Model variant",
+    "Minimiser la durée (avec calendrier de livraisons)": "Minimise duration (with delivery schedule)",
+    "Minimiser le coût (avec calendrier de livraisons)": "Minimise cost (with delivery schedule)",
+    "Minimiser la durée sous budget maximal (C ≤ ε)": "Minimise duration under a maximum budget (C ≤ ε)",
+    "Minimiser le coût sous délai maximal (T ≤ ε)": "Minimise cost under a maximum lead time (T ≤ ε)",
+    "Budget maximal ε (coût)": "Maximum budget ε (cost)",
+    "Délai maximal ε (périodes)": "Maximum lead time ε (periods)",
+    "Sur l'instance 10 sites, la minimisation du coût repousse les montages vers "
+    "la fin : un délai maximal inférieur à ~900 périodes donne des plans infaisables.":
+        "On the 10-site instance, cost minimisation pushes assembly towards the end: a maximum lead time "
+        "below ~900 periods gives infeasible plans.",
+    "Cette variante ne lit pas le calendrier de livraisons : les perturbations de livraison "
+    "(retard, fournisseur peu fiable, livraison partielle) ne sont pas utilisables.":
+        "This variant does not read the delivery schedule: delivery disruptions (delay, unreliable supplier, "
+        "partial delivery) cannot be used.",
+    "Effort de calcul": "Computing effort",
+    "Préréglage": "Preset",
+    "Test rapide (≈ 20 s / optimisation)": "Quick test (≈ 20 s / optimisation)",
+    "Standard (≈ 10 min / optimisation)": "Standard (≈ 10 min / optimisation)",
+    "Approfondi (≈ 1 h ou plus / optimisation)": "Thorough (≈ 1 h or more / optimisation)",
+    "Personnalisé": "Custom",
+    "Population": "Population",
+    "Générations": "Generations",
+    "Arrêt si stagnation (générations)": "Stop on stagnation (generations)",
+    "Horizon (périodes)": "Horizon (periods)",
+    "Graines (répétitions)": "Seeds (repetitions)",
+    "Plusieurs graines séparées par des espaces : chaque graine relance le GA.":
+        "Several seeds separated by spaces: each seed reruns the GA.",
+    "Modes de montage libres (le choix du mode devient un levier)":
+        "Free assembly modes (the choice of mode becomes a lever)",
+    "Désactivé = FORCE_FASTEST_ASSEMBLY_MODES (mode le plus rapide imposé).":
+        "Unchecked = FORCE_FASTEST_ASSEMBLY_MODES (fastest mode imposed).",
+    "Durées indicatives sur l'instance 10 sites avec calendrier de livraisons (≈ 0,5 s par décodage).":
+        "Indicative times on the 10-site instance with delivery schedule (≈ 0.5 s per decoding).",
+    "Scénarios": "Scenarios",
+    "Scénarios de scen_B.xlsx (modifiables à l'étape 2).": "Scenarios from scen_B.xlsx (editable in step 2).",
+    "Exclus (perturbations de livraison) : ": "Excluded (delivery disruptions): ",
+    "Scénarios à évaluer (vide = plan de base seulement)": "Scenarios to evaluate (empty = base plan only)",
+    "Replanifier après chaque perturbation (comparer absorption et adaptation)":
+        "Replan after each disruption (compare absorption and adaptation)",
+    "Sans replanification, seul le plan existant est décodé sur les données perturbées "
+    "(rapide). Avec, le GA est relancé pour chaque scénario (une optimisation de plus "
+    "par scénario et par graine).":
+        "Without replanning, only the existing plan is decoded on the disrupted data (fast). With replanning, "
+        "the GA is rerun for each scenario (one more optimisation per scenario and per seed).",
+    "Graines : entiers séparés par des espaces.": "Seeds: integers separated by spaces.",
+    "**{n} optimisation(s)** à lancer ({g} graine(s) × (plan de base{r})).":
+        "**{n} optimisation(s)** to run ({g} seed(s) × (base plan{r})).",
+    " + {k} réoptimisations": " + {k} re-optimisations",
+    "Nom de l'exécution": "Run name",
+    "Lancer": "Run",
+    "Calcul lancé. Il continue même si vous fermez la page ; suivez-le ci-dessous ou à l'étape 4.":
+        "Run started. It continues even if you close the page; follow it below or in step 4.",
+    "Démarrage…": "Starting…",
+    "Suivi : {ex}": "Progress: {ex}",
+    "{etape} · génération {g}/{n} · {m:.1f} min": "{etape} · generation {g}/{n} · {m:.1f} min",
+    "Arrêter le calcul": "Stop the run",
+    "Terminé en {m:.1f} min. Voir l'étape 4 « Résultats ».": "Finished in {m:.1f} min. See step 4 \"Results\".",
+    "Statut : {s} {err}": "Status: {s} {err}",
+    "Journal du modèle": "Model log",
+
+    # --- 4. résultats
+    "Aucun résultat pour l'instant. Lancez le modèle à l'étape 3.": "No results yet. Run the model in step 3.",
+    "En cours : ": "Running: ",
+    "Exécution": "Run",
+    "{mod} · instance {inst} · pop {pop}, {gen} générations, graines {gr} · modes libres : {ml} · "
+    "durée {d:.1f} min":
+        "{mod} · instance {inst} · pop {pop}, {gen} generations, seeds {gr} · free modes: {ml} · "
+        "duration {d:.1f} min",
+    "oui": "yes",
+    "non": "no",
+    "Vue d'ensemble": "Overview",
+    "Comparaison des scénarios": "Scenario comparison",
+    "Tableaux": "Tables",
+    "Comparer des exécutions": "Compare runs",
+    "Durée totale T (plan de base)": "Total duration T (base plan)",
+    "{v:.0f} périodes": "{v:.0f} periods",
+    "Moyenne sur les graines": "Mean over seeds",
+    "Coût total C (plan de base)": "Total cost C (base plan)",
+    "Plans de base faisables": "Feasible base plans",
+    "Scénarios évalués": "Scenarios evaluated",
+    "Stock usine": "Factory stock",
+    "Stock site": "Site stock",
+    "Montage": "Assembly",
+    "Pénalités de retard": "Delay penalties",
+    "Décomposition du coût du plan de base": "Cost breakdown of the base plan",
+    "Plan de base": "Base plan",
+    "Sans replanification (absorption)": "Without replanning (absorption)",
+    "Avec replanification (adaptation)": "With replanning (adaptation)",
+    "Faisable": "Feasible",
+    "T moyen": "Mean T",
+    "ΔT vs base": "ΔT vs base",
+    "ΔT %": "ΔT %",
+    "C moyen": "Mean C",
+    "ΔC vs base": "ΔC vs base",
+    "ΔC %": "ΔC %",
+    "Plans infaisables (T et C non interprétables) : ": "Infeasible plans (T and C not interpretable): ",
+    "graine": "seed",
+    "Cette exécution ne contient que le plan de base.": "This run only contains the base plan.",
+    "Indicateur": "Indicator",
+    "Écart de durée ΔT (périodes)": "Duration gap ΔT (periods)",
+    "Écart de coût ΔC": "Cost gap ΔC",
+    "Écart de durée ΔT (%)": "Duration gap ΔT (%)",
+    "Écart de coût ΔC (%)": "Cost gap ΔC (%)",
+    "{ind} par rapport au plan de base, par scénario": "{ind} relative to the base plan, by scenario",
+    "Barres d'erreur : écart-type entre graines de T ou de C.": "Error bars: standard deviation of T or C across seeds.",
+    "Valeur de la replanification : gain de durée": "Value of replanning: duration gain",
+    "Valeur de la replanification : gain de coût": "Value of replanning: cost gain",
+    "Gain = indicateur sans replanification − indicateur avec replanification "
+    "(positif = la réoptimisation aide).":
+        "Gain = indicator without replanning − indicator with replanning (positive = re-optimisation helps).",
+    "Graine": "Seed",
+    "**T = {t:.0f} périodes · C = {c:,.0f}**": "**T = {t:.0f} periods · C = {c:,.0f}**",
+    "plan infaisable": "infeasible plan",
+    "Usine : production par module": "Factory: production by module",
+    "Transport : voyages par véhicule": "Transport: trips by vehicle",
+    "qté": "qty",
+    "départ {a}, arrivée {b}, retour {c}": "departure {a}, arrival {b}, return {c}",
+    "Échéance": "Deadline",
+    "échéance": "deadline",
+    "Gris clair : retour du véhicule à vide. Trait rouge : échéance du site.":
+        "Light grey: empty return of the vehicle. Red tick: site deadline.",
+    "Télécharger l'ordonnancement de ce plan (Excel)": "Download this plan's schedule (Excel)",
+    "ordonnancement": "schedule",
+    "Plans à comparer": "Plans to compare",
+    "fin": "end",
+    "Date de fin par site et échéance": "Completion date by site and deadline",
+    "Télécharger resultats.xlsx": "Download resultats.xlsx",
+    "Compare les plans de base de plusieurs exécutions (ex. min durée vs min coût, "
+    "instance d'origine vs instance modifiée, modes libres ou imposés).":
+        "Compares the base plans of several runs (e.g. min duration vs min cost, original vs modified "
+        "instance, free or imposed modes).",
+    "Exécutions": "Runs",
+    "Modes libres": "Free modes",
+    "Pénalités retard": "Delay penalties",
+    "Voyages": "Trips",
+    "{k} du plan de base": "{k} of the base plan",
+
+    # --- 5. carte
+    "5. Carte du réseau et des flux": "5. Network and flow map",
+    "Afficher": "Show",
+    "Flux d'un plan calculé": "Flows of a computed plan",
+    "Réseau seul (données de l'instance)": "Network only (instance data)",
+    "Aucun plan calculé : lancez le modèle (étape 3) ou affichez le réseau seul.":
+        "No computed plan: run the model (step 3) or show the network only.",
+    "Coordonnées des nœuds": "Node coordinates",
+    "Pour les modifier : étape 1 « Données d'entrée », domaine « Réseau (coordonnées) ».":
+        "To edit them: step 1 \"Input data\", domain \"Network (coordinates)\".",
+    "Coordonnées par défaut (hypothèses, région Montréal–Québec) : la carte illustre la structure du réseau, "
+    "pas les distances réelles. Modifiez-les à l'étape 1, domaine « Réseau (coordonnées) ».":
+        "Default coordinates (assumptions, Montreal–Quebec City region): the map shows the network structure, "
+        "not real distances. Edit them in step 1, domain \"Network (coordinates)\".",
+    "Période affichée (faire glisser pour suivre les flux dans le temps)":
+        "Period shown (drag to follow the flows over time)",
+    "Les flux affichés sont cumulés jusqu'à cette période ; les points sont les "
+    "véhicules en route à cette période.":
+        "The flows shown are cumulative up to this period; the dots are the vehicles on the road in this period.",
+    "Affichage": "View",
+    "Vue 3D avec icônes": "3D view with icons",
+    "Vue 2D": "2D view",
+    "Fond": "Background",
+    "Carte (connexion Internet)": "Map (Internet connection)",
+    "Sans fond de carte (hors ligne)": "No background map (offline)",
+    "Chaque chantier est un bâtiment qui monte avec l'avancement du montage (part des activités "
+    "terminées à la période affichée) ; l'enveloppe grise représente le bâtiment terminé. "
+    "Épaisseur des arcs : quantités livrées. Survoler un élément pour le détail. Clic droit + "
+    "glisser (ou Ctrl + glisser) pour tourner la vue. Fond de carte © OpenStreetMap, © CARTO.":
+        "Each construction site is a building that rises with assembly progress (share of activities finished "
+        "in the period shown); the grey envelope is the finished building. Arc width: quantities delivered. "
+        "Hover over an item for details. Right-click + drag (or Ctrl + drag) to rotate the view. "
+        "Base map © OpenStreetMap, © CARTO.",
+    "Épaisseur des liens : quantité livrée (fournisseurs → usine : part du calendrier "
+    "d'approvisionnement de l'instance ; usine → sites : modules livrés par le plan, ou modules "
+    "requis en mode réseau seul). Survoler les points au milieu des liens pour le détail. Fond de "
+    "carte © OpenStreetMap, © CARTO (nécessite une connexion Internet).":
+        "Link width: quantity delivered (suppliers → factory: share of the instance's supply schedule; "
+        "factory → sites: modules delivered by the plan, or required modules in network-only mode). Hover over "
+        "the dots in the middle of the links for details. Base map © OpenStreetMap, © CARTO (needs an Internet "
+        "connection).",
+    "{n} → usine<br>{q:,.0f} / {qt:,.0f} unités livrées": "{n} → factory<br>{q:,.0f} / {qt:,.0f} units delivered",
+    " à t = {t}": " at t = {t}",
+    "(calendrier de l'instance)": "(instance schedule)",
+    "usine → {n}<br>{q:,.0f} modules livrés à t = {t} / {tot:,.0f}<br>{v} voyages · coût transport {c:,.0f}<br>":
+        "factory → {n}<br>{q:,.0f} modules delivered at t = {t} / {tot:,.0f}<br>{v} trips · transport cost "
+        "{c:,.0f}<br>",
+    "usine → {n}<br>{q:,.0f} modules requis": "factory → {n}<br>{q:,.0f} required modules",
+    "temps de trajet : {x} périodes": "travel time: {x} periods",
+    "Véhicule chargé (aller)": "Loaded vehicle (outbound)",
+    "Véhicule à vide (retour)": "Empty vehicle (return)",
+    "Fournisseurs": "Suppliers",
+    "Fournisseur {m} ({v})": "Supplier {m} ({v})",
+    "Sites de montage": "Assembly sites",
+    "{n}<br>{q:,.0f} modules requis": "{n}<br>{q:,.0f} required modules",
+    "fin du montage": "assembly end",
+    "Pas commencé": "Not started",
+    "En cours": "In progress",
+    "Terminé à temps": "Finished on time",
+    "Terminé en retard": "Finished late",
+    "Libellé": "Label",
+    "Temps de trajet": "Travel time",
+    "Modules livrés (t)": "Modules delivered (t)",
+    "1re arrivée": "First arrival",
+    "Dernière arrivée": "Last arrival",
+    "Fin du montage": "Assembly end",
+    "État à t": "Status at t",
+    "Marge": "Slack",
+    # éditeur de coordonnées
+    "Localisation de chaque nœud du réseau (usine, fournisseurs de matières, sites de montage), "
+    "utilisée par la carte (étape 5). Le modèle n'utilise pas ces coordonnées : il travaille avec "
+    "les temps de trajet de la feuille travel_times.":
+        "Location of each network node (factory, material suppliers, assembly sites), used by the map (step 5). "
+        "The model does not use these coordinates: it works with the travel times of the travel_times sheet.",
+    "L'instance ne contient pas encore de coordonnées. Les valeurs proposées sont des "
+    "**hypothèses plausibles** (région Montréal–Québec, usine à Drummondville, sites rangés du plus "
+    "proche au plus éloigné selon les temps de trajet). Remplacez-les par les vraies localisations.":
+        "The instance does not contain coordinates yet. The proposed values are **plausible assumptions** "
+        "(Montreal–Quebec City region, factory in Drummondville, sites ordered from nearest to farthest by "
+        "travel time). Replace them with the real locations.",
+    "Coordonnées reprises d'un enregistrement précédent (donnees/coordonnees/). Enregistrez-les dans "
+    "l'instance pour qu'elles voyagent avec le fichier Excel.":
+        "Coordinates taken from an earlier save (donnees/coordonnees/). Save them in the instance so that they "
+        "travel with the Excel file.",
+    "Nœud": "Node",
+    "Libellé affiché": "Displayed label",
+    "Astuce : dans Google Maps, un clic droit sur un lieu affiche « latitude, longitude ».":
+        "Tip: in Google Maps, right-clicking a place shows \"latitude, longitude\".",
+    "Enregistrer les coordonnées dans cette instance": "Save the coordinates in this instance",
+    "Latitude ou longitude manquante pour : ": "Missing latitude or longitude for: ",
+    "Coordonnées enregistrées dans la feuille « {f} » de {i} (les autres feuilles ne changent pas).":
+        "Coordinates saved in the \"{f}\" sheet of {i} (the other sheets are unchanged).",
+    "Revenir aux hypothèses par défaut": "Back to the default assumptions",
+    # vue 3D
+    "Fournisseur (acier, métal)": "Supplier (steel, metal)",
+    "Fournisseur (béton)": "Supplier (concrete)",
+    "Chantier à venir": "Upcoming site",
+    "Chantier en cours": "Site in progress",
+    "Chantier terminé": "Finished site",
+    "Camion chargé": "Loaded truck",
+    "Camion à vide (retour)": "Empty truck (return)",
+    "Bâtiments 3D :": "3D buildings:",
+    "<b>{n} → usine</b><br>{q:,.0f} / {qt:,.0f} unités livrées": "<b>{n} → factory</b><br>{q:,.0f} / {qt:,.0f} units delivered",
+    "<b>usine → {n}</b><br>": "<b>factory → {n}</b><br>",
+    "{q:,.0f} modules livrés à t = {t} / {tot:,.0f}": "{q:,.0f} modules delivered at t = {t} / {tot:,.0f}",
+    "{q:,.0f} modules requis": "{q:,.0f} required modules",
+    "<b>{n}</b><br>État : {e}<br>Avancement : {a}/{b} activités ({p:.0f} %)":
+        "<b>{n}</b><br>Status: {e}<br>Progress: {a}/{b} activities ({p:.0f}%)",
+    "Échéance : {x:.0f}": "Deadline: {x:.0f}",
+    "Fin du montage : {x:.0f}": "Assembly end: {x:.0f}",
+    "<b>{n}</b><br>{q:,.0f} unités au calendrier": "<b>{n}</b><br>{q:,.0f} units in the schedule",
+
+    # --- 6. tableau de bord
+    "6. Tableau de bord": "6. Dashboard",
+    "Indicateurs et analyses du mémoire de Y. Hamouda (chapitres 5 à 7 : tableaux 6.4, 6.5 et 7.4, "
+    "figures 6.9 à 6.14, 7.11 et 7.12), recalculés à partir des plans produits par le modèle. "
+    "Comparez deux plans, par exemple Min-coût et Min-durée comme dans le mémoire.":
+        "Indicators and analyses from Y. Hamouda's thesis (chapters 5 to 7: tables 6.4, 6.5 and 7.4, figures "
+        "6.9 to 6.14, 7.11 and 7.12), recomputed from the plans produced by the model. Compare two plans, for "
+        "example Min-cost and Min-duration as in the thesis.",
+    "Aucun plan calculé. Lancez le modèle à l'étape 3 (idéalement une fois en Min-coût et une fois en Min-durée).":
+        "No computed plan. Run the model in step 3 (ideally once in Min-cost and once in Min-duration).",
+    "**Plan B** (comparaison, facultatif)": "**Plan B** (comparison, optional)",
+    "(aucun)": "(none)",
+    "Min-durée": "Min-duration",
+    "Min-coût": "Min-cost",
+    "plan de base": "base plan",
+    "sans replanification": "without replanning",
+    "avec replanification": "with replanning",
+    "Indicateurs clés": "Key indicators",
+    "Coûts": "Costs",
+    "Production": "Production",
+    "Assemblage": "Assembly",
+    "Ressources critiques": "Critical resources",
+    "Espace durée–coût": "Duration–cost space",
+    "Enseignements": "Insights",
+    # indicateurs (clés internes en français)
+    "Coût total C": "Total cost C",
+    "Durée totale T (périodes)": "Total duration T (periods)",
+    "Lots de production": "Production batches",
+    "Voyages (chargements par module)": "Trips (loads per module)",
+    "Départs de véhicules": "Vehicle departures",
+    "Fin de la production": "End of production",
+    "Dernière livraison sur site": "Last delivery on site",
+    "Stock sur site": "On-site stock",
+    "Utilisation moyenne {r} (%)": "Mean utilisation {r} (%)",
+    "Modes d'assemblage": "Assembly modes",
+    "Marge minimale sur échéance": "Minimum slack on deadlines",
+    "Sites en retard": "Late sites",
+    "Solutions faisables dans l'archive": "Feasible solutions in the archive",
+    "Amplitude de l'archive": "Archive range",
+    "{x:.2f} % du coût": "{x:.2f}% of cost",
+    "Plan faisable": "Feasible plan",
+    "{d:+d} points": "{d:+d} points",
+    "nouveau": "new",
+    "Écart B vs A": "Gap B vs A",
+    "Comme les tableaux 6.4 et 7.4 du mémoire. Les « voyages » comptent un chargement par type de module "
+    "(même convention que le mémoire) ; les « départs » comptent les départs de véhicules. Utilisation "
+    "moyenne = ressource consommée / capacité sur [1, T].":
+        "As in tables 6.4 and 7.4 of the thesis. \"Trips\" count one load per module type (same convention as "
+        "the thesis); \"departures\" count vehicle departures. Mean utilisation = resource consumed / capacity "
+        "over [1, T].",
+    "Archive du GA et profils de ressources non disponibles pour cette exécution (exécution antérieure à cette "
+    "version) : relancez-la pour les obtenir.":
+        "GA archive and resource profiles not available for this run (run made with an earlier version): "
+        "rerun it to get them.",
+    "Poste de coût": "Cost item",
+    "Décomposition du coût total par poste": "Total cost breakdown by item",
+    "Rapport des coûts B / A : **{x:.2f}** (1,86 dans le mémoire pour Min-durée / Min-coût sur l'instance 10 sites).":
+        "Cost ratio B / A: **{x:.2f}** (1.86 in the thesis for Min-duration / Min-cost on the 10-site instance).",
+    "Nombre de lots de production par type de module": "Number of production batches by module type",
+    "Horizon de chaque phase (début → fin)": "Horizon of each phase (start → end)",
+    "Comme les figures 6.10 et 6.11 : Min-coût étale la production au rythme des chantiers (JIT), Min-durée la "
+    "concentre en début d'horizon et constitue un stock.":
+        "As in figures 6.10 and 6.11: Min-cost spreads production at the pace of the sites (JIT), Min-duration "
+        "concentrates it at the start of the horizon and builds up stock.",
+    "Voyages par type de module": "Trips by module type",
+    "Départs par véhicule (affectation de la flotte)": "Departures by vehicle (fleet allocation)",
+    "{p} : {n} voyages entre t = {a:.0f} et t = {b:.0f}, soit **{r:.2f} voyage/période** ; coût transport {c:,.0f} $":
+        "{p}: {n} trips between t = {a:.0f} and t = {b:.0f}, i.e. **{r:.2f} trips/period**; transport cost "
+        "${c:,.0f}",
+    "Échéance contractuelle": "Contractual deadline",
+    "Fin du montage par site et échéance": "Assembly end by site and deadline",
+    "Modes d'exécution des activités de montage": "Execution modes of the assembly activities",
+    "Comme la figure 6.13 et la section 7.5 : Min-durée bascule vers les modes rapides, Min-coût vers les modes "
+    "économiques et consomme les marges sur échéance.":
+        "As in figure 6.13 and section 7.5: Min-duration switches to fast modes, Min-cost to economical modes "
+        "and uses up the slack on deadlines.",
+    "Plan analysé": "Plan analysed",
+    "Profils de ressources non enregistrés pour cette exécution (antérieure à cette version). Relancez-la pour "
+    "obtenir cette analyse.":
+        "Resource profiles not saved for this run (made with an earlier version). Rerun it to get this analysis.",
+    "Utilisation des ressources renouvelables de l'usine (% de la capacité)":
+        "Utilisation of the factory's renewable resources (% of capacity)",
+    "stock": "stock",
+    "Stock de matières à l'usine (% des quantités approvisionnées)":
+        "Material stock at the factory (% of the quantities supplied)",
+    "Matière": "Material",
+    "Approvisionnée sur [1, T]": "Supplied over [1, T]",
+    "Consommée": "Consumed",
+    "Part consommée (%)": "Share consumed (%)",
+    "Stock minimal": "Minimum stock",
+    "Rupture": "Stock-out",
+    "Lieu": "Location",
+    "Ressource": "Resource",
+    "Capacité": "Capacity",
+    "Utilisation max (%)": "Max utilisation (%)",
+    "Utilisation moyenne en activité (%)": "Mean utilisation when active (%)",
+    "Périodes saturées": "Saturated periods",
+    "**Ressources critiques** (classées par nombre de périodes à pleine capacité)":
+        "**Critical resources** (ranked by number of periods at full capacity)",
+    "Comme les sections 5.3.4, 7.3.2 et 7.6.3 : une ressource saturée sur de nombreuses périodes limite le "
+    "parallélisme ; elle ne détermine la durée que si elle se trouve sur le chemin critique (comparer la fin de "
+    "la production à T).":
+        "As in sections 5.3.4, 7.3.2 and 7.6.3: a resource saturated over many periods limits parallelism; it "
+        "only drives the duration if it lies on the critical path (compare the end of production with T).",
+    "Archive": "Archive",
+    "Plans de base (toutes exécutions)": "Base plans (all runs)",
+    "Plans non dominés": "Non-dominated plans",
+    "Espace durée–coût : archives du GA et plans de base": "Duration–cost space: GA archives and base plans",
+    "Coût total C ($)": "Total cost C ($)",
+    "Comme les figures 6.14 et 7.12. Pour tracer un front de Pareto (section 5.4), lancez à l'étape 3 les "
+    "variantes « sous contrainte » avec plusieurs valeurs de ε entre les deux extrêmes : chaque plan de base "
+    "s'ajoute à ce graphique et la ligne relie les plans non dominés.":
+        "As in figures 6.14 and 7.12. To trace a Pareto front (section 5.4), run the \"constrained\" variants in "
+        "step 3 with several values of ε between the two extremes: each base plan is added to this chart and the "
+        "line joins the non-dominated plans.",
+    "Texte généré automatiquement à partir des indicateurs, sur le modèle de la section 7.6.5 du mémoire. À "
+    "vérifier et à nuancer avant toute citation.":
+        "Text generated automatically from the indicators, following section 7.6.5 of the thesis. Check and "
+        "qualify it before quoting it.",
+    "- **{n}** : T = {t:.0f} périodes, C = {c:,.0f} $": "- **{n}**: T = {t:.0f} periods, C = ${c:,.0f}",
+    ". La production se termine à t = {fp:.0f} ({r:.0f} % de T)": ". Production ends at t = {fp:.0f} ({r:.0f}% of T)",
+    " : l'usine n'est pas le goulot, la durée dépend surtout de la coordination transport–montage.":
+        ": the factory is not the bottleneck; the duration depends mainly on transport–assembly coordination.",
+    " : la production pèse sur la durée totale.": ": production weighs on the total duration.",
+    " Marge la plus faible sur une échéance : {m} périodes.": " Smallest slack on a deadline: {m} periods.",
+    "- Les deux plans encadrent l'espace de décision : **{r}** est le scénario d'urgence ({dt:.0f} périodes de "
+    "moins), **{l}** le scénario économique ({dc:,.0f} $ de moins, soit {p:.1f} % du plus cher).":
+        "- The two plans bracket the decision space: **{r}** is the rush scenario ({dt:.0f} periods shorter), "
+        "**{l}** the economical scenario (${dc:,.0f} cheaper, i.e. {p:.1f}% of the more expensive one).",
+    "- L'écart de {dt:.0f} périodes délimite la **zone de négociation** du délai avec le client. Un plan "
+    "intermédiaire s'obtient avec les variantes sous contrainte : « Min-coût sous délai » avec ε entre {t1:.0f} "
+    "et {t2:.0f} périodes, ou « Min-durée sous budget » avec ε entre {c1:,.0f} et {c2:,.0f} $.":
+        "- The {dt:.0f}-period gap defines the **negotiation zone** for the lead time with the client. An "
+        "intermediate plan can be obtained with the constrained variants: \"Min-cost under lead time\" with ε "
+        "between {t1:.0f} and {t2:.0f} periods, or \"Min-duration under budget\" with ε between ${c1:,.0f} and "
+        "${c2:,.0f}.",
+    "- Un des plans domine l'autre (plus court et moins cher) : **{n}**. Vérifier les paramètres (graines, "
+    "générations) avant de comparer.":
+        "- One plan dominates the other (shorter and cheaper): **{n}**. Check the parameters (seeds, generations) "
+        "before comparing.",
+    "- Poste « {lab} » : {d:+,.0f} $ (B − A).": "- \"{lab}\" item: {d:+,.0f} $ (B − A).",
+}
+
+AIDE_FR = """
+**Démarche**
+
+1. **Données d'entrée** : choisir une instance Excel, modifier les feuilles (échéances des sites, calendrier
+   d'approvisionnement des fournisseurs, capacités d'usine, flotte de véhicules, temps de trajet, modes de
+   montage…) puis l'enregistrer sous un nouveau nom. L'instance d'origine n'est jamais écrasée.
+2. **Scénarios de perturbation** : composer une bibliothèque de perturbations (retard ou défaillance
+   fournisseur, perte de capacité, véhicule indisponible, trajets plus longs…). Le générateur crée une série de
+   sensibilité en une fois (ex. retard 10 ; 20 ; 40 ; 80, éventuellement croisé avec des stocks tampons).
+3. **Lancer le modèle** : choisir l'objectif (durée, coût, ou l'un sous contrainte de l'autre), l'effort de
+   calcul, les graines, les modes de montage et la replanification. Le calcul tourne en arrière-plan.
+4. **Résultats** : indicateurs, comparaison des scénarios, valeur de la replanification, Gantt
+   usine → transport → montage, dates de fin par site, comparaison entre exécutions, export Excel.
+5. **Carte du réseau** : fournisseurs → usine → sites, en vue 3D avec icônes (chantiers qui montent avec
+   l'avancement, camions en route) ou en vue 2D, avec l'épaisseur des liens selon les quantités livrées et
+   l'état de chaque site à la période choisie. Les coordonnées se modifient à l'étape 1, domaine
+   « Réseau (coordonnées) » (hypothèses par défaut).
+6. **Tableau de bord** : indicateurs et analyses du mémoire de Yassine (coûts par poste, lots et voyages par
+   module, horizons des phases, fins de montage et échéances, modes, ressources critiques, stocks de matières,
+   espace durée–coût et plans non dominés), avec comparaison de deux plans (ex. Min-coût et Min-durée).
+
+**Les trois plans comparés pour chaque scénario**
+
+* *Plan de base* : optimisé sur les données nominales.
+* *Sans replanification (absorption)* : le même plan (mêmes priorités) décodé sur les données perturbées ;
+  le décodeur SSGS décale les activités sans nouvelle optimisation.
+* *Avec replanification (adaptation)* : nouvelle optimisation GA sur les données perturbées ; si le GA trouve
+  pire que le plan existant, le plan existant est conservé.
+
+**Limites à garder en tête** : information parfaite (la replanification connaît la perturbation dès t = 1) ;
+coût des stocks tampons de matière non compté ; ressources de montage sans calendrier ; le GA est heuristique
+(répéter avec plusieurs graines avant de conclure).
+
+**Langue** : le sélecteur en haut de la barre latérale passe l'interface en anglais. Les données, les noms de
+feuilles et les fichiers de résultats restent identiques dans les deux langues.
+"""
+
+AIDE_EN = """
+**Workflow**
+
+1. **Input data**: choose an Excel instance, edit its sheets (site deadlines, supplier delivery schedule,
+   factory capacities, vehicle fleet, travel times, assembly modes…) then save it under a new name. The
+   original instance is never overwritten.
+2. **Disruption scenarios**: build a library of disruptions (supplier delay or failure, capacity loss,
+   unavailable vehicle, longer trips…). The generator creates a sensitivity series in one go (e.g. delay
+   10; 20; 40; 80, optionally crossed with buffer stocks).
+3. **Run the model**: choose the objective (duration, cost, or one constrained by the other), the computing
+   effort, the seeds, the assembly modes and replanning. The run continues in the background.
+4. **Results**: indicators, scenario comparison, value of replanning, factory → transport → assembly Gantt
+   chart, completion dates by site, comparison between runs, Excel export.
+5. **Network map**: suppliers → factory → sites, in a 3D view with icons (construction sites that rise with
+   progress, trucks on the road) or a 2D view, with link widths following the quantities delivered and the
+   status of each site in the chosen period. Coordinates are edited in step 1, domain "Network
+   (coordinates)" (default assumptions).
+6. **Dashboard**: indicators and analyses from Yassine's thesis (cost items, batches and trips by module,
+   phase horizons, assembly ends and deadlines, modes, critical resources, material stocks, duration–cost
+   space and non-dominated plans), comparing two plans (e.g. Min-cost and Min-duration).
+
+**The three plans compared for each scenario**
+
+* *Base plan*: optimised on the nominal data.
+* *Without replanning (absorption)*: the same plan (same priorities) decoded on the disrupted data; the
+  SSGS decoder shifts activities without a new optimisation.
+* *With replanning (adaptation)*: a new GA optimisation on the disrupted data; if the GA finds a worse plan
+  than the existing one, the existing plan is kept.
+
+**Limits to keep in mind**: perfect information (replanning knows the disruption from t = 1); the cost of
+material buffer stocks is not counted; assembly resources have no calendar; the GA is a heuristic (repeat
+with several seeds before drawing conclusions).
+
+**Language**: the selector at the top of the sidebar switches the interface between French and English.
+Data, sheet names and result files are the same in both languages.
+"""

@@ -2,8 +2,11 @@
 """
 Outil d'aide à la décision : interface du modèle GA-SSGS de Yassine
 (planification intégrée usine -> transport -> montage sur site).
+Decision-support tool: interface for Yassine's GA-SSGS model (factory -> transport -> on-site assembly).
 
-Lancer :   streamlit run app.py
+Interface bilingue (français / English) : voir i18n.py.
+
+Lancer / Run :   streamlit run app.py
 """
 import glob
 import io
@@ -25,6 +28,8 @@ from plotly.subplots import make_subplots
 ICI = os.path.dirname(os.path.abspath(__file__))
 if ICI not in sys.path:
     sys.path.insert(0, ICI)
+from i18n import tr, langue, LANGUES, texte_aide, tr_etape  # noqa: E402
+
 D_DONNEES = os.path.join(ICI, "donnees")
 D_SCEN = os.path.join(ICI, "scenarios")
 D_RES = os.path.join(ICI, "resultats")
@@ -32,7 +37,8 @@ D_MOD = os.path.join(ICI, "modeles")
 for d in (D_DONNEES, D_SCEN, D_RES):
     os.makedirs(d, exist_ok=True)
 
-st.set_page_config(page_title="Aide à la décision · modèle GA-SSGS", layout="wide")
+st.set_page_config(page_title=("Decision support · GA-SSGS model" if st.session_state.get("langue") == "en"
+                               else "Aide à la décision · modèle GA-SSGS"), layout="wide")
 
 # Compatibilité Streamlit 1.37+ (Python 3.8 : Streamlit 1.40 au maximum) et versions récentes
 _VST = tuple(int(x) for x in st.__version__.split(".")[:2])
@@ -40,7 +46,7 @@ PLEIN = {"width": "stretch"} if _VST >= (1, 50) else {"use_container_width": Tru
 F_MILLIERS = "localized" if _VST >= (1, 50) else "%.0f"
 
 # ----------------------------------------------------------------------------
-# Constantes
+# Constantes (valeurs internes en français ; affichage traduit par tr())
 # ----------------------------------------------------------------------------
 MODELES = {
     "ga_ssgs_min_time_rnr_deliveries.py": {
@@ -129,14 +135,20 @@ DESC_FEUILLES = {
 # Couleurs (palette catégorielle de référence, ordre fixe)
 CAT = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 C_PLAN = {"base": "#8c8c8c", "sans_replanif": "#f47230", "avec_replanif": "#257de0"}
-L_PLAN = {"base": "Plan de base", "sans_replanif": "Sans replanification (absorption)",
-          "avec_replanif": "Avec replanification (adaptation)"}
+L_PLAN_FR = {"base": "Plan de base", "sans_replanif": "Sans replanification (absorption)",
+             "avec_replanif": "Avec replanification (adaptation)"}
+L_PLAN = {k: tr(v) for k, v in L_PLAN_FR.items()}
 GRIS = "#e6e6e6"
 
 
 def fichiers(dossier, ext=".xlsx"):
     return sorted(os.path.basename(f) for f in glob.glob(os.path.join(dossier, "*" + ext))
                   if not os.path.basename(f).startswith("~$"))
+
+
+def esp(txt):
+    """Séparateur de milliers : espace en français, virgule en anglais."""
+    return txt if langue() == "en" else txt.replace(",", " ")
 
 
 @st.cache_data(show_spinner=False)
@@ -200,11 +212,16 @@ def excel_bytes(feuilles):
 # ----------------------------------------------------------------------------
 # Barre latérale
 # ----------------------------------------------------------------------------
-st.sidebar.title("Aide à la décision")
-st.sidebar.caption("Modèle GA-SSGS de Yassine · usine → transport → montage")
-page = st.sidebar.radio("Étape", ["1. Données d'entrée", "2. Scénarios de perturbation",
-                                  "3. Lancer le modèle", "4. Résultats", "5. Carte du réseau", "6. Tableau de bord", "Aide"],
-                        format_func=lambda p_: p_.replace(". ", " · ", 1))
+st.sidebar.radio("Langue · Language", list(LANGUES), format_func=LANGUES.get, horizontal=True, key="langue")
+st.sidebar.title(tr("Aide à la décision"))
+st.sidebar.caption(tr("Modèle GA-SSGS de Yassine · usine → transport → montage"))
+PAGES = ["1. Données d'entrée", "2. Scénarios de perturbation", "3. Lancer le modèle", "4. Résultats",
+         "5. Carte du réseau", "6. Tableau de bord", "Aide"]
+# la page choisie est mémorisée à part : changer de langue ne ramène pas à la page 1
+_p_mem = st.session_state.get("_page", PAGES[0])
+page = st.sidebar.radio(tr("Étape"), PAGES, index=PAGES.index(_p_mem) if _p_mem in PAGES else 0,
+                        format_func=lambda p_: tr(p_).replace(". ", " · ", 1))
+st.session_state["_page"] = page
 
 insts = fichiers(D_DONNEES)
 if "_instance_suivante" in st.session_state:
@@ -212,18 +229,21 @@ if "_instance_suivante" in st.session_state:
 if "instance" not in st.session_state or st.session_state["instance"] not in insts:
     st.session_state["instance"] = "input_10_sites_echelonne.xlsx" if "input_10_sites_echelonne.xlsx" in insts \
         else (insts[0] if insts else None)
-st.sidebar.selectbox("Instance (données)", insts, key="instance")
+_inst_mem = st.session_state["instance"]
+st.sidebar.selectbox(tr("Instance (données)"), insts, key="instance")
+if st.session_state.get("instance") is None:
+    st.session_state["instance"] = _inst_mem
 if st.session_state.get("modifie"):
-    st.sidebar.warning("Modifications non enregistrées : " + ", ".join(sorted(st.session_state["modifie"])))
+    st.sidebar.warning(tr("Modifications non enregistrées : ") + ", ".join(sorted(st.session_state["modifie"])))
 
 # ============================================================================
 # 1. DONNÉES
 # ============================================================================
 if page == "1. Données d'entrée":
-    st.header("1. Données d'entrée")
-    with st.expander("Importer une instance Excel"):
-        up = st.file_uploader("Fichier .xlsx au format du modèle de Yassine", type="xlsx")
-        if up is not None and st.button("Ajouter à la bibliothèque"):
+    st.header(tr("1. Données d'entrée"))
+    with st.expander(tr("Importer une instance Excel")):
+        up = st.file_uploader(tr("Fichier .xlsx au format du modèle de Yassine"), type="xlsx")
+        if up is not None and st.button(tr("Ajouter à la bibliothèque")):
             with open(os.path.join(D_DONNEES, up.name), "wb") as fo:
                 fo.write(up.getbuffer())
             st.session_state["_instance_suivante"] = up.name
@@ -231,25 +251,27 @@ if page == "1. Données d'entrée":
 
     nom, f = instance_courante()
     if not f:
-        st.info("Aucune instance. Importez un fichier Excel.")
+        st.info(tr("Aucune instance. Importez un fichier Excel."))
         st.stop()
     L = listes_instance(f)
     c = st.columns(5)
-    c[0].metric("Sites", len(L["sites"]))
-    c[1].metric("Activités de montage", f["assembly_params"][["site", "activity"]].drop_duplicates().shape[0]
+    c[0].metric(tr("Sites"), len(L["sites"]))
+    c[1].metric(tr("Activités de montage"), f["assembly_params"][["site", "activity"]].drop_duplicates().shape[0]
                 if "assembly_params" in f else "—")
-    c[2].metric("Modules requis", int(f["req_modules"]["quantity"].sum()) if "req_modules" in f else "—")
-    c[3].metric("Véhicules", len(L["vehicules"]))
-    c[4].metric("Matières suivies", len(L["matieres"]))
+    c[2].metric(tr("Modules requis"), int(f["req_modules"]["quantity"].sum()) if "req_modules" in f else "—")
+    c[3].metric(tr("Véhicules"), len(L["vehicules"]))
+    c[4].metric(tr("Matières suivies"), len(L["matieres"]))
 
-    groupe = st.radio("Domaine", list(FEUILLES) + ["Réseau (coordonnées)", "Toutes les feuilles"], horizontal=True)
+    groupe = st.radio(tr("Domaine"), list(FEUILLES) + ["Réseau (coordonnées)", "Toutes les feuilles"],
+                      horizontal=True, format_func=tr, key="domaine")
     if groupe == "Réseau (coordonnées)":
         from carte import editeur_coordonnees
         editeur_coordonnees(f, os.path.join(D_DONNEES, nom), D_DONNEES, PLEIN)
     else:
         noms_f = [s for s in FEUILLES.get(groupe, list(f)) if s in f]
-        feuille = st.selectbox("Feuille", noms_f, format_func=lambda s: f"{s} · {DESC_FEUILLES.get(s, '')}"[:110])
-        st.caption(DESC_FEUILLES.get(feuille, ""))
+        feuille = st.selectbox(tr("Feuille"), noms_f,
+                               format_func=lambda s: f"{s} · {tr(DESC_FEUILLES.get(s, ''))}"[:110])
+        st.caption(tr(DESC_FEUILLES.get(feuille, "")))
 
         if feuille == "initial_nonrenewable" and not f[feuille].empty:
             cal = f[feuille].groupby(["period", "resource"])["quantity"].sum().reset_index()
@@ -257,9 +279,9 @@ if page == "1. Données d'entrée":
             for i, r in enumerate(sorted(cal["resource"].unique())):
                 d = cal[cal["resource"] == r]
                 fig.add_bar(x=d["period"], y=d["quantity"], name=r, marker_color=CAT[i % 8],
-                            hovertemplate="période %{x}<br>%{y:,.0f} unités<extra>" + r + "</extra>")
-            fig.update_layout(height=260, title="Calendrier d'approvisionnement (quantité livrée par période)",
-                              barmode="group", margin=dict(t=40, b=30, l=10, r=10), xaxis_title="Période",
+                            hovertemplate=tr("période") + " %{x}<br>%{y:,.0f} " + tr("unités") + "<extra>" + r + "</extra>")
+            fig.update_layout(height=260, title=tr("Calendrier d'approvisionnement (quantité livrée par période)"),
+                              barmode="group", margin=dict(t=40, b=30, l=10, r=10), xaxis_title=tr("Période"),
                               plot_bgcolor="white", legend=dict(orientation="h", y=1.15, x=1, xanchor="right"))
             fig.update_yaxes(gridcolor=GRIS)
             st.plotly_chart(fig, **PLEIN)
@@ -270,24 +292,24 @@ if page == "1. Données d'entrée":
             st.session_state["feuilles"][feuille] = ed.reset_index(drop=True)
             st.session_state["modifie"].add(feuille)
 
-    st.subheader("Enregistrer")
+    st.subheader(tr("Enregistrer"))
     c1, c2, c3 = st.columns([3, 1, 1])
     defaut = nom.replace(".xlsx", "") + ("_modifie" if st.session_state["modifie"] else "")
-    nouveau = c1.text_input("Nom de la nouvelle instance", defaut)
-    if c2.button("Enregistrer sous", type="primary", **PLEIN):
+    nouveau = c1.text_input(tr("Nom de la nouvelle instance"), defaut)
+    if c2.button(tr("Enregistrer sous"), type="primary", **PLEIN):
         nf = nouveau.strip().replace(".xlsx", "") + ".xlsx"
         if nf == nom:
-            st.error("Choisissez un autre nom : l'instance d'origine est conservée telle quelle.")
+            st.error(tr("Choisissez un autre nom : l'instance d'origine est conservée telle quelle."))
         else:
             with open(os.path.join(D_DONNEES, nf), "wb") as fo:
                 fo.write(excel_bytes(st.session_state["feuilles"]))
             st.session_state["_instance_suivante"] = nf
             st.session_state["_inst_chargee"] = None
-            st.success(f"Instance enregistrée : donnees/{nf}")
+            st.success(tr("Instance enregistrée : donnees/{nf}", nf=nf))
             st.rerun()
-    c3.download_button("Télécharger", excel_bytes(st.session_state["feuilles"]), file_name=f"{nouveau}.xlsx",
+    c3.download_button(tr("Télécharger"), excel_bytes(st.session_state["feuilles"]), file_name=f"{nouveau}.xlsx",
                        **PLEIN)
-    if st.session_state["modifie"] and st.button("Annuler toutes les modifications"):
+    if st.session_state["modifie"] and st.button(tr("Annuler toutes les modifications")):
         st.session_state["_inst_chargee"] = None
         st.rerun()
 
@@ -295,45 +317,48 @@ if page == "1. Données d'entrée":
 # 2. SCÉNARIOS
 # ============================================================================
 elif page == "2. Scénarios de perturbation":
-    st.header("2. Scénarios de perturbation")
-    st.caption("Chaque ligne est une perturbation. Plusieurs lignes portant le même nom de scénario se cumulent "
-               "(ex. retard + stock tampon).")
+    st.header(tr("2. Scénarios de perturbation"))
+    st.caption(tr("Chaque ligne est une perturbation. Plusieurs lignes portant le même nom de scénario se cumulent "
+                  "(ex. retard + stock tampon)."))
     nom, f = instance_courante()
     L = listes_instance(f)
 
+    NOUVEAU = "(nouveau, vide)"
     fic = fichiers(D_SCEN)
     c1, c2 = st.columns([3, 1])
     if "_scen_suivant" in st.session_state:
         st.session_state["scen_fichier"] = st.session_state.pop("_scen_suivant")
-    if st.session_state.get("scen_fichier") not in ["(nouveau, vide)"] + fic:
-        st.session_state["scen_fichier"] = "scen_B.xlsx" if "scen_B.xlsx" in fic else "(nouveau, vide)"
-    choix = c1.selectbox("Bibliothèque de scénarios", ["(nouveau, vide)"] + fic, key="scen_fichier")
+    if st.session_state.get("scen_fichier") not in [NOUVEAU] + fic:
+        st.session_state["scen_fichier"] = "scen_B.xlsx" if "scen_B.xlsx" in fic else NOUVEAU
+    choix = c1.selectbox(tr("Bibliothèque de scénarios"), [NOUVEAU] + fic, key="scen_fichier", format_func=tr)
     if st.session_state.get("_scen_charge") != choix:
         df = pd.DataFrame(columns=COL_SCEN) if choix.startswith("(") else pd.read_excel(os.path.join(D_SCEN, choix))
         st.session_state["scen"] = normaliser_scen(df)
         st.session_state["_scen_charge"] = choix
         st.session_state["scen_v"] = st.session_state.get("scen_v", 0) + 1
 
-    with st.expander("➕ Ajouter une perturbation ou une série de sensibilité", expanded=False):
+    with st.expander("➕ " + tr("Ajouter une perturbation ou une série de sensibilité"), expanded=False):
         a1, a2 = st.columns(2)
-        pert = a1.selectbox("Type", list(PERTURBATIONS), format_func=lambda k: PERTURBATIONS[k][0])
-        lib, lib_cible, lib_mag, aide = PERTURBATIONS[pert]
+        pert = a1.selectbox(tr("Type"), list(PERTURBATIONS), format_func=lambda k: tr(PERTURBATIONS[k][0]))
+        lib, lib_cible, lib_mag, aide = (tr(x) for x in PERTURBATIONS[pert])
         a2.info(aide)
         b1, b2, b3, b4 = st.columns(4)
         opts = cibles_pour(pert, L)
-        cible = b1.multiselect(f"Cible : {lib_cible}", opts, default=opts[:1] if pert not in
+        cible = b1.multiselect(tr("Cible : {x}", x=lib_cible), opts, default=opts[:1] if pert not in
                                ("travel_time_increase", "site_stock_capacity") else [])
-        site = b2.multiselect("Sites (perte d'équipe)", L["sites"]) if pert == "site_crew_loss" else []
-        t0 = b3.number_input("Début de fenêtre (période)", 1, value=1)
-        t1 = b4.number_input("Fin de fenêtre (période, 0 = horizon)", 0, value=0)
+        site = b2.multiselect(tr("Sites (perte d'équipe)"), L["sites"]) if pert == "site_crew_loss" else []
+        t0 = b3.number_input(tr("Début de fenêtre (période)"), 1, value=1)
+        t1 = b4.number_input(tr("Fin de fenêtre (période, 0 = horizon)"), 0, value=0)
         d1, d2, d3 = st.columns(3)
-        mags = d1.text_input(f"Ampleur : {lib_mag} (plusieurs valeurs séparées par « ; » = une série)",
+        mags = d1.text_input(tr("Ampleur : {x} (plusieurs valeurs séparées par « ; » = une série)", x=lib_mag),
                              "10" if pert in LIVRAISON or pert == "deadline_shift" else "0.5")
-        prob = d2.number_input("Probabilité par livraison", 0.0, 1.0, 0.5) if pert == "delivery_random_delay" else None
-        nom_s = d3.text_input("Nom du scénario (la valeur d'ampleur est ajoutée)", f"S_{pert}")
-        tampon = st.checkbox("Ajouter aussi un stock tampon au même scénario") if pert in LIVRAISON else False
-        q_tampon = st.text_input("Tampon (unités ; plusieurs valeurs « ; » = croisement)", "5000") if tampon else ""
-        if st.button("Ajouter au tableau"):
+        prob = d2.number_input(tr("Probabilité par livraison"), 0.0, 1.0, 0.5) \
+            if pert == "delivery_random_delay" else None
+        nom_s = d3.text_input(tr("Nom du scénario (la valeur d'ampleur est ajoutée)"), f"S_{pert}")
+        tampon = st.checkbox(tr("Ajouter aussi un stock tampon au même scénario")) if pert in LIVRAISON else False
+        q_tampon = st.text_input(tr("Tampon (unités ; plusieurs valeurs « ; » = croisement)"), "5000") \
+            if tampon else ""
+        if st.button(tr("Ajouter au tableau")):
             vals = [v.strip().replace(",", ".") for v in mags.split(";") if v.strip()] or [""]
             tvals = [v.strip() for v in q_tampon.split(";") if v.strip()] if tampon else [None]
             new = []
@@ -346,8 +371,9 @@ elif page == "2. Scénarios de perturbation":
                     if tv:
                         new.append({"scenario": n, "perturbation": "safety_stock", "target": ";".join(cible),
                                     "magnitude": float(tv)})
-            st.session_state["scen"] = normaliser_scen(pd.concat([st.session_state["scen"], normaliser_scen(pd.DataFrame(new))],
-                                                 ignore_index=True))
+            st.session_state["scen"] = normaliser_scen(pd.concat([st.session_state["scen"],
+                                                                  normaliser_scen(pd.DataFrame(new))],
+                                                                 ignore_index=True))
             st.session_state["scen_v"] += 1
             st.rerun()
 
@@ -355,33 +381,35 @@ elif page == "2. Scénarios de perturbation":
         st.session_state["scen"], num_rows="dynamic", **PLEIN, height=380,
         key=f"scen_ed_{st.session_state['scen_v']}",
         column_config={
-            "scenario": st.column_config.TextColumn("Scénario", required=True),
+            "scenario": st.column_config.TextColumn(tr("Scénario"), required=True),
             "perturbation": st.column_config.SelectboxColumn("Perturbation", options=list(PERTURBATIONS),
                                                              required=True),
-            "target": st.column_config.TextColumn("Cible", help="Séparer plusieurs cibles par « ; ». Vide = toutes."),
-            "site": st.column_config.TextColumn("Site", help="Uniquement pour site_crew_loss"),
-            "from_period": st.column_config.NumberColumn("Début", min_value=1, step=1),
-            "to_period": st.column_config.NumberColumn("Fin", min_value=1, step=1),
-            "magnitude": st.column_config.NumberColumn("Ampleur"),
+            "target": st.column_config.TextColumn(tr("Cible"),
+                                                  help=tr("Séparer plusieurs cibles par « ; ». Vide = toutes.")),
+            "site": st.column_config.TextColumn("Site", help=tr("Uniquement pour site_crew_loss")),
+            "from_period": st.column_config.NumberColumn(tr("Début"), min_value=1, step=1),
+            "to_period": st.column_config.NumberColumn(tr("Fin"), min_value=1, step=1),
+            "magnitude": st.column_config.NumberColumn(tr("Ampleur")),
             "prob": st.column_config.NumberColumn("Prob.", min_value=0.0, max_value=1.0),
         })
     st.session_state["scen"] = ed
 
     # vérifications
     msgs = []
-    for _, r in ed.dropna(subset=["perturbation"]).iterrows():
+    for _i, r in ed.dropna(subset=["perturbation"]).iterrows():
         opts = cibles_pour(r["perturbation"], L) if r["perturbation"] in PERTURBATIONS else []
         if isinstance(r["target"], str) and r["target"].strip() not in ("", "*"):
             bad = [t for t in r["target"].split(";") if t.strip() not in opts]
             if bad:
-                msgs.append(f"« {r['scenario']} » : cible inconnue dans l'instance : {', '.join(bad)}")
+                msgs.append(tr("« {s} » : cible inconnue dans l'instance : {b}", s=r["scenario"], b=", ".join(bad)))
     for m in msgs:
         st.warning(m)
-    st.caption(f"{ed['scenario'].nunique()} scénarios, {len(ed)} lignes.")
+    st.caption(tr("{n} scénarios, {l} lignes.", n=ed["scenario"].nunique(), l=len(ed)))
 
     c1, c2, c3 = st.columns([3, 1, 1])
-    nf = c1.text_input("Enregistrer la bibliothèque sous", "" if choix.startswith("(") else choix.replace(".xlsx", ""))
-    if c2.button("Enregistrer", type="primary", **PLEIN) and nf.strip():
+    nf = c1.text_input(tr("Enregistrer la bibliothèque sous"),
+                       "" if choix.startswith("(") else choix.replace(".xlsx", ""))
+    if c2.button(tr("Enregistrer"), type="primary", **PLEIN) and nf.strip():
         nom_f = nf.strip().replace(".xlsx", "") + ".xlsx"
         ed.to_excel(os.path.join(D_SCEN, nom_f), index=False)
         st.session_state["_scen_charge"] = nom_f
@@ -389,26 +417,26 @@ elif page == "2. Scénarios de perturbation":
         st.rerun()
     buf = io.BytesIO()
     ed.to_excel(buf, index=False)
-    c3.download_button("Télécharger", buf.getvalue(), file_name=(nf or "scenarios") + ".xlsx",
+    c3.download_button(tr("Télécharger"), buf.getvalue(), file_name=(nf or "scenarios") + ".xlsx",
                        **PLEIN)
 
-    with st.expander("Référence des perturbations"):
-        st.table(pd.DataFrame([{"Code": k, "Perturbation": v[0], "Cible": v[1], "Ampleur": v[2], "Effet": v[3]}
-                               for k, v in PERTURBATIONS.items()]).set_index("Code"))
+    with st.expander(tr("Référence des perturbations")):
+        st.table(pd.DataFrame([{"Code": k, "Perturbation": tr(v[0]), tr("Cible"): tr(v[1]), tr("Ampleur"): tr(v[2]),
+                                tr("Effet"): tr(v[3])} for k, v in PERTURBATIONS.items()]).set_index("Code"))
 
 # ============================================================================
 # 3. LANCER
 # ============================================================================
 elif page == "3. Lancer le modèle":
-    st.header("3. Lancer le modèle")
+    st.header(tr("3. Lancer le modèle"))
     nom, f = instance_courante()
     if st.session_state.get("modifie"):
-        st.warning("L'instance a des modifications non enregistrées : le modèle utilisera le fichier enregistré. "
-                   "Enregistrez-la d'abord (étape 1).")
+        st.warning(tr("L'instance a des modifications non enregistrées : le modèle utilisera le fichier enregistré. "
+                      "Enregistrez-la d'abord (étape 1)."))
 
-    st.subheader("Objectif")
+    st.subheader(tr("Objectif"))
     mods = [m for m in MODELES if os.path.exists(os.path.join(D_MOD, m))]
-    modele = st.radio("Variante du modèle", mods, format_func=lambda m: MODELES[m]["nom"])
+    modele = st.radio(tr("Variante du modèle"), mods, format_func=lambda m: tr(MODELES[m]["nom"]))
     eps = None
     hz_def = 900
     if "global_parameters" in f:
@@ -418,60 +446,61 @@ elif page == "3. Lancer le modèle":
         lab, dv = MODELES[modele]["epsilon"]
         if "Délai" in lab:
             dv = float(hz_def)
-        eps = st.number_input(lab, value=float(dv), key=f"eps_{modele}",
-                              help="Sur l'instance 10 sites, la minimisation du coût repousse les montages vers "
-                                   "la fin : un délai maximal inférieur à ~900 périodes donne des plans infaisables.")
+        eps = st.number_input(tr(lab), value=float(dv), key=f"eps_{modele}",
+                              help=tr("Sur l'instance 10 sites, la minimisation du coût repousse les montages vers "
+                                      "la fin : un délai maximal inférieur à ~900 périodes donne des plans infaisables."))
     if not MODELES[modele]["livraisons"]:
-        st.info("Cette variante ne lit pas le calendrier de livraisons : les perturbations de livraison "
-                "(retard, fournisseur peu fiable, livraison partielle) ne sont pas utilisables.")
+        st.info(tr("Cette variante ne lit pas le calendrier de livraisons : les perturbations de livraison "
+                   "(retard, fournisseur peu fiable, livraison partielle) ne sont pas utilisables."))
 
-    st.subheader("Effort de calcul")
+    st.subheader(tr("Effort de calcul"))
     PRESETS = {"Test rapide (≈ 20 s / optimisation)": (10, 5),
                "Standard (≈ 10 min / optimisation)": (30, 40),
                "Approfondi (≈ 1 h ou plus / optimisation)": (60, 150),
                "Personnalisé": None}
-    pre = st.radio("Préréglage", list(PRESETS), horizontal=True, index=0)
+    pre = st.radio(tr("Préréglage"), list(PRESETS), horizontal=True, index=0, format_func=tr)
     c = st.columns(5)
     pop0, gen0 = PRESETS[pre] or (30, 40)
-    pop = c[0].number_input("Population", 4, 500, pop0, disabled=pre != "Personnalisé")
-    gen = c[1].number_input("Générations", 1, 2000, gen0, disabled=pre != "Personnalisé")
-    stall = c[2].number_input("Arrêt si stagnation (générations)", 1, 500, 25)
-    hz = c[3].number_input("Horizon (périodes)", 10, 5000, hz_def)
-    graines = c[4].text_input("Graines (répétitions)", "1",
-                              help="Plusieurs graines séparées par des espaces : chaque graine relance le GA.")
-    modes_libres = st.checkbox("Modes de montage libres (le choix du mode devient un levier)", True,
-                               help="Désactivé = FORCE_FASTEST_ASSEMBLY_MODES (mode le plus rapide imposé).")
-    st.caption("Durées indicatives sur l'instance 10 sites avec calendrier de livraisons (≈ 0,5 s par décodage).")
+    pop = c[0].number_input(tr("Population"), 4, 500, pop0, disabled=pre != "Personnalisé")
+    gen = c[1].number_input(tr("Générations"), 1, 2000, gen0, disabled=pre != "Personnalisé")
+    stall = c[2].number_input(tr("Arrêt si stagnation (générations)"), 1, 500, 25)
+    hz = c[3].number_input(tr("Horizon (périodes)"), 10, 5000, hz_def)
+    graines = c[4].text_input(tr("Graines (répétitions)"), "1",
+                              help=tr("Plusieurs graines séparées par des espaces : chaque graine relance le GA."))
+    modes_libres = st.checkbox(tr("Modes de montage libres (le choix du mode devient un levier)"), True,
+                               help=tr("Désactivé = FORCE_FASTEST_ASSEMBLY_MODES (mode le plus rapide imposé)."))
+    st.caption(tr("Durées indicatives sur l'instance 10 sites avec calendrier de livraisons (≈ 0,5 s par décodage)."))
 
-    st.subheader("Scénarios")
+    st.subheader(tr("Scénarios"))
     sc = st.session_state.get("scen")
     if sc is None:
         fic = fichiers(D_SCEN)
-        sc = pd.read_excel(os.path.join(D_SCEN, "scen_B.xlsx")) if "scen_B.xlsx" in fic else pd.DataFrame(columns=COL_SCEN)
-        st.caption("Scénarios de scen_B.xlsx (modifiables à l'étape 2).")
+        sc = pd.read_excel(os.path.join(D_SCEN, "scen_B.xlsx")) if "scen_B.xlsx" in fic \
+            else pd.DataFrame(columns=COL_SCEN)
+        st.caption(tr("Scénarios de scen_B.xlsx (modifiables à l'étape 2)."))
     sc = sc.dropna(subset=["scenario", "perturbation"])
     if not MODELES[modele]["livraisons"]:
         exclus = sorted(sc[sc["perturbation"].isin(LIVRAISON)]["scenario"].unique())
         sc = sc[~sc["scenario"].isin(exclus)]
         if exclus:
-            st.caption("Exclus (perturbations de livraison) : " + ", ".join(exclus))
+            st.caption(tr("Exclus (perturbations de livraison) : ") + ", ".join(exclus))
     noms = list(dict.fromkeys(sc["scenario"]))
-    sel = st.multiselect("Scénarios à évaluer (vide = plan de base seulement)", noms, default=noms[:3])
-    replan = st.checkbox("Replanifier après chaque perturbation (comparer absorption et adaptation)", True,
-                         help="Sans replanification, seul le plan existant est décodé sur les données perturbées "
-                              "(rapide). Avec, le GA est relancé pour chaque scénario (une optimisation de plus "
-                              "par scénario et par graine).")
+    sel = st.multiselect(tr("Scénarios à évaluer (vide = plan de base seulement)"), noms, default=noms[:3])
+    replan = st.checkbox(tr("Replanifier après chaque perturbation (comparer absorption et adaptation)"), True,
+                         help=tr("Sans replanification, seul le plan existant est décodé sur les données perturbées "
+                                 "(rapide). Avec, le GA est relancé pour chaque scénario (une optimisation de plus "
+                                 "par scénario et par graine)."))
     try:
         lg = [int(x) for x in graines.replace(",", " ").split()]
     except ValueError:
         lg = []
-        st.error("Graines : entiers séparés par des espaces.")
+        st.error(tr("Graines : entiers séparés par des espaces."))
     n_opt = len(lg) * (1 + (len(sel) if replan else 0))
-    st.markdown(f"**{n_opt} optimisation(s)** à lancer ({len(lg)} graine(s) × (plan de base"
-                f"{f' + {len(sel)} réoptimisations' if replan and sel else ''})).")
-    etiquette = st.text_input("Nom de l'exécution", f"{modele.split('_')[3]}_{len(sel)}scen")
+    st.markdown(tr("**{n} optimisation(s)** à lancer ({g} graine(s) × (plan de base{r})).", n=n_opt, g=len(lg),
+                   r=tr(" + {k} réoptimisations", k=len(sel)) if replan and sel else ""))
+    etiquette = st.text_input(tr("Nom de l'exécution"), f"{modele.split('_')[3]}_{len(sel)}scen")
 
-    if st.button("▶ Lancer", type="primary", disabled=not lg):
+    if st.button("▶ " + tr("Lancer"), type="primary", disabled=not lg):
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         dos = os.path.join(D_RES, f"{stamp}_{etiquette.strip().replace(' ', '_')}")
         os.makedirs(dos)
@@ -486,7 +515,7 @@ elif page == "3. Lancer le modèle":
                          stdout=subprocess.DEVNULL, stderr=open(os.path.join(dos, "erreurs.txt"), "w"),
                          start_new_session=True)
         st.session_state["execution"] = os.path.basename(dos)
-        st.success("Calcul lancé. Il continue même si vous fermez la page ; suivez-le ci-dessous ou à l'étape 4.")
+        st.success(tr("Calcul lancé. Il continue même si vous fermez la page ; suivez-le ci-dessous ou à l'étape 4."))
 
     @st.fragment(run_every=3)
     def suivi():
@@ -497,13 +526,14 @@ elif page == "3. Lancer le modèle":
         try:
             e = json.load(open(os.path.join(dos, "etat.json"), encoding="utf-8"))
         except (FileNotFoundError, json.JSONDecodeError):
-            st.info("Démarrage…")
+            st.info(tr("Démarrage…"))
             return
-        st.subheader(f"Suivi : {ex}")
+        st.subheader(tr("Suivi : {ex}", ex=ex))
         if e["statut"] == "en_cours":
-            st.progress(e.get("avancement", 0), text=f"{e['etape']} · génération {e['generation']}/"
-                                                       f"{e['nb_generations']} · {e['duree_s'] / 60:.1f} min")
-            if st.button("Arrêter le calcul"):
+            st.progress(e.get("avancement", 0),
+                        text=tr("{etape} · génération {g}/{n} · {m:.1f} min", etape=tr_etape(e["etape"]),
+                                g=e["generation"], n=e["nb_generations"], m=e["duree_s"] / 60))
+            if st.button(tr("Arrêter le calcul")):
                 try:
                     os.kill(e["pid"], signal.SIGTERM)
                 except (ProcessLookupError, PermissionError):
@@ -511,10 +541,10 @@ elif page == "3. Lancer le modèle":
                 e["statut"] = "arrete"
                 json.dump(e, open(os.path.join(dos, "etat.json"), "w"))
         elif e["statut"] == "termine":
-            st.success(f"Terminé en {e['duree_s'] / 60:.1f} min. Voir l'étape 4 « Résultats ».")
+            st.success(tr("Terminé en {m:.1f} min. Voir l'étape 4 « Résultats ».", m=e["duree_s"] / 60))
         else:
-            st.error(f"Statut : {e['statut']} {e.get('erreur', '')}")
-        with st.expander("Journal du modèle"):
+            st.error(tr("Statut : {s} {err}", s=e["statut"], err=e.get("erreur", "")))
+        with st.expander(tr("Journal du modèle")):
             try:
                 st.code("".join(open(os.path.join(dos, "journal.txt"), encoding="utf-8").readlines()[-25:]))
             except FileNotFoundError:
@@ -525,7 +555,7 @@ elif page == "3. Lancer le modèle":
 # 4. RÉSULTATS
 # ============================================================================
 elif page == "4. Résultats":
-    st.header("4. Résultats")
+    st.header(tr("4. Résultats"))
     runs = sorted([d for d in os.listdir(D_RES) if os.path.isdir(os.path.join(D_RES, d))],
                   key=lambda d: os.path.getmtime(os.path.join(D_RES, d)), reverse=True)
 
@@ -536,47 +566,48 @@ elif page == "4. Résultats":
             return "?"
     fini = [d for d in runs if os.path.exists(os.path.join(D_RES, d, "resultats.xlsx"))]
     if not fini:
-        st.info("Aucun résultat pour l'instant. Lancez le modèle à l'étape 3.")
+        st.info(tr("Aucun résultat pour l'instant. Lancez le modèle à l'étape 3."))
         en_cours = [d for d in runs if statut(d) == "en_cours"]
         if en_cours:
-            st.caption("En cours : " + ", ".join(en_cours))
+            st.caption(tr("En cours : ") + ", ".join(en_cours))
         st.stop()
     defaut = st.session_state.get("execution")
-    run = st.selectbox("Exécution", fini, index=fini.index(defaut) if defaut in fini else 0)
+    run = st.selectbox(tr("Exécution"), fini, index=fini.index(defaut) if defaut in fini else 0)
     dos = os.path.join(D_RES, run)
     X = pd.read_excel(os.path.join(dos, "resultats.xlsx"), sheet_name=None)
     res, synth, par = X["Resultats"], X["Synthese"], X["Parametres"].iloc[0]
     plans = pickle.load(open(os.path.join(dos, "plans.pkl"), "rb"))
     cfg = json.load(open(os.path.join(dos, "config.json"), encoding="utf-8"))
-    st.caption(f"{MODELES.get(par['Modele'], {}).get('nom', par['Modele'])} · instance {par['Instance']} · "
-               f"pop {par['Population']}, {par['Generations']} générations, graines {par['Graines']} · "
-               f"modes libres : {'oui' if par.get('Modes_libres') else 'non'} · durée {par['Duree_s'] / 60:.1f} min")
+    st.caption(tr("{mod} · instance {inst} · pop {pop}, {gen} générations, graines {gr} · modes libres : {ml} · "
+                  "durée {d:.1f} min", mod=tr(MODELES.get(par["Modele"], {}).get("nom", par["Modele"])),
+                  inst=par["Instance"], pop=par["Population"], gen=par["Generations"], gr=par["Graines"],
+                  ml=tr("oui") if par.get("Modes_libres") else tr("non"), d=par["Duree_s"] / 60))
     try:
         sp = pd.read_excel(cfg["instance"], sheet_name="site_parameters").set_index("site")
     except Exception:  # noqa: BLE001
         sp = pd.DataFrame()
 
-    onglets = st.tabs(["Vue d'ensemble", "Comparaison des scénarios", "Gantt", "Sites", "Tableaux",
-                       "Comparer des exécutions"])
+    onglets = st.tabs([tr("Vue d'ensemble"), tr("Comparaison des scénarios"), "Gantt", tr("Sites"),
+                       tr("Tableaux"), tr("Comparer des exécutions")])
 
     # --- Vue d'ensemble
     with onglets[0]:
         b = res[res["Plan"] == "base"]
         c = st.columns(4)
-        c[0].metric("Durée totale T (plan de base)", f"{b['T_global_max'].mean():.0f} périodes",
-                    help="Moyenne sur les graines")
-        c[1].metric("Coût total C (plan de base)", f"{b['C_total'].mean():,.0f}".replace(",", " "))
-        c[2].metric("Plans de base faisables", f"{b['Faisable'].mean():.0%}")
-        c[3].metric("Scénarios évalués", res.loc[res["Scenario"] != "BASE", "Scenario"].nunique())
+        c[0].metric(tr("Durée totale T (plan de base)"), tr("{v:.0f} périodes", v=b["T_global_max"].mean()),
+                    help=tr("Moyenne sur les graines"))
+        c[1].metric(tr("Coût total C (plan de base)"), esp(f"{b['C_total'].mean():,.0f}"))
+        c[2].metric(tr("Plans de base faisables"), f"{b['Faisable'].mean():.0%}")
+        c[3].metric(tr("Scénarios évalués"), res.loc[res["Scenario"] != "BASE", "Scenario"].nunique())
         cc = ["Cout_stock_usine", "Cout_transport", "Cout_stock_site", "Cout_assemblage", "Cout_retard"]
-        lc = ["Stock usine", "Transport", "Stock site", "Montage", "Pénalités de retard"]
+        lc = [tr(x) for x in ["Stock usine", "Transport", "Stock site", "Montage", "Pénalités de retard"]]
         fig = go.Figure()
         m = b[cc].mean()
         for i, (k, l) in enumerate(zip(cc, lc)):
-            fig.add_bar(y=["Plan de base"], x=[m[k]], name=l, orientation="h", marker_color=CAT[i],
+            fig.add_bar(y=[L_PLAN["base"]], x=[m[k]], name=l, orientation="h", marker_color=CAT[i],
                         marker_line=dict(color="white", width=2),
                         hovertemplate=l + " : %{x:,.0f}<extra></extra>")
-        fig.update_layout(barmode="stack", height=180, title="Décomposition du coût du plan de base",
+        fig.update_layout(barmode="stack", height=180, title=tr("Décomposition du coût du plan de base"),
                           margin=dict(t=40, b=20, l=10, r=10), plot_bgcolor="white",
                           legend=dict(orientation="h", y=-0.3))
         st.plotly_chart(fig, **PLEIN)
@@ -584,34 +615,36 @@ elif page == "4. Résultats":
             s2 = synth[synth["Scenario"] != "BASE"].copy()
             s2["Plan"] = s2["Plan"].map(L_PLAN)
             s2["Taux_faisable"] = 100 * s2["Taux_faisable"]
+            cF, cT, cdT, cdTp, cC, cdC, cdCp = (tr(x) for x in ["Faisable", "T moyen", "ΔT vs base", "ΔT %",
+                                                                "C moyen", "ΔC vs base", "ΔC %"])
             st.dataframe(s2[["Scenario", "Plan", "Taux_faisable", "T_moy", "dT_moy", "dT_pct_moy", "C_moy",
                              "dC_moy", "dC_pct_moy"]].rename(columns={
-                "Taux_faisable": "Faisable", "T_moy": "T moyen", "dT_moy": "ΔT vs base",
-                "dT_pct_moy": "ΔT %", "C_moy": "C moyen", "dC_moy": "ΔC vs base", "dC_pct_moy": "ΔC %"}),
+                "Scenario": tr("Scénario"), "Taux_faisable": cF, "T_moy": cT, "dT_moy": cdT,
+                "dT_pct_moy": cdTp, "C_moy": cC, "dC_moy": cdC, "dC_pct_moy": cdCp}),
                 **PLEIN, hide_index=True,
-                column_config={"Faisable": st.column_config.NumberColumn(format="%.0f %%"),
-                               "T moyen": st.column_config.NumberColumn(format="%.1f"),
-                               "ΔT vs base": st.column_config.NumberColumn(format="%+.1f"),
-                               "ΔT %": st.column_config.NumberColumn(format="%+.1f %%"),
-                               "C moyen": st.column_config.NumberColumn(format=F_MILLIERS),
-                               "ΔC vs base": st.column_config.NumberColumn(format="%+.0f"),
-                               "ΔC %": st.column_config.NumberColumn(format="%+.1f %%")})
+                column_config={cF: st.column_config.NumberColumn(format="%.0f %%"),
+                               cT: st.column_config.NumberColumn(format="%.1f"),
+                               cdT: st.column_config.NumberColumn(format="%+.1f"),
+                               cdTp: st.column_config.NumberColumn(format="%+.1f %%"),
+                               cC: st.column_config.NumberColumn(format=F_MILLIERS),
+                               cdC: st.column_config.NumberColumn(format="%+.0f"),
+                               cdCp: st.column_config.NumberColumn(format="%+.1f %%")})
             inf = res[(~res["Faisable"].astype(bool))]
             if not inf.empty:
-                st.warning("Plans infaisables (T et C non interprétables) : " + "; ".join(
-                    f"{r.Scenario} / {L_PLAN[r.Plan]} / graine {r.Graine} ({r.Type_violation})"
+                st.warning(tr("Plans infaisables (T et C non interprétables) : ") + "; ".join(
+                    f"{r.Scenario} / {L_PLAN[r.Plan]} / {tr('graine')} {r.Graine} ({r.Type_violation})"
                     for r in inf.itertuples()))
 
     # --- Comparaison
     with onglets[1]:
         s2 = synth[synth["Scenario"] != "BASE"]
         if s2.empty:
-            st.info("Cette exécution ne contient que le plan de base.")
+            st.info(tr("Cette exécution ne contient que le plan de base."))
         else:
-            ind = st.radio("Indicateur", ["Écart de durée ΔT (périodes)", "Écart de coût ΔC",
-                                          "Écart de durée ΔT (%)", "Écart de coût ΔC (%)"], horizontal=True)
-            col, et = {"Écart de durée ΔT (périodes)": ("dT_moy", "T_et"), "Écart de coût ΔC": ("dC_moy", "C_et"),
-                       "Écart de durée ΔT (%)": ("dT_pct_moy", None), "Écart de coût ΔC (%)": ("dC_pct_moy", None)}[ind]
+            INDS = {"Écart de durée ΔT (périodes)": ("dT_moy", "T_et"), "Écart de coût ΔC": ("dC_moy", "C_et"),
+                    "Écart de durée ΔT (%)": ("dT_pct_moy", None), "Écart de coût ΔC (%)": ("dC_pct_moy", None)}
+            ind = st.radio(tr("Indicateur"), list(INDS), horizontal=True, format_func=tr)
+            col, et = INDS[ind]
             fig = go.Figure()
             for p in ["sans_replanif", "avec_replanif"]:
                 d = s2[s2["Plan"] == p]
@@ -622,65 +655,66 @@ elif page == "4. Résultats":
                             if et and d["n"].max() > 1 else None,
                             hovertemplate="%{y}<br>" + L_PLAN[p] + " : %{x:,.1f}<extra></extra>")
             fig.update_layout(barmode="group", height=120 + 50 * s2["Scenario"].nunique(), plot_bgcolor="white",
-                              title=f"{ind} par rapport au plan de base, par scénario",
+                              title=tr("{ind} par rapport au plan de base, par scénario", ind=tr(ind)),
                               legend=dict(orientation="h", y=1.0, yanchor="bottom", x=0),
                               margin=dict(t=90, b=30, l=10, r=10), bargap=0.3, bargroupgap=0.1)
             fig.update_yaxes(autorange="reversed")
             fig.update_xaxes(gridcolor=GRIS, zeroline=True, zerolinecolor="#9e9e9e")
             st.plotly_chart(fig, **PLEIN)
             if (res["Graine"].nunique() > 1):
-                st.caption("Barres d'erreur : écart-type entre graines de T ou de C.")
+                st.caption(tr("Barres d'erreur : écart-type entre graines de T ou de C."))
             if "Valeur_replanif" in X:
                 v = X["Valeur_replanif"].groupby("Scenario", sort=False)[["Gain_T_replanif", "Gain_C_replanif"]].mean()
                 v = v.reindex(s2["Scenario"].unique())
                 c1, c2 = st.columns(2)
-                for cc_, (k, t) in zip([c1, c2], [("Gain_T_replanif", "Gain de durée"),
-                                                  ("Gain_C_replanif", "Gain de coût")]):
+                for cc_, (k, t) in zip([c1, c2], [("Gain_T_replanif", "Valeur de la replanification : gain de durée"),
+                                                  ("Gain_C_replanif", "Valeur de la replanification : gain de coût")]):
                     fg = go.Figure(go.Bar(y=v.index, x=v[k], orientation="h", marker_color=C_PLAN["avec_replanif"],
                                           hovertemplate="%{y} : %{x:,.1f}<extra></extra>"))
-                    fg.update_layout(title=f"Valeur de la replanification : {t.lower()}", height=100 + 40 * len(v),
+                    fg.update_layout(title=tr(t), height=100 + 40 * len(v),
                                      plot_bgcolor="white", margin=dict(t=40, b=20, l=10, r=10))
                     fg.update_yaxes(autorange="reversed")
                     fg.update_xaxes(gridcolor=GRIS)
                     cc_.plotly_chart(fg, **PLEIN)
-                st.caption("Gain = indicateur sans replanification − indicateur avec replanification "
-                           "(positif = la réoptimisation aide).")
+                st.caption(tr("Gain = indicateur sans replanification − indicateur avec replanification "
+                              "(positif = la réoptimisation aide)."))
 
     # --- Gantt
     with onglets[2]:
         cles = list(plans)
-        sc_ = st.selectbox("Scénario", list(dict.fromkeys(k[0] for k in cles)), key="g_sc")
+        sc_ = st.selectbox(tr("Scénario"), list(dict.fromkeys(k[0] for k in cles)), key="g_sc")
         c1, c2 = st.columns(2)
-        gr = c1.selectbox("Graine", sorted({k[1] for k in cles if k[0] == sc_}), key="g_gr")
+        gr = c1.selectbox(tr("Graine"), sorted({k[1] for k in cles if k[0] == sc_}), key="g_gr")
         pl = c2.selectbox("Plan", [k[2] for k in cles if k[0] == sc_ and k[1] == gr], format_func=L_PLAN.get,
                           key="g_pl")
         s = plans[(sc_, gr, pl)]
         P, T, A = (pd.DataFrame(s[k] or []) for k in ["production", "transport", "assembly"])
-        st.markdown(f"**T = {s['raw_time']:.0f} périodes · C = {s['raw_cost']:,.0f}**".replace(",", " ")
-                    + ("" if s["penalty"] <= 1e-6 else " · ⚠️ plan infaisable"))
+        st.markdown(esp(tr("**T = {t:.0f} périodes · C = {c:,.0f}**", t=s["raw_time"], c=s["raw_cost"]))
+                    + ("" if s["penalty"] <= 1e-6 else " · ⚠️ " + tr("plan infaisable")))
         mods = sorted(set(P.get("Module", pd.Series(dtype=str))) | set(T.get("Module", pd.Series(dtype=str))))
         mcol = {m_: CAT[i % 8] for i, m_ in enumerate(mods)}
         vehs = sorted(T["Vehicle"].unique(), key=lambda v: (v.rstrip("0123456789"), v)) if not T.empty else []
         sites = sorted(A["Site"].unique(), key=lambda x: (len(x), x)) if not A.empty else []
         fig = make_subplots(rows=3, cols=1, shared_xaxes=True, vertical_spacing=0.04,
                             row_heights=[max(1, len(mods)), max(1, len(vehs)), max(1, len(sites))],
-                            subplot_titles=["Usine : production par module", "Transport : voyages par véhicule",
-                                            "Montage sur site"])
+                            subplot_titles=[tr("Usine : production par module"),
+                                            tr("Transport : voyages par véhicule"), tr("Montage sur site")])
         vus = set()
-        for _, r in P.iterrows():
+        for _i, r in P.iterrows():
             fig.add_bar(y=[r.Module], x=[r.Finish - r.Start], base=[r.Start], orientation="h",
                         marker_color=mcol[r.Module], name=r.Module, legendgroup=r.Module,
                         showlegend=r.Module not in vus, row=1, col=1,
-                        hovertemplate=f"{r.Module}<br>{r.Start}→{r.Finish} · qté {r.Qty}<extra></extra>")
+                        hovertemplate=f"{r.Module}<br>{r.Start}→{r.Finish} · {tr('qté')} {r.Qty}<extra></extra>")
             vus.add(r.Module)
-        for _, r in T.iterrows():
+        for _i, r in T.iterrows():
             fig.add_bar(y=[r.Vehicle], x=[r.Arrive - r.Depart], base=[r.Depart], orientation="h",
                         marker_color=mcol[r.Module], legendgroup=r.Module, showlegend=False, row=2, col=1,
-                        hovertemplate=f"{r.Vehicle} → {r.Site}<br>{r.Module} × {r.Qty}<br>départ {r.Depart}, "
-                                      f"arrivée {r.Arrive}, retour {r.ReturnAvailable}<extra></extra>")
+                        hovertemplate=f"{r.Vehicle} → {r.Site}<br>{r.Module} × {r.Qty}<br>"
+                                      + tr("départ {a}, arrivée {b}, retour {c}", a=r.Depart, b=r.Arrive,
+                                           c=r.ReturnAvailable) + "<extra></extra>")
             fig.add_bar(y=[r.Vehicle], x=[r.ReturnAvailable - r.Arrive], base=[r.Arrive], orientation="h",
                         marker_color="#d6d6d6", showlegend=False, row=2, col=1, hoverinfo="skip")
-        for _, r in A.iterrows():
+        for _i, r in A.iterrows():
             fig.add_bar(y=[r.Site], x=[r.Finish - r.Start], base=[r.Start], orientation="h",
                         marker_color="#1757ac", marker_line=dict(color="white", width=0.5), showlegend=False,
                         row=3, col=1,
@@ -689,25 +723,25 @@ elif page == "4. Résultats":
             dl = [s_ for s_ in sites if s_ in sp.index]
             fig.add_scatter(y=dl, x=[sp.loc[s_, "deadline"] for s_ in dl], mode="markers", row=3, col=1,
                             marker=dict(symbol="line-ns", size=16, line=dict(width=2, color="#ec4647")),
-                            name="Échéance", hovertemplate="%{y} : échéance %{x}<extra></extra>")
+                            name=tr("Échéance"), hovertemplate="%{y} : " + tr("échéance") + " %{x}<extra></extra>")
         fig.update_layout(barmode="overlay", height=260 + 22 * (len(mods) + len(vehs) + len(sites)),
                           plot_bgcolor="white", margin=dict(t=110, b=30, l=10, r=10),
                           legend=dict(orientation="h", x=0, y=1, yanchor="top", yref="container"))
         for i, cats in zip((1, 2, 3), (mods, vehs, sites)):
             fig.update_yaxes(autorange="reversed", categoryorder="array", categoryarray=cats, row=i, col=1)
             fig.update_xaxes(gridcolor=GRIS, row=i, col=1)
-        fig.update_xaxes(title_text="Période", row=3, col=1)
+        fig.update_xaxes(title_text=tr("Période"), row=3, col=1)
         st.plotly_chart(fig, **PLEIN)
-        st.caption("Gris clair : retour du véhicule à vide. Trait rouge : échéance du site.")
-        st.download_button("Télécharger l'ordonnancement de ce plan (Excel)",
-                           excel_bytes({"Production": P, "Transport": T, "Montage": A}),
-                           file_name=f"ordonnancement_{sc_}_{gr}_{pl}.xlsx")
+        st.caption(tr("Gris clair : retour du véhicule à vide. Trait rouge : échéance du site."))
+        st.download_button(tr("Télécharger l'ordonnancement de ce plan (Excel)"),
+                           excel_bytes({"Production": P, "Transport": T, tr("Montage"): A}),
+                           file_name=f"{tr('ordonnancement')}_{sc_}_{gr}_{pl}.xlsx")
 
     # --- Sites
     with onglets[3]:
         cles = list(plans)
-        choix = st.multiselect("Plans à comparer", cles, default=[k for k in cles if k[1] == cles[0][1]][:3],
-                               format_func=lambda k: f"{k[0]} · {L_PLAN[k[2]]} · graine {k[1]}")
+        choix = st.multiselect(tr("Plans à comparer"), cles, default=[k for k in cles if k[1] == cles[0][1]][:3],
+                               format_func=lambda k: f"{k[0]} · {L_PLAN[k[2]]} · {tr('graine')} {k[1]}")
         if choix:
             fig = go.Figure()
             allsites = sorted({p_ for k in choix for p_ in plans[k]["site_completion"]}, key=lambda x: (len(x), x))
@@ -716,20 +750,20 @@ elif page == "4. Résultats":
                 fig.add_scatter(x=[sc_.get(p_) for p_ in allsites], y=allsites, mode="markers",
                                 name=f"{k[0]} · {L_PLAN[k[2]]}", marker=dict(size=10, color=CAT[i % 8],
                                                                          line=dict(color="white", width=2)),
-                                hovertemplate="%{y} : fin %{x}<extra>" + k[0] + "</extra>")
+                                hovertemplate="%{y} : " + tr("fin") + " %{x}<extra>" + k[0] + "</extra>")
             if not sp.empty:
                 fig.add_scatter(x=[sp.loc[p_, "deadline"] if p_ in sp.index else None for p_ in allsites],
-                                y=allsites, mode="markers", name="Échéance",
+                                y=allsites, mode="markers", name=tr("Échéance"),
                                 marker=dict(symbol="line-ns", size=18, line=dict(width=2, color="#1f1f1f")))
-            fig.update_layout(title="Date de fin par site et échéance", height=120 + 35 * len(allsites),
+            fig.update_layout(title=tr("Date de fin par site et échéance"), height=120 + 35 * len(allsites),
                               plot_bgcolor="white", margin=dict(t=50, b=30, l=10, r=10),
-                              legend=dict(orientation="h", y=-0.15), xaxis_title="Période")
+                              legend=dict(orientation="h", y=-0.15), xaxis_title=tr("Période"))
             fig.update_yaxes(autorange="reversed")
             fig.update_xaxes(gridcolor=GRIS)
             st.plotly_chart(fig, **PLEIN)
             tab = pd.DataFrame({f"{k[0]} · {k[2]} · g{k[1]}": plans[k]["site_completion"] for k in choix})
             if not sp.empty:
-                tab.insert(0, "Échéance", sp["deadline"])
+                tab.insert(0, tr("Échéance"), sp["deadline"])
             st.dataframe(tab, **PLEIN)
 
     # --- Tableaux
@@ -737,15 +771,16 @@ elif page == "4. Résultats":
         for k, v in X.items():
             with st.expander(k, expanded=k == "Synthese"):
                 st.dataframe(v, **PLEIN, hide_index=True)
-        st.download_button("Télécharger resultats.xlsx", open(os.path.join(dos, "resultats.xlsx"), "rb").read(),
+        st.download_button(tr("Télécharger resultats.xlsx"), open(os.path.join(dos, "resultats.xlsx"), "rb").read(),
                            file_name=f"resultats_{run}.xlsx")
 
     # --- Comparer des exécutions
     with onglets[5]:
-        st.caption("Compare les plans de base de plusieurs exécutions (ex. min durée vs min coût, "
-                   "instance d'origine vs instance modifiée, modes libres ou imposés).")
-        sel = st.multiselect("Exécutions", fini, default=fini[:2])
+        st.caption(tr("Compare les plans de base de plusieurs exécutions (ex. min durée vs min coût, "
+                      "instance d'origine vs instance modifiée, modes libres ou imposés)."))
+        sel = st.multiselect(tr("Exécutions"), fini, default=fini[:2])
         lignes = []
+        cE, cTm, cCm, cFa = tr("Exécution"), tr("T moyen"), tr("C moyen"), tr("Faisable")
         for d in sel:
             try:
                 Y = pd.read_excel(os.path.join(D_RES, d, "resultats.xlsx"), sheet_name=None)
@@ -753,21 +788,21 @@ elif page == "4. Résultats":
                 continue
             pa, rb = Y["Parametres"].iloc[0], Y["Resultats"]
             rb = rb[rb["Plan"] == "base"]
-            lignes.append({"Exécution": d, "Objectif": pa["Objectif"], "Instance": pa["Instance"],
-                           "Modes libres": pa.get("Modes_libres"), "T moyen": rb["T_global_max"].mean(),
-                           "C moyen": rb["C_total"].mean(), "Faisable": 100 * rb["Faisable"].mean(),
-                           "Pénalités retard": rb["Cout_retard"].mean(), "Voyages": rb["Nb_voyages"].mean()})
+            lignes.append({cE: d, tr("Objectif"): pa["Objectif"], "Instance": pa["Instance"],
+                           tr("Modes libres"): pa.get("Modes_libres"), cTm: rb["T_global_max"].mean(),
+                           cCm: rb["C_total"].mean(), cFa: 100 * rb["Faisable"].mean(),
+                           tr("Pénalités retard"): rb["Cout_retard"].mean(), tr("Voyages"): rb["Nb_voyages"].mean()})
         if lignes:
             cmp_ = pd.DataFrame(lignes)
             st.dataframe(cmp_, hide_index=True, **PLEIN,
-                         column_config={"C moyen": st.column_config.NumberColumn(format=F_MILLIERS),
-                                        "T moyen": st.column_config.NumberColumn(format="%.1f"),
-                                        "Faisable": st.column_config.NumberColumn(format="%.0f %%")})
+                         column_config={cCm: st.column_config.NumberColumn(format=F_MILLIERS),
+                                        cTm: st.column_config.NumberColumn(format="%.1f"),
+                                        cFa: st.column_config.NumberColumn(format="%.0f %%")})
             if len(cmp_) > 1:
                 c1, c2 = st.columns(2)
-                for cc_, k in zip([c1, c2], ["T moyen", "C moyen"]):
-                    fg = go.Figure(go.Bar(y=cmp_["Exécution"], x=cmp_[k], orientation="h", marker_color=CAT[0]))
-                    fg.update_layout(title=k + " du plan de base", height=100 + 40 * len(cmp_),
+                for cc_, k in zip([c1, c2], [cTm, cCm]):
+                    fg = go.Figure(go.Bar(y=cmp_[cE], x=cmp_[k], orientation="h", marker_color=CAT[0]))
+                    fg.update_layout(title=tr("{k} du plan de base", k=k), height=100 + 40 * len(cmp_),
                                      plot_bgcolor="white", margin=dict(t=40, b=20, l=10, r=10))
                     fg.update_yaxes(autorange="reversed")
                     fg.update_xaxes(gridcolor=GRIS)
@@ -791,36 +826,5 @@ elif page == "6. Tableau de bord":
 # AIDE
 # ============================================================================
 else:
-    st.header("Aide")
-    st.markdown("""
-**Démarche en quatre étapes**
-
-1. **Données d'entrée** : choisir une instance Excel, modifier les feuilles (échéances des sites, calendrier
-   d'approvisionnement des fournisseurs, capacités d'usine, flotte de véhicules, temps de trajet, modes de
-   montage…) puis l'enregistrer sous un nouveau nom. L'instance d'origine n'est jamais écrasée.
-2. **Scénarios de perturbation** : composer une bibliothèque de perturbations (retard ou défaillance
-   fournisseur, perte de capacité, véhicule indisponible, trajets plus longs…). Le générateur crée une série de
-   sensibilité en une fois (ex. retard 10 ; 20 ; 40 ; 80, éventuellement croisé avec des stocks tampons).
-3. **Lancer le modèle** : choisir l'objectif (durée, coût, ou l'un sous contrainte de l'autre), l'effort de
-   calcul, les graines, les modes de montage et la replanification. Le calcul tourne en arrière-plan.
-4. **Résultats** : indicateurs, comparaison des scénarios, valeur de la replanification, Gantt
-   usine → transport → montage, dates de fin par site, comparaison entre exécutions, export Excel.
-5. **Carte du réseau** : fournisseurs → usine → sites sur une carte, avec l'épaisseur des liens selon les
-   quantités livrées, les véhicules en route et l'état de chaque site à la période choisie. Les
-   coordonnées se modifient à l'étape 1, domaine « Réseau (coordonnées) » (hypothèses par défaut).
-6. **Tableau de bord** : indicateurs et analyses du mémoire de Yassine (coûts par poste, lots et voyages par
-   module, horizons des phases, fins de montage et échéances, modes, ressources critiques, stocks de matières,
-   espace durée–coût et plans non dominés), avec comparaison de deux plans (ex. Min-coût et Min-durée).
-
-**Les trois plans comparés pour chaque scénario**
-
-* *Plan de base* : optimisé sur les données nominales.
-* *Sans replanification (absorption)* : le même plan (mêmes priorités) décodé sur les données perturbées ;
-  le décodeur SSGS décale les activités sans nouvelle optimisation.
-* *Avec replanification (adaptation)* : nouvelle optimisation GA sur les données perturbées ; si le GA trouve
-  pire que le plan existant, le plan existant est conservé.
-
-**Limites à garder en tête** : information parfaite (la replanification connaît la perturbation dès t = 1) ;
-coût des stocks tampons de matière non compté ; ressources de montage sans calendrier ; le GA est heuristique
-(répéter avec plusieurs graines avant de conclure).
-""")
+    st.header(tr("Aide"))
+    st.markdown(texte_aide())
