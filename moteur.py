@@ -1,0 +1,231 @@
+# -*- coding: utf-8 -*-
+"""
+Moteur d'exécution de l'outil d'aide à la décision (modèle GA-SSGS de Yassine).
+
+Lancé par l'interface (app.py) dans un processus séparé, pour qu'un long calcul
+continue même si on ferme ou recharge le navigateur. Peut aussi s'utiliser seul :
+
+    python moteur.py resultats/<dossier_execution>
+
+Le dossier d'exécution contient config.json (écrit par l'interface) ; le moteur
+y écrit au fur et à mesure :
+    etat.json        avancement (étape courante, génération, % global)
+    journal.txt      messages du modèle
+    resultats.xlsx   synthèse, résultats détaillés, valeur de la replanification
+    plans.pkl        ordonnancements détaillés (Gantt) de chaque plan calculé
+
+Le code de Yassine n'est pas modifié : il est importé, et les perturbations sont
+appliquées au dictionnaire produit par sa fonction read_excel_data (voir
+run_scenarios.py).
+"""
+import copy
+import json
+import os
+import pickle
+import random
+import sys
+import time
+import traceback
+
+import numpy as np
+import pandas as pd
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
+import run_scenarios as rs  # noqa: E402
+
+CHAMPS_PLAN = ["production", "transport", "assembly", "site_completion",
+               "raw_time", "raw_cost", "costs", "violations",
+               "prod_renew_used", "prod_nonrenew_consumption", "assembly_renew_used"]
+
+
+def _plain(x):
+    """defaultdict / numpy -> types simples (pickle lisible sans le module du modèle)."""
+    if isinstance(x, dict):
+        return {k: _plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return type(x)(_plain(v) for v in x)
+    if isinstance(x, np.generic):
+        return x.item()
+    return x
+
+
+def optimiser(mod, data, graine):
+    """Comme run_scenarios.optimise, mais renvoie aussi l'archive (T, C, pénalité) du GA."""
+    mod.RANDOM_SEED = graine
+    archive = mod._runner(data)
+    best = min(archive, key=mod._fitness)
+    return best, [(float(a.schedule["raw_time"]), float(a.schedule["raw_cost"]), float(a.penalty))
+                  for a in archive]
+
+
+class Execution:
+    def __init__(self, dossier):
+        self.dossier = dossier
+        with open(os.path.join(dossier, "config.json"), encoding="utf-8") as f:
+            self.cfg = json.load(f)
+        self.journal = open(os.path.join(dossier, "journal.txt"), "a", encoding="utf-8")
+        self.etat = {"statut": "en_cours", "debut": time.time(), "etape": "", "etape_no": 0,
+                     "nb_etapes": 1, "generation": 0, "nb_generations": 0, "pid": os.getpid()}
+
+    # --- suivi -----------------------------------------------------------
+    def log(self, *args, **_):
+        msg = " ".join(str(a) for a in args)
+        self.journal.write(msg + "\n")
+        self.journal.flush()
+        if msg.startswith("Generation"):
+            try:
+                self.etat["generation"] = int(msg.split()[1].split("/")[0])
+            except (IndexError, ValueError):
+                pass
+            self.ecrire_etat()
+
+    def ecrire_etat(self):
+        e = dict(self.etat)
+        n, k = max(1, e["nb_etapes"]), e["etape_no"]
+        frac_gen = e["generation"] / e["nb_generations"] if e["nb_generations"] else 0
+        e["avancement"] = min(1.0, (max(0, k - 1) + frac_gen) / n) if e["statut"] == "en_cours" else 1.0
+        e["duree_s"] = round(time.time() - e["debut"], 1)
+        tmp = os.path.join(self.dossier, "etat.json.tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(e, f, ensure_ascii=False)
+        os.replace(tmp, os.path.join(self.dossier, "etat.json"))
+
+    def etape(self, texte):
+        self.etat["etape_no"] += 1
+        self.etat["etape"] = texte
+        self.etat["generation"] = 0
+        self.log(f"\n>>> [{self.etat['etape_no']}/{self.etat['nb_etapes']}] {texte}")
+        self.ecrire_etat()
+
+    # --- calcul ------------------------------------------------------------
+    def lancer(self):
+        c = self.cfg
+        mod = rs.load_model(c["modele"])
+        mod.print = self.log  # les print() du modèle vont dans le journal
+        mod.HORIZON = int(c["horizon"])
+        mod.N_GENERATIONS = int(c["generations"])
+        mod.POP_SIZE = int(c["population"])
+        mod.ELITE_SIZE = max(2, min(mod.ELITE_SIZE, mod.POP_SIZE // 6))
+        if hasattr(mod, "MAX_STALL_GENERATIONS") and c.get("arret_stagnation"):
+            mod.MAX_STALL_GENERATIONS = int(c["arret_stagnation"])
+        if hasattr(mod, "FORCE_FASTEST_ASSEMBLY_MODES"):
+            mod.FORCE_FASTEST_ASSEMBLY_MODES = not c.get("modes_libres", True)
+        if hasattr(mod, "TIME_EPSILON") and c.get("epsilon") is not None:
+            mod.TIME_EPSILON = float(c["epsilon"])
+        if hasattr(mod, "COST_EPSILON") and c.get("epsilon") is not None:
+            mod.COST_EPSILON = float(c["epsilon"])
+        self.etat["nb_generations"] = mod.N_GENERATIONS
+        self.objectif = mod._objective
+
+        sc = pd.DataFrame(c.get("scenarios", []))
+        noms = list(dict.fromkeys(sc["scenario"])) if not sc.empty else []
+        replan = c.get("replanification", True)
+        graines = [int(g) for g in c["graines"]]
+        self.etat["nb_etapes"] = len(graines) * (1 + (len(noms) if replan else 0))
+
+        self.log(f"Modèle : {os.path.basename(c['modele'])} ({mod._objective})")
+        self.log(f"Instance : {os.path.basename(c['instance'])} | horizon {mod.HORIZON} | "
+                 f"pop {mod.POP_SIZE} | générations {mod.N_GENERATIONS} | graines {graines}")
+        base_data = mod.read_excel_data(c["instance"], mod.HORIZON)
+
+        lignes, journal_p, plans = [], [], {}
+        for g in graines:
+            self.etape(f"Graine {g} : plan de base ({mod._objective})")
+            d0 = copy.deepcopy(base_data)
+            base, arch = optimiser(mod, d0, g)
+            lignes.append({"Scenario": "BASE", "Graine": g, "Plan": "base", **rs.kpis(base)})
+            plans[("BASE", g, "base")] = self.extraire(base, d0, arch)
+
+            for nom in noms:
+                data = copy.deepcopy(base_data)
+                rng = random.Random(f"{nom}-{g}")
+                for _, r in sc[sc["scenario"] == nom].iterrows():
+                    for ligne in rs.apply_perturbation(data, r.to_dict(), rng):
+                        journal_p.append({"Scenario": nom, "Graine": g, "Detail": ligne})
+                sans = rs.decode_genes(mod, data, base.genes)
+                lignes.append({"Scenario": nom, "Graine": g, "Plan": "sans_replanif", **rs.kpis(sans)})
+                plans[(nom, g, "sans_replanif")] = self.extraire(sans, data)
+                self.log(f"{nom} : plan existant décodé (absorption) T={sans.schedule['raw_time']:.1f}")
+                if replan:
+                    self.etape(f"Graine {g} : {nom} : réoptimisation")
+                    avec, arch = optimiser(mod, data, g)
+                    avec = min([avec, sans], key=mod._fitness)
+                    lignes.append({"Scenario": nom, "Graine": g, "Plan": "avec_replanif", **rs.kpis(avec)})
+                    plans[(nom, g, "avec_replanif")] = self.extraire(avec, data, arch)
+
+        self.ecrire_sorties(pd.DataFrame(lignes), sc, pd.DataFrame(journal_p), plans, mod)
+
+    def extraire(self, ind, data=None, archive=None):
+        s = ind.schedule
+        d = {k: _plain(s.get(k)) for k in CHAMPS_PLAN}
+        d["penalty"] = float(ind.penalty)
+        d["objectif"] = self.objectif
+        if archive is not None:
+            d["archive"] = archive
+        if data is not None:  # capacités (éventuellement perturbées) utilisées pour ce plan
+            d["cap_renouv"] = _plain(data.get("available_renewable", {}))
+            d["cap_montage"] = _plain(data.get("rra_by_project", {}))
+            d["appro_initial"] = _plain(data.get("initial_nonrenewable", {}))
+            d["appro_livraisons"] = _plain(data.get("nonrenewable_deliveries", {}))
+        return d
+
+    def ecrire_sorties(self, res, sc, journal_p, plans, mod):
+        ref = res[res["Plan"] == "base"].set_index("Graine")[["T_global_max", "C_total"]]
+        res["dT_vs_base"] = res["T_global_max"] - res["Graine"].map(ref["T_global_max"])
+        res["dC_vs_base"] = res["C_total"] - res["Graine"].map(ref["C_total"])
+        res["dT_%"] = 100 * res["dT_vs_base"] / res["Graine"].map(ref["T_global_max"])
+        res["dC_%"] = 100 * res["dC_vs_base"] / res["Graine"].map(ref["C_total"])
+        synth = (res.groupby(["Scenario", "Plan"], sort=False)
+                 .agg(n=("Graine", "count"), Taux_faisable=("Faisable", "mean"),
+                      T_moy=("T_global_max", "mean"), T_et=("T_global_max", "std"),
+                      T_max=("T_global_max", "max"),
+                      C_moy=("C_total", "mean"), C_et=("C_total", "std"), C_max=("C_total", "max"),
+                      dT_moy=("dT_vs_base", "mean"), dC_moy=("dC_vs_base", "mean"),
+                      dT_pct_moy=("dT_%", "mean"), dC_pct_moy=("dC_%", "mean"))
+                 .reset_index())
+        val = pd.DataFrame()
+        if (res["Plan"] == "avec_replanif").any():
+            piv = res[res["Plan"] != "base"].pivot_table(
+                index=["Scenario", "Graine"], columns="Plan", values=["T_global_max", "C_total"])
+            if ("T_global_max", "avec_replanif") in piv.columns and ("T_global_max", "sans_replanif") in piv.columns:
+                val = pd.DataFrame({
+                    "Gain_T_replanif": piv[("T_global_max", "sans_replanif")] - piv[("T_global_max", "avec_replanif")],
+                    "Gain_C_replanif": piv[("C_total", "sans_replanif")] - piv[("C_total", "avec_replanif")],
+                }).reset_index()
+        c = self.cfg
+        with pd.ExcelWriter(os.path.join(self.dossier, "resultats.xlsx"), engine="openpyxl") as w:
+            synth.to_excel(w, sheet_name="Synthese", index=False)
+            res.to_excel(w, sheet_name="Resultats", index=False)
+            if not val.empty:
+                val.to_excel(w, sheet_name="Valeur_replanif", index=False)
+            if not sc.empty:
+                sc.to_excel(w, sheet_name="Scenarios", index=False)
+            journal_p.to_excel(w, sheet_name="Journal_perturb", index=False)
+            pd.DataFrame([{"Modele": os.path.basename(c["modele"]), "Objectif": mod._objective,
+                           "Instance": os.path.basename(c["instance"]), "Graines": str(c["graines"]),
+                           "Generations": mod.N_GENERATIONS, "Population": mod.POP_SIZE,
+                           "Horizon": mod.HORIZON, "Modes_libres": c.get("modes_libres"),
+                           "Replanification": c.get("replanification"),
+                           "Epsilon": c.get("epsilon"),
+                           "Duree_s": round(time.time() - self.etat["debut"], 1)}]).to_excel(
+                w, sheet_name="Parametres", index=False)
+        with open(os.path.join(self.dossier, "plans.pkl"), "wb") as f:
+            pickle.dump(plans, f)
+
+
+def main(dossier):
+    ex = Execution(dossier)
+    try:
+        ex.lancer()
+        ex.etat["statut"] = "termine"
+        ex.log("\nTerminé.")
+    except Exception as e:  # noqa: BLE001
+        ex.etat["statut"] = "erreur"
+        ex.etat["erreur"] = f"{type(e).__name__}: {e}"
+        ex.log(traceback.format_exc())
+    ex.ecrire_etat()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

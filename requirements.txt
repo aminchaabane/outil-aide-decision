@@ -1,0 +1,7 @@
+# Python 3.8 (Windows) : pip choisit automatiquement Streamlit 1.40, pandas 2.0, numpy 1.24
+streamlit>=1.37
+plotly>=5.24,<6 ; python_version < "3.9"
+plotly>=5.24 ; python_version >= "3.9"
+pandas>=1.5
+numpy>=1.23
+openpyxl>=3.1
