@@ -1020,6 +1020,55 @@ EN = {
     "éléments": "items",
     "Livraisons vers {s}": "Deliveries to {s}",
     "retard de {r} pér. sur l'échéance": "{r} per. past the deadline",
+    # --- tableau de bord (style Power BI) ---
+    "Avancement du montage (% des activités terminées)": "Assembly progress (% of activities completed)",
+    "Avec un filtre, seuls les coûts rattachés à un site et à une date sont répartis (montage, transport) ; les stocks et pénalités restent au niveau du projet.":
+        "With a filter, only costs tied to a site and a date are allocated (assembly, transport); inventory and penalties stay at project level.",
+    "B vs A": "B vs A",
+    "Chaîne usine → transport → chantiers · instance {i}": "Factory → transport → sites chain · instance {i}",
+    "Cliquez sur un site (ou encadrez-en plusieurs) pour filtrer tous les visuels. ⚠ = au moins un plan dépasse l'échéance.":
+        "Click a site (or box-select several) to filter every visual. ⚠ = at least one plan misses the deadline.",
+    "Comme la figure 6.13 et la section 7.5 : Min-durée bascule vers les modes rapides, Min-coût vers les modes économiques et consomme les marges sur échéance. Marge négative en rouge.":
+        "As in figure 6.13 and section 7.5: Min-time switches to fast modes, Min-cost to economical modes and uses up the deadline slack. Negative slack in red.",
+    "Comme les figures 6.10 et 6.11 : Min-coût étale la production au rythme des chantiers (JIT), Min-durée la concentre en début d'horizon et constitue un stock. La production n'est pas rattachée à un site : seul le filtre de périodes s'applique.":
+        "As in figures 6.10 and 6.11: Min-cost spreads production at the pace of the sites (JIT), Min-time concentrates it early and builds inventory. Production is not tied to a site: only the period filter applies.",
+    "Comme les tableaux 6.4 et 7.4 du mémoire. Les « voyages » comptent un chargement par type de module (même convention que le mémoire) ; les « départs » comptent les départs de véhicules. Utilisation moyenne = ressource consommée / capacité sur [1, T]. Indicateurs du projet entier (sans filtre).":
+        "As in tables 6.4 and 7.4 of the thesis. \"Trips\" count one load per module type (same convention as the thesis); \"departures\" count vehicle departures. Average utilisation = resource used / capacity over [1, T]. Whole-project indicators (no filter).",
+    "Coût de montage + transport par site (périmètre)": "Assembly + transport cost by site (scope)",
+    "Coût filtré": "Filtered cost",
+    "montage + transport": "assembly + transport",
+    "Coûts imputables au périmètre filtré": "Costs attributable to the filtered scope",
+    "Durée totale T": "Total duration T",
+    "Départs par type de véhicule (périmètre)": "Departures by vehicle type (scope)",
+    "Effacer": "Clear",
+    "Fenêtre de périodes": "Period window",
+    "Fin du montage, échéance et marge par site": "Assembly finish, deadline and slack by site",
+    "Lots (fenêtre)": "Batches (window)",
+    "Modules livrés sur les chantiers par période": "Modules delivered to sites per period",
+    "Modules livrés sur les chantiers (par tranche de {n} périodes)": "Modules delivered to sites (per {n}-period bucket)",
+    "Modules produits (cumul)": "Modules produced (cumulative)",
+    "Par défaut : A = dernière exécution Min-coût, B = dernière exécution Min-durée, comme dans le mémoire.":
+        "By default: A = latest Min-cost run, B = latest Min-time run, as in the thesis.",
+    "Part de chaque poste (% du coût total)": "Share of each cost item (% of total cost)",
+    "Plan A": "Plan A",
+    "Plan B (comparaison, facultatif)": "Plan B (comparison, optional)",
+    "Plans comparés (A et B)": "Compared plans (A and B)",
+    "Ressources critiques (classées par nombre de périodes à pleine capacité)": "Critical resources (ranked by number of periods at full capacity)",
+    "Réinitialiser les filtres": "Reset filters",
+    "Valeurs du plan A ; flèche verte = B meilleur que A (plus bas), rouge = moins bon. Les tuiles « périmètre » et « fenêtre » suivent les filtres ; coût et durée totaux portent sur le projet entier. Mini-courbes : A en bleu, B en orange.":
+        "Plan A values; green arrow = B better than A (lower), red = worse. \"Scope\" and \"window\" tiles follow the filters; total cost and duration cover the whole project. Sparklines: A in blue, B in orange.",
+    "Voyages (filtre)": "Trips (filtered)",
+    "chargements par module": "loads per module",
+    "filtre croisé (clic sur un graphique) : <b>{s}</b> — double-cliquez sur le graphique pour l'effacer":
+        "cross-filter (chart click): <b>{s}</b> — double-click the chart to clear it",
+    "fin à t = {t:.0f}": "ends at t = {t:.0f}",
+    "marge min.": "min. slack",
+    "projet entier": "whole project",
+    "pér.": "per.",
+    "périmètre : <b>{n} / {N}</b> sites · périodes <b>{a} → {b}</b>": "scope: <b>{n} / {N}</b> sites · periods <b>{a} → {b}</b>",
+    "Indicateurs détaillés": "Detailed indicators",
+    "Exporter (CSV)": "Export (CSV)",
+    "modules": "modules",
     # --- bibliothèque de modèles ---
     'Données valides': 'Valid data',
     '{n} erreur(s) dans les données': '{n} data error(s)',
