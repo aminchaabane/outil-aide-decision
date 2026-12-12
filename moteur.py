@@ -59,6 +59,78 @@ def optimiser(mod, data, graine):
                   for a in archive]
 
 
+def _ecart_prod(a, b, t):
+    """Nombre de lots de production commencés avant t qui diffèrent entre deux plans (module, début)."""
+    lots = lambda ind: sorted((str(r["Module"]), round(float(r["Start"]), 3)) for r in ind.schedule["production"]
+                              if float(r["Start"]) < t)
+    la, lb = lots(a), lots(b)
+    return len(set(la) ^ set(lb))
+
+
+def optimiser_a_t(mod, data, graine, genes_ref, realise, t):
+    """Replanification en cours de projet : la perturbation n'est connue qu'à la période t.
+
+    Le code de Y. Hamouda n'est pas modifié : on enveloppe, pour la durée de cette optimisation,
+    la méthode FeasibleDecoder.decode du module chargé en mémoire.
+      - activités de montage commencées avant t dans le plan réalisé (plan existant décodé sur les
+        données perturbées) : gènes de priorité et de mode figés aux valeurs du plan existant, et
+        toute différence de date de début est pénalisée (on ne refait pas le passé) ;
+      - activités non commencées : gènes libres, mais un début avant t est pénalisé (causalité).
+    HYPOTHÈSE : la production et le transport déjà engagés avant t ne sont pas figés explicitement ;
+    ils suivent les activités figées (le décodeur produit et livre juste à temps pour le montage).
+    L'écart de la production avant t entre plan réalisé et plan replanifié est mesuré dans les résultats.
+    """
+    index = mod.ProblemIndex(data)
+    ref = np.array(genes_ref, dtype=float)
+    engages = {(str(r["Site"]), str(r["Activity"])): float(r["Start"]) for r in realise.schedule["assembly"]
+               if float(r["Start"]) < t}
+    pos = [index.activity_slice.start + i for i, (p_, a_) in enumerate(index.activity_keys)
+           if (str(p_), str(a_)) in engages]
+    pos += [index.mode_slice.start + i for i, (p_, a_) in enumerate(index.mode_keys) if (str(p_), str(a_)) in engages]
+    pos = np.array(pos, dtype=int)
+    origine = mod.FeasibleDecoder.decode
+
+    def decode(self, ind):
+        g = np.array(ind.genes, dtype=float)
+        if len(pos):
+            g[pos] = ref[pos]
+        ind.genes = g
+        out = origine(self, ind)
+        ecart = 0.0
+        for r in ind.schedule["assembly"]:
+            k = (str(r["Site"]), str(r["Activity"]))
+            if k in engages:
+                ecart += abs(float(r["Start"]) - engages[k])
+            elif float(r["Start"]) < t:
+                ecart += t - float(r["Start"])
+        if ecart > 1e-9:
+            pen = mod.BIG_PENALTY * max(1.0, ecart)
+            ind.schedule["violations"].append({"Type": "Replanification a t", "Detail": f"ecart au realise {ecart:g}",
+                                               "Amount": ecart})
+            ind.penalty += pen
+            ind.f_time += pen
+            ind.f_cost += pen
+        return out
+
+    # population initiale : une partie des individus aléatoires part du plan existant (gènes libres bruités),
+    # pour que le GA explore autour du plan réalisé plutôt que de repartir de zéro
+    alea = mod.random_individual
+
+    def random_individual(index_):
+        if index_.n_genes == len(ref) and np.random.random() < 0.5:
+            return mod.Individual(np.clip(ref + np.random.normal(0.0, 0.08, len(ref)), 0.0, 1.0))
+        return alea(index_)
+
+    mod.FeasibleDecoder.decode = decode
+    mod.random_individual = random_individual
+    try:
+        best, arch = optimiser(mod, data, graine)
+    finally:
+        mod.FeasibleDecoder.decode = origine
+        mod.random_individual = alea
+    return best, arch, len(engages)
+
+
 class Execution:
     def __init__(self, dossier):
         self.dossier = dossier
@@ -163,10 +235,17 @@ class Execution:
                 plans[(nom, g, "sans_replanif")] = self.extraire(sans, data)
                 self.log(f"{nom} : plan existant décodé (absorption) T={sans.schedule['raw_time']:.1f}")
                 if replan:
-                    self.etape(f"Graine {g} : {nom} : réoptimisation")
-                    avec, arch = optimiser(mod, data, g)
+                    t_r = int(c.get("t_replanif") or 0)
+                    self.etape(f"Graine {g} : {nom} : réoptimisation" + (f" à t = {t_r}" if t_r > 1 else ""))
+                    if t_r > 1:
+                        avec, arch, n_fig = optimiser_a_t(mod, data, g, base.genes, sans, t_r)
+                        self.log(f"{nom} : replanification à t = {t_r} ({n_fig} activités déjà commencées figées)")
+                    else:
+                        avec, arch = optimiser(mod, data, g)
                     avec = min([avec, sans], key=mod._fitness)
-                    lignes.append({"Scenario": nom, "Graine": g, "Plan": "avec_replanif", **rs.kpis(avec)})
+                    lignes.append({"Scenario": nom, "Graine": g, "Plan": "avec_replanif", **rs.kpis(avec),
+                                   **({"t_replanif": t_r, "Ecart_production_avant_t": _ecart_prod(sans, avec, t_r)}
+                                      if t_r > 1 else {})})
                     plans[(nom, g, "avec_replanif")] = self.extraire(avec, data, arch)
 
         self.ecrire_sorties(pd.DataFrame(lignes), sc, pd.DataFrame(journal_p), plans, mod)
@@ -222,6 +301,7 @@ class Execution:
                            "Generations": mod.N_GENERATIONS, "Population": mod.POP_SIZE,
                            "Horizon": mod.HORIZON, "Modes_libres": c.get("modes_libres"),
                            "Replanification": c.get("replanification"),
+                           "t_replanif": c.get("t_replanif"),
                            "Epsilon": c.get("epsilon"),
                            "Duree_s": round(time.time() - self.etat["debut"], 1)}]).to_excel(
                 w, sheet_name="Parametres", index=False)

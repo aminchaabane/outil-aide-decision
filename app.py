@@ -97,7 +97,7 @@ COL_SCEN = ["scenario", "perturbation", "target", "site", "from_period", "to_per
 FEUILLES = {
     "Sites et échéances": ["site_parameters", "site_module_stock_capacity", "site_module_stock_cost"],
     "Fournisseurs et matières": ["initial_nonrenewable", "available_nonrenewable", "nonrenewable_resource_usage"],
-    "Usine": ["available_renewable", "prod_capacity", "stock_capacity", "initial_stock",
+    "Usine": ["available_renewable", "prod_capacity", "stock_capacity", "initial_stock", "module_availability",
               "operation_time", "precedence", "renewable_resource_usage"],
     "Transport": ["vehicle_availability", "travel_times", "vehicle_module_mapping", "module_times"],
     "Montage sur site": ["req_modules", "assembly_params", "precedence_assembly", "rra_by_project",
@@ -130,6 +130,8 @@ DESC_FEUILLES = {
     "rr_usage_mode": "Ressources renouvelables de montage utilisées, par activité et mode.",
     "rnr_usage_mode": "Ressources non renouvelables de montage consommées, par activité et mode.",
     "global_parameters": "Paramètres globaux (pondération, bornes de normalisation).",
+    "module_availability": "Disponibilité des modules (facultatif) : disponible (1/0), quantité maximale, période de "
+                           "début et de fin. Lue par « Changements de design » ; ignorée par le modèle de Y. Hamouda.",
     "coordonnees_noeuds": "Latitude et longitude des nœuds du réseau (pour la carte ; ignorée par le modèle).",
 }
 
@@ -508,6 +510,28 @@ if page == "build_tables":
             aller("build_reseau")
             st.rerun()
 
+        if feuille == "initial_nonrenewable":
+            with st.popover("📅 " + tr("Échelonner les livraisons d'une matière"), **PLEIN):
+                L_ = listes_instance(f)
+                e1, e2 = st.columns(2)
+                mat_ = e1.selectbox(tr("Matière"), L_["matieres"] or ["acier"], key="ech_mat")
+                tot0 = float(df0[df0["resource"].astype(str) == mat_]["quantity"].sum()) if not df0.empty else 0.0
+                tot_ = e2.number_input(tr("Quantité totale"), 0.0, 1e9, tot0 or 1000.0, key="ech_tot")
+                e3, e4, e5 = st.columns(3)
+                nb_ = e3.number_input(tr("Nombre de livraisons"), 1, 500, 5, key="ech_nb")
+                t1_ = e4.number_input(tr("Première livraison (période)"), 1, 5000, 1, key="ech_t1")
+                pas_ = e5.number_input(tr("Intervalle (périodes)"), 1, 5000, 40, key="ech_pas")
+                q_txt = f"{tot_ / nb_:,.0f}"
+                st.caption(tr("Remplace les lignes de cette matière par {n} livraisons de {q} unités aux "
+                              "périodes {t}.", n=int(nb_), q=q_txt.replace(",", " ") if langue() == "fr" else q_txt,
+                              t=", ".join(str(int(t1_ + i * pas_)) for i in range(min(int(nb_), 8)))
+                              + ("…" if nb_ > 8 else "")))
+                if st.button(tr("Appliquer au calendrier"), key="ech_ok", type="primary"):
+                    garde = df0[df0["resource"].astype(str) != mat_] if not df0.empty else df0
+                    neuf = pd.DataFrame({"resource": mat_, "period": [int(t1_ + i * pas_) for i in range(int(nb_))],
+                                         "quantity": tot_ / nb_})
+                    maj_table(pd.concat([garde, neuf], ignore_index=True).sort_values(["resource", "period"]))
+                    st.rerun()
         if feuille == "initial_nonrenewable" and not df0.empty:
             cal = df0.groupby(["period", "resource"])["quantity"].sum().reset_index()
             fig = go.Figure()
@@ -611,6 +635,9 @@ elif page == "build_scen":
                   "(ex. retard + stock tampon)."))
     nom, f = instance_courante()
     L = listes_instance(f)
+    with st.expander("🎲 " + tr("Bibliothèque de perturbations du corpus et tirage Monte-Carlo"), expanded=False):
+        from perturbations_corpus import page_bibliotheque
+        page_bibliotheque({"D_SCEN": D_SCEN, "sites": L["sites"]}, cle="bp")
 
     NOUVEAU = "(nouveau, vide)"
     fic = fichiers(D_SCEN)
@@ -830,6 +857,8 @@ elif page == "explore_run":
                              help=tr("Sans replanification, seul le plan existant est décodé sur les données "
                                      "perturbées (rapide). Avec, le GA est relancé pour chaque scénario (une "
                                      "optimisation de plus par scénario et par graine)."))
+        t_replan = st.number_input(tr("Perturbation connue à la période t (replanification en cours de projet)"),
+                                   0, 5000, 0, disabled=not replan, help=LC.aide("t_replan"), key="lp_t_replan")
 
     try:
         lg = [int(x) for x in graines.replace(",", " ").split()]
@@ -862,7 +891,7 @@ elif page == "explore_run":
             cfg = {"modele": os.path.join(D_MOD, modele), "instance": os.path.join(D_DONNEES, nom),
                    "horizon": int(hz), "population": int(pop), "generations": int(gen),
                    "arret_stagnation": int(stall), "graines": lg, "modes_libres": modes_libres, "elite": p_[3],
-                   "replanification": replan, "epsilon": eps,
+                   "replanification": replan, "t_replanif": int(t_replan) or None, "epsilon": eps,
                    "plan_base": plan_base if base_existante else None,
                    "scenarios": json.loads(sc[sc["scenario"].isin(sel)].to_json(orient="records"))}
             st.session_state["execution"] = LC.creer_execution(ICI, D_RES, cfg, etiquette)
@@ -1148,7 +1177,10 @@ elif page == "guide":
     page_guide({"MODELES": MODELES, "D_SCEN": D_SCEN, "D_RES": D_RES, "D_MOD": D_MOD, "D_DONNEES": D_DONNEES,
                 "ICI": ICI, "PRESETS_DESC": PRESETS_DESC, "PERTURBATIONS": PERTURBATIONS, "LIVRAISON": LIVRAISON,
                 "COL_SCEN": COL_SCEN, "fichiers": fichiers, "normaliser_scen": normaliser_scen,
-                "instance_courante": instance_courante, "suivi_execution": suivi_execution, "aller": aller})
+                "instance_courante": instance_courante, "suivi_execution": suivi_execution, "aller": aller,
+                "rapport": lambda run: __import__("rapport").boutons_rapport(D_RES, run, D_DONNEES, cle="gd_rap"),
+                "bibliotheque_perturbations": lambda cle: __import__("perturbations_corpus").page_bibliotheque(
+                    {"D_SCEN": D_SCEN, "sites": listes_instance(instance_courante()[1])["sites"]}, cle=cle)})
 
 elif page == "accueil":
     from bibliotheque import page_modeles

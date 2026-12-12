@@ -357,6 +357,63 @@ def fig_runs(tab, nom_c):
 # ----------------------------------------------------------------------------
 # Page
 # ----------------------------------------------------------------------------
+def onglet_monte_carlo(mc, scen, nom_c, PLEIN):
+    """Distribution des pertes sur les scénarios tirés au hasard (bibliothèque de perturbations)."""
+    st.caption(tr("Scénarios MC_… tirés dans la bibliothèque de perturbations : chaque tirage combine les "
+                  "événements survenus selon leurs probabilités. Les pertes sont rapportées au plan de base."))
+    q = lambda v, p: float(np.nanpercentile(v, p)) if np.isfinite(v).any() else float("nan")
+    lignes = []
+    for col, lab in (("perte_sans", _lp("sans_replanif")), ("perte_avec", _lp("avec_replanif"))):
+        v = mc[col].astype(float).values
+        if not np.isfinite(v).any():
+            continue
+        lignes.append({tr("Plan"): lab, tr("Tirages"): int(np.isfinite(v).sum()), tr("Moyenne"): np.nanmean(v),
+                       "P50": q(v, 50), "P90": q(v, 90), "P95": q(v, 95), tr("Max"): np.nanmax(v),
+                       tr("P(perte > 5 %)"): 100 * np.nanmean(v > 5), tr("P(perte > 10 %)"): 100 * np.nanmean(v > 10)})
+    if not lignes:
+        st.info(tr("Pas de perte calculable sur ces tirages."))
+        return
+    t = pd.DataFrame(lignes)
+    fmt = {c: st.column_config.NumberColumn(format="%.1f %%") for c in t.columns if c not in (tr("Plan"), tr("Tirages"))}
+    st.dataframe(t, hide_index=True, column_config=fmt, **PLEIN)
+    fig = go.Figure()
+    for col, k in (("perte_sans", "sans_replanif"), ("perte_avec", "avec_replanif")):
+        v = mc[col].astype(float)
+        if v.notna().any():
+            fig.add_histogram(x=v, name=_lp(k), marker_color=C_PLAN[k], opacity=0.75, nbinsx=20,
+                              hovertemplate="%{x}<br>%{y} " + tr("tirages") + "<extra></extra>")
+    fig.update_layout(barmode="overlay")
+    _layout(fig, tr("Distribution de la perte de {c} sur les tirages Monte-Carlo (%)", c=nom_c), 360)
+    fig.update_xaxes(ticksuffix=" %")
+    st.plotly_chart(fig, **PLEIN)
+    if scen is not None and not scen.empty and "perturbation" in scen:
+        sc = scen[scen["scenario"].astype(str).str.startswith("MC_")].copy()
+        sc = sc[~((sc["perturbation"] == "deadline_shift") & (pd.to_numeric(sc["magnitude"], errors="coerce") == 0))]
+        sc["evt"] = sc["perturbation"].astype(str) + " · " + sc["target"].astype(str).str.replace(r"^site\d+$", "site", regex=True)
+        moy = mc.groupby("Scenario")["perte_sans"].mean()
+        res = []
+        for e, g in sc.groupby("evt"):
+            avec_e = moy[moy.index.isin(g["scenario"])]
+            sans_e = moy[~moy.index.isin(g["scenario"])]
+            if len(avec_e):
+                res.append({"evt": e, "n": len(avec_e), "avec": avec_e.mean(),
+                            "sans": sans_e.mean() if len(sans_e) else np.nan})
+        if res:
+            r = pd.DataFrame(res)
+            r["effet"] = r["avec"] - r["sans"]
+            r = r.sort_values("effet")
+            fig = go.Figure(go.Bar(y=r["evt"], x=r["effet"], orientation="h", marker_color=C_PLAN["sans_replanif"],
+                                   customdata=r[["n", "avec", "sans"]].values,
+                                   hovertemplate="%{y}<br>" + tr("présent dans {n} tirages").replace("{n}", "%{customdata[0]}")
+                                   + "<br>" + tr("perte moyenne avec / sans l'événement") +
+                                   " : %{customdata[1]:.1f} % / %{customdata[2]:.1f} %<extra></extra>"))
+            _layout(fig, tr("Effet moyen de chaque événement sur la perte sans replanification (points de %)"),
+                    140 + 34 * len(r))
+            st.plotly_chart(fig, **PLEIN)
+            st.caption(tr("Écart entre la perte moyenne des tirages où l'événement survient et celle des autres "
+                          "tirages : une lecture descriptive, pas un effet causal isolé (les événements se cumulent)."))
+
+
 def page_resilience(ctx):
     D_RES, D_DONNEES, PLEIN = ctx["D_RES"], ctx["D_DONNEES"], ctx["PLEIN"]
     st.header(tr("Comparaison et résilience"))
@@ -422,11 +479,20 @@ def page_resilience(ctx):
         ref = st.selectbox(tr("Exécution détaillée dans les onglets"), list(blocs), format_func=lab.get,
                            key=f"_res_ref_{langue()}")
     x, cfg, ind, agg = blocs[ref]
+    with st.popover("📄 " + tr("Rapport en un clic (Word / PDF)")):
+        from rapport import boutons_rapport
+        boutons_rapport(D_RES, ref, D_DONNEES, cle="res_rap")
     fins = [c[4:] for c in x["Resultats"].columns if c.startswith("Fin_")]
 
     noms = ["Synthèse", "Pertes par perturbation", "Carte de résilience", "Courbe de résilience",
             "Sites exposés", "Coûts", "Comparer les exécutions", "Conclusions"]
+    mc = ind[ind["Scenario"].astype(str).str.startswith("MC_")]
+    if mc["Scenario"].nunique() >= 3:
+        noms = noms + ["Monte-Carlo"]
     tabs = st.tabs([tr(n) for n in noms])
+    if "Monte-Carlo" in noms:
+        with tabs[-1]:
+            onglet_monte_carlo(mc, x.get("Scenarios"), nom_c, PLEIN)
 
     sites_moy = pd.Series({s: agg[f"d_{s}_sans"].mean() for s in fins if f"d_{s}_sans" in agg})
     postes_moy = pd.Series({k: agg[f"dp_{k}_sans"].mean() for k, _ in POSTES if f"dp_{k}_sans" in agg})

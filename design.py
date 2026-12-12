@@ -15,7 +15,8 @@
 Hypothèses (à valider) : prod_capacity est lue comme un nombre d'unités par période ; les ratios de
 conversion (ex. 1 module volumétrique = 4 panneaux de mur + 1 panneau de plancher) et le facteur de durée
 de montage sont saisis par l'utilisateur, le fichier d'entrée ne les définit pas ; la disponibilité d'un
-module est déclarée par l'utilisateur (le fichier ne contient pas de calendrier de disponibilité des modules).
+module est déclarée par l'utilisateur, ou lue dans la feuille facultative module_availability du fichier
+d'entrée (module, available, max_quantity, available_from, available_to).
 Les règles sont enregistrées dans donnees/design/<modèle>.json et suivent le modèle dans la bibliothèque.
 """
 import json
@@ -103,6 +104,40 @@ def requis(f):
     return pd.to_numeric(d["quantity"], errors="coerce").fillna(0).groupby(d["module"]).sum().to_dict()
 
 
+FEUILLE_DISPO = "module_availability"
+COLS_DISPO = ["module", "available", "max_quantity", "available_from", "available_to"]
+
+
+def _opt(v):
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return None
+    return None if math.isnan(v) else v
+
+
+def dispo_fichier(f):
+    """Disponibilité déclarée dans la feuille module_availability du fichier d'entrée (ou {})."""
+    if FEUILLE_DISPO not in f:
+        return {}
+    out = {}
+    for _, r in f[FEUILLE_DISPO].iterrows():
+        if pd.isna(r.get("module")):
+            continue
+        av = r.get("available", 1)
+        out[str(r["module"])] = {"disponible": not (str(av).strip().lower() in ("0", "0.0", "false", "non", "no")),
+                                 "max": _opt(r.get("max_quantity")), "de": _opt(r.get("available_from")),
+                                 "a": _opt(r.get("available_to"))}
+    return out
+
+
+def feuille_dispo(dispo):
+    """dict de disponibilité -> feuille module_availability."""
+    return pd.DataFrame([{"module": m, "available": int(bool(d.get("disponible", True))),
+                          "max_quantity": d.get("max"), "available_from": d.get("de"), "available_to": d.get("a")}
+                         for m, d in dispo.items()], columns=COLS_DISPO)
+
+
 def disponibilite(f, dispo, horizon):
     """Tableau de diagnostic par module. dispo = {module: {"disponible": bool, "max": float|None}}."""
     req, stk = requis(f), _par_module(f, "initial_stock", "stock")
@@ -117,22 +152,28 @@ def disponibilite(f, dispo, horizon):
         ok = bool(d.get("disponible", True))
         mx = d.get("max")
         mx = None if mx is None or (isinstance(mx, float) and math.isnan(mx)) else float(mx)
+        de, a = d.get("de"), d.get("a")
+        de = None if de is None or (isinstance(de, float) and math.isnan(de)) else float(de)
+        a = None if a is None or (isinstance(a, float) and math.isnan(a)) else float(a)
+        fenetre = max(0.0, min(float(horizon), a if a is not None else float(horizon)) - (de or 1.0) + 1.0)
         a_prod = max(0.0, r - s)
         per = (a_prod / c) if c and c > 0 else (float("inf") if a_prod > 0 else 0.0)
+        per_eff = per + ((de or 1.0) - 1.0)  # fin de production estimée si l'usine ne peut commencer qu'à « de »
         limite = mx if mx is not None else float("inf")
         if c and c > 0:
-            limite = min(limite, s + c * horizon)
+            limite = min(limite, s + c * fenetre)
         if not ok:
             limite = 0.0
         if r > 0 and (not ok or (mx is not None and r > mx)):
             etat = "⛔"
-        elif r > 0 and per > horizon:
+        elif r > 0 and (per_eff > horizon or (a is not None and per_eff > a)):
             etat = "⚠️"
         else:
             etat = "✅"
         lignes.append({"module": m, "categorie": _categorie(m), "requis": r, "stock": s,
                        "capacite": c if c is not None else np.nan, "cycle": cyc.get(m, np.nan),
                        "periodes": per, "disponible": ok, "max": mx if mx is not None else np.nan,
+                       "de": de if de is not None else np.nan, "a": a if a is not None else np.nan,
                        "limite": limite, "excedent": max(0.0, r - limite) if r > 0 else 0.0,
                        "acier_u": mat.get(m, {}).get("acier", 0.0), "beton_u": mat.get(m, {}).get("beton", 0.0),
                        "vehicules": int(veh.get(m, 0)), "etat": etat})
@@ -383,13 +424,20 @@ def page_build_design(ctx):
     horizon = st.number_input(tr("Horizon de production visé (périodes)"), 1, 10000,
                               int(cfg.get("horizon", 30)), key=f"dz_h_{ver}")
     dispo = cfg.get("dispo", {})
+    dfic = dispo_fichier(f)
+    if dfic:
+        dispo = {**dispo, **dfic}
+        st.caption("📄 " + tr("Disponibilités lues dans la feuille module_availability du fichier d'entrée (elles "
+                             "remplacent les valeurs saisies ici auparavant)."))
     diag = disponibilite(f, dispo, horizon)
     base = pd.DataFrame({
         "module": diag["module"],
         "categorie": diag["categorie"].map(lambda c: tr(CAT_FR.get(c, c))),
         "requis": diag["requis"], "stock": diag["stock"], "capacite": diag["capacite"],
         "periodes": diag["periodes"].replace(np.inf, np.nan).round(1),
-        "disponible": diag["disponible"].astype(bool), "max": pd.to_numeric(diag["max"], errors="coerce").astype(float)})
+        "disponible": diag["disponible"].astype(bool), "max": pd.to_numeric(diag["max"], errors="coerce").astype(float),
+        "de": pd.to_numeric(diag["de"], errors="coerce").astype(float),
+        "a": pd.to_numeric(diag["a"], errors="coerce").astype(float)})
     ed = st.data_editor(
         base, key=f"dz_dispo_{ver}_{lang}", hide_index=True, disabled=["module", "categorie", "requis", "stock",
                                                                         "capacite", "periodes"],
@@ -402,10 +450,25 @@ def page_build_design(ctx):
             "periodes": st.column_config.NumberColumn(tr("Périodes de production estimées"), format="%.1f"),
             "disponible": st.column_config.CheckboxColumn(tr("Disponible")),
             "max": st.column_config.NumberColumn(tr("Quantité disponible (max)"), min_value=0, step=1,
-                                                 help=tr("Vide = pas de limite déclarée"))},
+                                                 help=tr("Vide = pas de limite déclarée")),
+            "de": st.column_config.NumberColumn(tr("Disponible à partir de (période)"), min_value=1, step=1,
+                                                help=tr("Première période où l'usine ou le fournisseur peut fournir "
+                                                        "ce module. Vide = dès la période 1.")),
+            "a": st.column_config.NumberColumn(tr("Jusqu'à (période)"), min_value=1, step=1,
+                                               help=tr("Dernière période de disponibilité. Vide = tout l'horizon."))},
         **PLEIN)
     dispo = {r["module"]: {"disponible": bool(r["disponible"]),
-                           "max": None if pd.isna(r["max"]) else float(r["max"])} for _, r in ed.iterrows()}
+                           "max": None if pd.isna(r["max"]) else float(r["max"]),
+                           "de": None if pd.isna(r["de"]) else float(r["de"]),
+                           "a": None if pd.isna(r["a"]) else float(r["a"])} for _, r in ed.iterrows()}
+    if st.button("📄 " + tr("Écrire ces disponibilités dans le fichier d'entrée (feuille module_availability)"),
+                 key=f"dz_ecrire_{ver}",
+                 help=tr("La feuille est ajoutée aux tables d'entrée ; enregistrez ensuite l'instance sous un nouveau "
+                         "nom (BUILD › « Tables d'entrée »). Le modèle de Y. Hamouda l'ignore : elle sert aux "
+                         "changements de design et à la validation.")):
+        st.session_state["feuilles"][FEUILLE_DISPO] = feuille_dispo(dispo)
+        st.session_state.setdefault("modifie", set()).add(FEUILLE_DISPO)
+        st.success(tr("Feuille module_availability ajoutée aux tables d'entrée (non enregistrée)."))
     diag = disponibilite(f, dispo, horizon)
     pb = diag[diag["etat"] != "✅"]
     if len(pb):

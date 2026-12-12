@@ -7,7 +7,7 @@ import os
 import pandas as pd
 import streamlit as st
 
-from i18n import tr, choix_memo
+from i18n import tr, choix_memo, langue
 from lancement import PRESETS, PRESET_DEFAUT, aide, creer_execution, duree_optimisation, ic95
 
 _VST = tuple(int(x) for x in st.__version__.split(".")[:2])
@@ -273,7 +273,8 @@ def conclusions_rapides(res):
     t = pd.DataFrame(lignes)
 
     def f(m, ic):
-        return f"{m:+.1f} %" + ("" if pd.isna(ic) else f" ± {ic:.1f}")
+        txt = f"{m:+.1f} %" + ("" if pd.isna(ic) else f" ± {ic:.1f}")
+        return txt if langue() == "en" else txt.replace(".", ",")
 
     aff = pd.DataFrame({tr("Scénario"): t["sc"],
                         "Plan": t["pl"].map({"sans_replanif": tr("sans replanification"),
@@ -293,7 +294,7 @@ def conclusions_rapides(res):
             a = avec.loc[pire["sc"]]
             txt.append(tr("- Avec replanification, l'écart passe à {d:+.1f} % : la réoptimisation récupère "
                           "{r:.0f} % de la perte.", d=a["dT"],
-                          r=100 * (pire["dT"] - a["dT"]) / pire["dT"] if pire["dT"] > 0 else 0))
+                          r=min(100.0, 100 * (pire["dT"] - a["dT"]) / pire["dT"]) if pire["dT"] > 0 else 0))
         absorb = sans[sans["dT"].abs() < 1]["sc"].tolist()
         if absorb:
             txt.append(tr("- Absorbées par le plan (|ΔT| < 1 %) : {l}.", l=", ".join(absorb)))
