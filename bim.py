@@ -21,7 +21,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
-from i18n import tr, choix_memo
+from i18n import tr, choix_memo, langue
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 _viewer = components.declare_component("ifc_viewer", path=os.path.join(ICI, "composants", "ifc_viewer"))
@@ -31,6 +31,9 @@ C_FINI = [0.18, 0.62, 0.35, 1.0]
 C_COURS = [0.12, 0.44, 0.82, 1.0]
 C_AFAIRE = [0.62, 0.67, 0.74, 0.13]
 C_SANS = [0.80, 0.80, 0.80, 0.55]
+C_RETARD = [0.88, 0.27, 0.17, 1.0]  # devrait être monté selon le plan de référence, ne l'est pas
+C_GLISS = {"avance": [0.18, 0.62, 0.35, 1.0], "leger": [0.96, 0.66, 0.0, 1.0], "fort": [0.88, 0.27, 0.17, 1.0],
+           "sans": [0.80, 0.80, 0.80, 0.55]}
 C_MODULES = [[0.12, 0.44, 0.82], [0.91, 0.55, 0.13], [0.18, 0.62, 0.35], [0.78, 0.26, 0.36],
              [0.48, 0.36, 0.75], [0.10, 0.62, 0.66], [0.60, 0.50, 0.30], [0.85, 0.40, 0.65]]
 PROP_ACT = ("activite", "activité", "activity", "ga_activity", "task", "tâche", "tache")
@@ -838,6 +841,150 @@ def _etat(a, t, plan, site):
     return "sans"
 
 
+def _echeance(f, site):
+    sp = f.get("site_parameters")
+    if sp is None:
+        return None, None
+    r = sp[sp["site"].astype(str) == site]
+    if not len(r):
+        return None, None
+    dl = pd.to_numeric(r["deadline"], errors="coerce").iloc[0] if "deadline" in r else None
+    dc = pd.to_numeric(r["delay_cost"], errors="coerce").iloc[0] if "delay_cost" in r else None
+    return (None if pd.isna(dl) else float(dl)), (None if dc is None or pd.isna(dc) else float(dc))
+
+
+def _dec(txt):
+    return txt if langue() == "en" else txt.replace(".", ",")
+
+
+def _part_montee(el, lien, plan, site, t):
+    return sum(1 for g in el["GlobalId"] if _etat(lien.get(g), t, plan, site) == "fini") / max(len(el), 1)
+
+
+def indicateurs_retard(el, lien, plan, plan_ref, site, f, t, act_site, ref_site, gliss, PLEIN):
+    """État du projet sur le site (au-dessus de la maquette) : échéance, fin prévue, retard, pénalité."""
+    fin = (plan or {}).get("site_completion", {}).get(site)
+    if fin is None and act_site:
+        fin = max(d["Finish"] for d in act_site)
+    ech, cout_j = _echeance(f, site)
+    retard = max(0.0, fin - ech) if (fin is not None and ech is not None) else None
+
+    # ligne 1 : état du projet
+    k = st.columns(4)
+    if ech is not None and fin is not None:
+        k[0].metric(tr("Échéance du site"), "%.0f" % ech)
+        k[1].metric(tr("Fin prévue du montage"), "%.0f" % fin,
+                    delta=(tr("{d:.0f} pér. de retard", d=retard) if retard > 0 else
+                           tr("marge de {m:.0f} pér.", m=ech - fin)),
+                    delta_color="inverse" if retard > 0 else "normal")
+        k[2].metric(tr("Retard du projet"), ("⛔ " + "%.0f" % retard) if retard > 0 else "✅ 0",
+                    help=tr("Fin du montage du site − échéance (site_parameters), si positif."))
+        k[3].metric(tr("Pénalité de retard estimée"),
+                    (("$%s" % "{:,.0f}".format(retard * cout_j)) if langue() == "en" else
+                     ("%s $" % "{:,.0f}".format(retard * cout_j).replace(",", " "))) if cout_j is not None else "—",
+                    help=tr("Retard × coût de retard par période (site_parameters.delay_cost)."))
+    else:
+        k[0].metric(tr("Fin prévue du montage"), "%.0f" % fin if fin is not None else "—")
+    if retard:
+        st.error(tr("Le site {s} finit à t = {f:.0f}, soit {r:.0f} période(s) après son échéance ({e:.0f}).",
+                    s=site, f=fin, r=retard, e=ech))
+    elif ech is not None and fin is not None:
+        st.success(tr("Le site {s} finit à t = {f:.0f}, dans les délais (marge de {m:.0f} période(s)).",
+                      s=site, f=fin, m=ech - fin))
+
+
+
+def indicateurs_avancement(el, lien, plan, plan_ref, site, f, t, act_site, ref_site, gliss, PLEIN):
+    """Avancement à t, écart au plan de base (SPI), glissement par activité et courbe en S (sous la maquette)."""
+    import plotly.graph_objects as go
+    fin = (plan or {}).get("site_completion", {}).get(site)
+    if fin is None and act_site:
+        fin = max(d["Finish"] for d in act_site)
+    fin_ref = (plan_ref or {}).get("site_completion", {}).get(site) if plan_ref else None
+    if fin_ref is None and ref_site:
+        fin_ref = max(d["Finish"] for d in ref_site.values())
+    ech, _ = _echeance(f, site)
+    # ligne 2 : avancement à t
+    if t is not None:
+        reel = _part_montee(el, lien, plan, site, t)
+        n_c = sum(1 for g in el["GlobalId"] if _etat(lien.get(g), t, plan, site) == "cours")
+        k = st.columns(4)
+        k[0].metric(tr("Avancement à t = {t}", t=t), "%.0f %%" % (100 * reel),
+                    help=tr("Part des éléments de la maquette montés."))
+        k[1].metric(tr("Éléments montés / en cours"), "%d / %d" % (round(reel * len(el)), n_c))
+        if plan_ref is not None:
+            prevu = _part_montee(el, lien, plan_ref, site, t)
+            n_ret = sum(1 for g in el["GlobalId"] if _etat(lien.get(g), t, plan, site) != "fini"
+                        and _etat(lien.get(g), t, plan_ref, site) == "fini")
+            k[2].metric(tr("Écart à l'avancement prévu"), "%+.0f pts" % (100 * (reel - prevu)),
+                        delta=tr("{n} éléments en retard", n=n_ret) if n_ret else None, delta_color="inverse",
+                        help=tr("Avancement du plan affiché − avancement du plan de base à la même période."))
+            spi = reel / prevu if prevu > 0 else None
+            k[3].metric(tr("Indice de performance des délais (SPI)"), _dec("%.2f" % spi) if spi is not None else "—",
+                        help=tr("Avancement réel ÷ avancement prévu (plan de base) à t. < 1 : en retard ; "
+                                "> 1 : en avance."))
+        else:
+            reste = [d for d in act_site if d["Finish"] > t]
+            k[2].metric(tr("Activités restantes"), len(reste))
+            k[3].metric(tr("Périodes restantes"), "%.0f" % max(0, (fin or t) - t))
+
+    # glissement
+    if plan_ref is not None and gliss:
+        g = pd.Series(gliss)
+        k = st.columns(4)
+        k[0].metric(tr("Glissement de la fin du site"), "%+.0f" % ((fin or 0) - (fin_ref or 0)) if fin_ref else "—",
+                    help=tr("Fin du plan affiché − fin du plan de base."))
+        k[1].metric(tr("Activités retardées"), "%d / %d" % ((g > 0).sum(), len(g)))
+        k[2].metric(tr("Glissement moyen"), _dec("%+.1f" % g.mean()))
+        k[3].metric(tr("Activité la plus retardée"), "%s (%+.0f)" % (g.idxmax(), g.max()) if g.max() > 0 else "—")
+
+    # courbe en S
+    if act_site:
+        tmax = int(max([fin or 0, fin_ref or 0, ech or 0, t or 0]) + 5)
+        xs = list(range(0, tmax + 1))
+        fins = sorted(d["Finish"] for d in act_site)
+        fig = go.Figure()
+        if ref_site:
+            fr_ = sorted(d["Finish"] for d in ref_site.values())
+            fig.add_scatter(x=xs, y=[100 * sum(1 for v in fr_ if v <= x) / len(fr_) for x in xs], mode="lines",
+                            name=tr("Plan de base (prévu)"), line=dict(color="#8c8c8c", width=2, dash="dot", shape="hv"))
+        fig.add_scatter(x=xs, y=[100 * sum(1 for v in fins if v <= x) / len(fins) for x in xs], mode="lines",
+                        name=tr("Plan affiché"), line=dict(color="#257de0", width=2, shape="hv"))
+        if ech is not None:
+            fig.add_vline(x=ech, line=dict(color="#e0452b", width=1.5, dash="dash"))
+            fig.add_annotation(x=ech, y=106, text=tr("échéance"), showarrow=False, xanchor="left", yanchor="bottom",
+                               font=dict(color="#e0452b", size=11))
+        if t is not None:
+            fig.add_vline(x=t, line=dict(color="#5f6368", width=1))
+            fig.add_annotation(x=t, y=-6, text="t = %d" % t, showarrow=False, font=dict(color="#5f6368", size=11))
+        fig.update_layout(title=tr("Courbe d'avancement du montage du site {s} (% des activités terminées)", s=site),
+                          plot_bgcolor="white", height=300, margin=dict(t=60, b=30, l=10, r=10),
+                          legend=dict(orientation="h", y=1.0, yanchor="bottom", x=0))
+        fig.update_xaxes(title=tr("Période"), gridcolor="#e6e6e6")
+        fig.update_yaxes(range=[-10, 118], ticksuffix=" %", gridcolor="#e6e6e6")
+        st.plotly_chart(fig, **PLEIN)
+
+
+def tableau_retards(el, lien, act_site, ref_site, gliss, PLEIN):
+    n_el = pd.Series([lien.get(g) for g in el["GlobalId"]]).value_counts()
+    lignes = []
+    for d in sorted(act_site, key=lambda d: d["Start"]):
+        a = d["Activity"]
+        r = ref_site.get(a)
+        gl = gliss.get(a)
+        lignes.append({tr("Activité"): a, tr("Mode"): d.get("Mode"), tr("Début"): d["Start"], tr("Fin"): d["Finish"],
+                       tr("Début (plan de base)"): r["Start"] if r else None,
+                       tr("Fin (plan de base)"): r["Finish"] if r else None,
+                       tr("Glissement"): gl,
+                       tr("État"): "—" if gl is None else ("✅" if gl <= 0 else ("🟠" if gl <= 5 else "⛔")),
+                       tr("Éléments IFC"): int(n_el.get(a, 0))})
+    df = pd.DataFrame(lignes)
+    if not ref_site:
+        df = df.drop(columns=[tr("Début (plan de base)"), tr("Fin (plan de base)"), tr("Glissement"), tr("État")])
+        st.caption(tr("Choisissez un plan perturbé (scénario) pour comparer chaque activité au plan de base."))
+    st.dataframe(df, hide_index=True, **PLEIN)
+
+
 def visionneuse(b64, cle, couleurs=None, details=None, legende=None, hauteur=560, couleur_defaut=None, key=None):
     return _viewer(ifc=b64, cle=cle, couleurs=couleurs or {}, details=details or {}, legende=legende or [],
                    couleur_defaut=couleur_defaut, height=hauteur, txt_chargement=tr("Chargement de la maquette…"),
@@ -962,7 +1109,7 @@ def page_analyze_bim(ctx):
                        index=choix.index(st.session_state["execution"])
                        if st.session_state.get("execution") in fini else (1 if fini else 0),
                        format_func=lambda x: tr("(aucune : maquette seule)") if x == "—" else x, key="bim_run")
-    plan, instance, f = None, ctx["instance"], ctx["feuilles"]
+    plan, plan_ref, instance, f = None, None, ctx["instance"], ctx["feuilles"]
     if run != "—":
         plans = pickle.load(open(os.path.join(D_RES, run, "plans.pkl"), "rb"))
         cfg = json.load(open(os.path.join(D_RES, run, "config.json"), encoding="utf-8"))
@@ -972,6 +1119,8 @@ def page_analyze_bim(ctx):
         pl = c3.selectbox("Plan", [k[2] for k in cles if k[0] == sc_ and k[1] == gr], format_func=L_PLAN.get,
                           key="bim_pl")
         plan = plans[(sc_, gr, pl)]
+        ref = plans.get(("BASE", gr, "base"))
+        plan_ref = ref if (ref is not None and (sc_, pl) != ("BASE", "base")) else None
         ich = cfg["instance"]
         if not os.path.exists(ich):
             ich = os.path.join(D_DONNEES, os.path.basename(ich))
@@ -990,31 +1139,60 @@ def page_analyze_bim(ctx):
     el = r["elements"]
     lien, source = lien_elements(el, f, site, D_DONNEES, instance, plan)
 
-    mode_opts = ["Avancement du montage", "Par module", "Par activité", "Couleurs d'origine (IFC)"]
+    mode_opts = ["Avancement du montage", "Retard par activité", "Par module", "Par activité",
+                 "Couleurs d'origine (IFC)"]
     if plan is None:
-        mode_opts = mode_opts[1:]
+        mode_opts = mode_opts[2:]
+    elif plan_ref is None:
+        mode_opts.remove("Retard par activité")
     mode = choix_memo(d2.radio, tr("Couleurs"), mode_opts, "bim_mode", horizontal=True, format_func=tr)
 
     t = None
     couleurs, legende = {}, []
     act_site = [d for d in (plan or {}).get("assembly", []) if str(d["Site"]) == site]
+    ref_site = {d["Activity"]: d for d in (plan_ref or {}).get("assembly", []) if str(d["Site"]) == site}
+    gliss = {d["Activity"]: d["Finish"] - ref_site[d["Activity"]]["Finish"] for d in act_site
+             if d["Activity"] in ref_site}
     if mode == "Avancement du montage":
-        T = max([d["Finish"] for d in act_site] or [1])
+        T = max([d["Finish"] for d in act_site] + [d["Finish"] for d in ref_site.values()] or [1])
         fins = sorted(d["Finish"] for d in act_site) or [1]
-        if st.session_state.get("bim_t", 0) > T + 1 or st.session_state.get("_bim_cle") != (run, site):
-            st.session_state["bim_t"] = int(fins[len(fins) // 2])  # par défaut : la moitié des activités montées
-            st.session_state["_bim_cle"] = (run, site)
+        cle_t = (run, sc_ if plan else None, gr if plan else None, pl if plan else None, site)
+        if st.session_state.get("bim_t", 0) > T + 1 or st.session_state.get("_bim_cle") != cle_t:
+            t0 = int(fins[len(fins) // 2])  # par défaut : la moitié des activités montées
+            if ref_site:  # plan perturbé : période où le retard sur le plan de base est le plus grand
+                fr_ = sorted(d["Finish"] for d in ref_site.values())
+                ecarts = [(sum(1 for v in fr_ if v <= x) / len(fr_) - sum(1 for v in fins if v <= x) / len(fins), x)
+                          for x in range(0, int(T) + 2)]
+                m = max(ecarts, key=lambda e: (e[0], -e[1]))
+                if m[0] > 0:
+                    t0 = m[1]
+            st.session_state["bim_t"] = t0
+            st.session_state["_bim_cle"] = cle_t
         t = st.slider(tr("Période"), 0, int(T) + 1, key="bim_t")
         reel = st.toggle(tr("Éléments montés dans leurs couleurs réelles"), value=True, key="bim_reel") \
             if hasattr(st, "toggle") else True
         cmap = {"fini": None if reel else C_FINI, "cours": C_COURS, "afaire": C_AFAIRE, "sans": C_SANS}
         for g in el["GlobalId"]:
-            c = cmap[_etat(lien.get(g), t, plan, site)]
+            e = _etat(lien.get(g), t, plan, site)
+            if plan_ref is not None and e != "fini" and _etat(lien.get(g), t, plan_ref, site) == "fini":
+                couleurs[g] = C_RETARD
+                continue
+            c = cmap[e]
             if c is not None:
                 couleurs[g] = c
         legende = [{"couleur": [0.87, 0.84, 0.77, 1] if reel else C_FINI,
                     "texte": tr("monté (couleurs de la maquette)") if reel else tr("monté")},
                    {"couleur": C_COURS, "texte": tr("en cours")}, {"couleur": C_AFAIRE, "texte": tr("à venir")}]
+        if plan_ref is not None:
+            legende.append({"couleur": C_RETARD, "texte": tr("en retard (monté dans le plan de base à cette date)")})
+    elif mode == "Retard par activité":
+        for g in el["GlobalId"]:
+            d = gliss.get(lien.get(g))
+            k = "sans" if d is None else ("avance" if d <= 0 else ("leger" if d <= 5 else "fort"))
+            couleurs[g] = C_GLISS[k]
+        legende = [{"couleur": C_GLISS["avance"], "texte": tr("à l'heure ou en avance")},
+                   {"couleur": C_GLISS["leger"], "texte": tr("retard de 1 à 5 périodes")},
+                   {"couleur": C_GLISS["fort"], "texte": tr("retard de plus de 5 périodes")}]
     elif mode == "Par module":
         mcol = el["Module (Pset)"].replace("—", None).fillna(el["ObjectType"]).fillna(el["Type"])
         mods = list(dict.fromkeys([str(m) for m in mcol]))
@@ -1041,28 +1219,34 @@ def page_analyze_bim(ctx):
             txt += " · " + tr("Module : {m}", m=mo)
         if a in deb:
             txt += "<br>" + tr("Montage : t = {s:.0f} → {f:.0f}", s=deb[a]["Start"], f=deb[a]["Finish"])
+        if a in gliss:
+            txt += "<br>" + tr("Plan de base : fin t = {f:.0f} · glissement {d:+.0f}", f=ref_site[a]["Finish"],
+                               d=gliss[a])
         details[g] = txt
 
-    if mode == "Avancement du montage":
-        n_f = sum(1 for g in el["GlobalId"] if _etat(lien.get(g), t, plan, site) == "fini")
-        n_c = sum(1 for g in el["GlobalId"] if _etat(lien.get(g), t, plan, site) == "cours")
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric(tr("Éléments montés"), "%d / %d" % (n_f, len(el)))
-        k2.metric(tr("En cours"), n_c)
-        k3.metric(tr("Avancement"), "%.0f %%" % (100 * n_f / max(len(el), 1)))
-        fin = (plan or {}).get("site_completion", {}).get(site)
-        k4.metric(tr("Fin du montage du site"), "%.0f" % fin if fin is not None else "—")
+    suivi = plan is not None and mode in ("Avancement du montage", "Retard par activité")
+    if suivi:
+        indicateurs_retard(el, lien, plan, plan_ref, site, f, t, act_site, ref_site, gliss, PLEIN)
 
     visionneuse(b64, h, couleurs=couleurs if mode != "Couleurs d'origine (IFC)" else {}, details=details,
                 legende=legende if mode != "Couleurs d'origine (IFC)" else [], hauteur=540, key="bim_vue")
     st.caption(tr("Clic gauche + glisser : tourner · molette : zoom · clic droit + glisser : déplacer · "
                   "cliquer un élément pour sa fiche. Géométrie calculée dans le navigateur (web-ifc)."))
+    if suivi:
+        indicateurs_avancement(el, lien, plan, plan_ref, site, f, t, act_site, ref_site, gliss, PLEIN)
     if (source == "auto").all():
         st.caption("⚠️ " + tr("Aucun élément de cette maquette ne porte de propriété « Activite » : le lien "
                               "avec les activités est une répartition automatique, à vérifier dans BUILD › "
                               "« Maquettes BIM (IFC) »."))
 
-    t1, t2, t3 = st.tabs([tr("Quantités par étage et par type"), tr("Éléments"), tr("Quantités par activité")])
+    noms_t = [tr("Quantités par étage et par type"), tr("Éléments"), tr("Quantités par activité")]
+    if act_site:
+        noms_t.append(tr("Retards par activité"))
+    onglets = st.tabs(noms_t)
+    t1, t2, t3 = onglets[:3]
+    if act_site:
+        with onglets[3]:
+            tableau_retards(el, lien, act_site, ref_site, gliss, PLEIN)
     with t1:
         st.caption(tr("Schéma {s} · projet « {p} » · {n} étages · {e} éléments",
                       s=r["schema"], p=r["projet"], n=len(r["etages"]), e=len(el)))
