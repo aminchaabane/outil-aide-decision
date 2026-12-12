@@ -176,3 +176,35 @@ dépôt : l'application déployée démarre sans résultat (lancer un « test ra
 les fichiers enregistrés (instances, scénarios, résultats) disparaissent quand l'application redémarre ou
 se met en veille : télécharger ce qu'il faut garder. Un calcul long peut aussi être interrompu par la mise
 en veille ; pour les calculs « standard » ou « approfondi », préférer une exécution locale.
+
+## Nouveautés du 12 décembre (améliorations 1 à 7)
+
+1. **Parcours guidé** (barre latérale, sous « Bibliothèque de modèles ») : cinq étapes (modèle et données,
+   scénarios, paramètres, lancement, conclusions) avec des valeurs par défaut et une aide ⓘ sur chaque
+   paramètre. L'étape 5 donne les pertes moyennes ± intervalle de confiance et mène aux pages d'analyse.
+2. **Préréglages du GA** : Rapide (10 × 5, 1 graine), Standard (30 × 40, 3 graines), **Mémoire**
+   (tableau 6.1 de Y. Hamouda : population 100, 300 générations, élite 15, 5 graines), Personnalisé.
+   Le suivi affiche une barre de progression avec **temps restant estimé**. Les écarts entre scénarios
+   sont donnés avec un **intervalle de confiance à 95 %** (loi de Student sur les graines).
+3. **Replanification en cours de projet** (« Replanifier à partir de la période t », Launch Pad et
+   parcours guidé) : les activités de montage déjà commencées avant t dans le plan non replanifié gardent
+   leur début et leur mode ; les autres ne peuvent commencer avant t. Les scripts de Yassine ne sont pas
+   modifiés (le décodeur est enveloppé pendant l'optimisation). Colonnes `t_replanif` et
+   `Ecart_production_avant_t` dans les résultats.
+4. **Données d'entrée** : générateur « 📅 Échelonner les livraisons » dans la feuille
+   `initial_nonrenewable` ; nouvelle feuille facultative `module_availability` (module, quantité max,
+   disponible à partir de / jusqu'à), lue par la page Changements de design.
+5. **Bibliothèque de perturbations du corpus** (page Scénarios) : 8 événements documentés (Yang et al.
+   2021, Wuni et al. 2020, Nesarnobari et al. 2024…) avec probabilité et ampleur modifiables ; tirages
+   **Monte-Carlo** enregistrés comme scénarios `MC_001…`. Avec au moins trois tirages, la page
+   Comparaison et résilience ajoute l'onglet Monte-Carlo (percentiles, P(perte > 5 % / 10 %), histogramme).
+6. **Rapport en un clic** (Comparaison et résilience, parcours guidé) : Word (.docx) ou page HTML
+   imprimable en PDF, avec hypothèses, tableau des pertes et figures.
+7. **Ergonomie** : les choix (plans A/B, filtres…) restent après un changement de langue ; messages
+   d'erreur expliqués avec une piste de correction ; **mode sombre** (interrupteur dans la barre
+   latérale, propre à chaque utilisateur ; cartes 3D et maquette BIM inchangées).
+
+**Hypothèses à valider avec Yassine** : seules les activités de montage sont figées à t (production et
+transport non figés explicitement) ; probabilités et ampleurs de la bibliothèque à calibrer (le corpus
+donne des fréquences relatives, pas des probabilités) ; `module_availability` n'est pas lue par son
+modèle (seulement par la page Changements de design) ; préréglage Mémoire = tableau 6.1.

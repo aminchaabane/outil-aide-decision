@@ -105,3 +105,18 @@ are not the real designs.
 * The base map needs an Internet connection; "No background map (offline)" works without it.
 * Translations live in the `EN` dictionary of `i18n.py` (key = French text, value = English text); a missing
   entry is shown in French.
+
+## December 12 additions
+
+1. **Guided workflow** (5 steps, ⓘ help on every parameter).
+2. **GA presets** (Quick, Standard, Thesis = Hamouda table 6.1: pop. 100 × 300 gen., elite 15, 5 seeds),
+   progress bar with ETA, **95 % confidence intervals** across seeds.
+3. **Mid-project rescheduling at period t**: assembly activities started before t keep their start and
+   mode; others cannot start before t. Yassine's scripts are untouched (the decoder is wrapped).
+4. Delivery-schedule generator and optional `module_availability` sheet.
+5. **Disruption library** from the literature corpus + **Monte-Carlo** draws (MC_ scenarios, extra tab).
+6. **One-click report** (Word .docx or printable HTML/PDF).
+7. UX: selections kept on language switch, explained error messages, per-session **dark mode**.
+
+Assumptions to validate: only assembly is frozen at t; library probabilities/magnitudes are placeholders;
+`module_availability` is not read by the GA model; the Thesis preset follows table 6.1.

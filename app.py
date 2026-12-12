@@ -30,6 +30,9 @@ if ICI not in sys.path:
     sys.path.insert(0, ICI)
 from i18n import tr, langue, LANGUES, texte_aide, tr_etape, choix_memo  # noqa: E402
 import lancement as LC  # noqa: E402
+import erreurs  # noqa: E402
+
+erreurs.installer()
 
 D_DONNEES = os.path.join(ICI, "donnees")
 D_SCEN = os.path.join(ICI, "scenarios")
@@ -307,6 +310,30 @@ def aller(code):
 
 
 st.sidebar.radio("Langue · Language", list(LANGUES), format_func=LANGUES.get, horizontal=True, key="langue")
+# Changement de langue : les libellés traduits changent l'identité des widgets, ce qui remettrait leurs valeurs
+# par défaut. On réaffirme chaque valeur mémorisée pour que les nouveaux widgets la reprennent.
+if st.session_state.get("_langue_prec") not in (None, st.session_state["langue"]):
+    for _k in list(st.session_state.keys()):
+        if _k in ("langue", "_langue_prec") or str(_k).startswith(("nav_", "FormSubmitter", "$$")):
+            continue
+        try:  # seuls les widgets à valeur simple (menus, cases, curseurs, champs) ; pas les boutons ni éditeurs
+            from streamlit.runtime.scriptrunner import get_script_run_ctx
+            _ss = get_script_run_ctx().session_state._state
+            _md = _ss._new_widget_state.widget_metadata.get(_ss._key_id_mapper.get_id_from_key(_k, None))
+            if _md is None or _md.value_type not in ("string_value", "int_value", "double_value", "bool_value",
+                                                     "double_array_value", "int_array_value", "string_array_value"):
+                continue
+            if isinstance(st.session_state[_k], dict):
+                continue
+            st.session_state[_k] = st.session_state[_k]
+        except Exception:  # noqa: BLE001
+            pass
+st.session_state["_langue_prec"] = st.session_state["langue"]
+st.sidebar.toggle("🌙 " + tr("Mode sombre"), key="sombre",
+                  help=tr("Thème sombre pour l'interface et les graphiques (cartes 3D et maquette BIM inchangées)."))
+import theme  # noqa: E402
+
+theme.appliquer(st.session_state.get("sombre", False))
 if st.session_state.get("_page") not in CODES:
     st.session_state["_page"] = "accueil"
 page = st.session_state["_page"]
