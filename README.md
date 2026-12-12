@@ -46,7 +46,7 @@ into three sections:
 | | Disruption scenarios | Supplier delay, unreliable supplier, partial delivery, buffer stock, capacity or crew loss, longer trips, unavailable vehicle, site storage, deadline shift; sensitivity series in one go. |
 | **EXPLORE** | Run the model (**Launch Pad**) | New run: model (4 GA-SSGS variants) with **Options** (quick / standard / thorough preset, population, generations, seeds, assembly modes), optional **existing base plan** to replan from without re-optimising it, **model horizon**, **scenario checklist** with Select all and Search, summary with estimated time, **Run** button. |
 | | Run monitor | Progress of the current run and the list of all runs. |
-| **ANALYZE** | Output tables | Indicators, scenario comparison, value of replanning, Gantt chart, completion by site, full tables, Excel export, comparison between runs. |
+| **ANALYZE** | Output tables | Indicators, scenario comparison, value of replanning, **interactive Gantt** (expandable overview, then one Gantt per level: factory, transport by vehicle, assembly by site or by activity; zoom, pan, tooltips, deadlines, base plan as ghost), completion by site, full tables, Excel export, comparison between runs. |
 | | Network map | 3D view with icons (buildings rise with assembly progress, trucks on the road) or 2D view; **flows drawn on roads** (simplified offline highway network, or exact OSRM routes with Internet), width = delivered volume, direction arrows, moving dots = flows in progress, **▶ Play** button to animate periods, link table (km, time, volumes, trips). |
 | | Dashboard | Indicators and analyses from the thesis, comparing plan A and plan B. |
 | | Comparison and resilience | Compares one or more runs (e.g. a model and its **design variant**, with the same scenarios): for each disruption, **loss without re-planning** (absorption), **loss with re-planning** (adaptation), **recovery**, retained performance, late sites; Absorbed / Adapted / Partially adapted / Vulnerable classification (adjustable thresholds); charts (losses, duration × cost map, **resilience curve** of assembly progress, exposed sites, cost items, run comparison); downloadable **generated conclusions** (.md, .xlsx). |
@@ -65,6 +65,7 @@ bibliotheque.py      home page: model library, actions, run status queue
 app_valid.py         table validation (BUILD and model library)
 routes.py            road routes (embedded simplified highway network, optional OSRM, cache in donnees/routes/)
 design.py            "Design changes" page (availability, rules, variants)
+gantt.py             interactive Gantt charts (vis-timeline component in composants/gantt)
 bim.py               BIM pages: IFC reader (pure Python), sample models, link with activities
 composants/ifc_viewer/ IFC 3D viewer (web-ifc + three.js, prebuilt: nothing to install)
 moteur.py            runs a computation in a separate process

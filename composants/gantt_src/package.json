@@ -1,0 +1,10 @@
+{
+  "name": "gantt-streamlit",
+  "private": true,
+  "description": "Source de composants/gantt/gantt.js et gantt.css (npm install && npm run build)",
+  "scripts": {
+    "build": "esbuild main.js --bundle --minify --format=iife --target=es2019 --outfile=../gantt/gantt.js && cp node_modules/vis-timeline/styles/vis-timeline-graph2d.min.css ../gantt/vis-timeline.css"
+  },
+  "dependencies": { "vis-timeline": "8.6.0", "vis-data": "8.0.4" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

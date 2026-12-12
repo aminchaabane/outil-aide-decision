@@ -38,7 +38,7 @@ regroupé en trois sections :
 | | Scénarios de perturbation | Retard ou défaillance fournisseur, livraison partielle, stock tampon, perte de capacité ou d'équipe, trajets plus longs, véhicule indisponible, stockage sur site, décalage d'échéance ; séries de sensibilité en une fois. |
 | **EXPLORE** | Lancer le modèle (**Launch Pad**) | Nouvelle exécution : modèle (4 variantes GA-SSGS) avec **Options** (préréglage rapide / standard / approfondi, population, générations, graines, modes de montage), **plan de base existant** facultatif pour replanifier sans le réoptimiser, **horizon du modèle**, **liste de scénarios à cocher** avec « Tout sélectionner » et recherche, résumé avec durée estimée, bouton **Lancer**. |
 | | Suivi des exécutions | Avancement du calcul en cours et liste de toutes les exécutions. |
-| **ANALYZE** | Tables de résultats | Indicateurs, comparaison des scénarios, valeur de la replanification, Gantt, fins par site, tables complètes, export Excel, comparaison entre exécutions. |
+| **ANALYZE** | Tables de résultats | Indicateurs, comparaison des scénarios, valeur de la replanification, **Gantt interactif** (vue d'ensemble dépliable, puis un Gantt par niveau : usine, transport par véhicule, montage par site ou par activité ; zoom, déplacement, info-bulles, échéances, plan de base en fantôme), fins par site, tables complètes, export Excel, comparaison entre exécutions. |
 | | Carte du réseau | Vue 3D avec icônes (chantiers qui montent avec l'avancement, camions en route) ou vue 2D ; **flux tracés sur les routes** (réseau autoroutier simplifié hors ligne, ou tracés exacts OSRM avec Internet), épaisseur = volume livré, flèches de sens, points animés = flux en cours, bouton **▶ Lecture** pour animer les périodes, tableau des liaisons (km, durée, volumes, voyages). |
 | | Tableau de bord | Indicateurs et analyses du mémoire, comparaison plan A / plan B. |
 | | Comparaison et résilience | Compare une ou plusieurs exécutions (ex. un modèle et sa **variante de design**, avec les mêmes scénarios) : pour chaque perturbation, **perte sans replanification** (absorption), **perte avec replanification** (adaptation), **récupération**, performance retenue, sites en retard ; classement Absorbée / Adaptée / Partiellement adaptée / Vulnérable (seuils réglables) ; graphiques (pertes, carte durée × coût, **courbe de résilience** de l'avancement du montage, sites exposés, coûts par poste, comparaison des exécutions) ; **conclusions générées** téléchargeables (.md, .xlsx). |
@@ -63,6 +63,7 @@ resilience.py        page « Comparaison et résilience » (indicateurs, graphiq
 bibliotheque.py      page d'accueil « Modèles » (bibliothèque, actions, file des exécutions)
 app_valid.py         validation des tables (BUILD et bibliothèque)
 design.py            page « Changements de design » (disponibilité, règles, variantes)
+gantt.py             diagrammes de Gantt interactifs (composant vis-timeline dans composants/gantt)
 bim.py               pages BIM : lecture IFC (Python pur), maquettes d'exemple, lien avec les activités
 composants/ifc_viewer/ visionneuse 3D IFC (web-ifc + three.js, déjà compilée : rien à installer)
 moteur.py            exécution d'un calcul (appelé par l'interface, ou seul : python moteur.py resultats/<dossier>)

@@ -1010,48 +1010,8 @@ elif page == "analyze_res":
         P, T, A = (pd.DataFrame(s[k] or []) for k in ["production", "transport", "assembly"])
         st.markdown(esp(tr("**T = {t:.0f} périodes · C = {c:,.0f}**", t=s["raw_time"], c=s["raw_cost"]))
                     + ("" if s["penalty"] <= 1e-6 else " · ⚠️ " + tr("plan infaisable")))
-        mods = sorted(set(P.get("Module", pd.Series(dtype=str))) | set(T.get("Module", pd.Series(dtype=str))))
-        mcol = {m_: CAT[i % 8] for i, m_ in enumerate(mods)}
-        vehs = sorted(T["Vehicle"].unique(), key=lambda v: (v.rstrip("0123456789"), v)) if not T.empty else []
-        sites = sorted(A["Site"].unique(), key=lambda x: (len(x), x)) if not A.empty else []
-        fig = make_subplots(rows=3, cols=1, shared_xaxes=True, vertical_spacing=0.04,
-                            row_heights=[max(1, len(mods)), max(1, len(vehs)), max(1, len(sites))],
-                            subplot_titles=[tr("Usine : production par module"),
-                                            tr("Transport : voyages par véhicule"), tr("Montage sur site")])
-        vus = set()
-        for _i, r in P.iterrows():
-            fig.add_bar(y=[r.Module], x=[r.Finish - r.Start], base=[r.Start], orientation="h",
-                        marker_color=mcol[r.Module], name=r.Module, legendgroup=r.Module,
-                        showlegend=r.Module not in vus, row=1, col=1,
-                        hovertemplate=f"{r.Module}<br>{r.Start}→{r.Finish} · {tr('qté')} {r.Qty}<extra></extra>")
-            vus.add(r.Module)
-        for _i, r in T.iterrows():
-            fig.add_bar(y=[r.Vehicle], x=[r.Arrive - r.Depart], base=[r.Depart], orientation="h",
-                        marker_color=mcol[r.Module], legendgroup=r.Module, showlegend=False, row=2, col=1,
-                        hovertemplate=f"{r.Vehicle} → {r.Site}<br>{r.Module} × {r.Qty}<br>"
-                                      + tr("départ {a}, arrivée {b}, retour {c}", a=r.Depart, b=r.Arrive,
-                                           c=r.ReturnAvailable) + "<extra></extra>")
-            fig.add_bar(y=[r.Vehicle], x=[r.ReturnAvailable - r.Arrive], base=[r.Arrive], orientation="h",
-                        marker_color="#d6d6d6", showlegend=False, row=2, col=1, hoverinfo="skip")
-        for _i, r in A.iterrows():
-            fig.add_bar(y=[r.Site], x=[r.Finish - r.Start], base=[r.Start], orientation="h",
-                        marker_color="#1757ac", marker_line=dict(color="white", width=0.5), showlegend=False,
-                        row=3, col=1,
-                        hovertemplate=f"{r.Site} · {r.Activity} ({r.Mode})<br>{r.Start}→{r.Finish}<extra></extra>")
-        if not sp.empty:
-            dl = [s_ for s_ in sites if s_ in sp.index]
-            fig.add_scatter(y=dl, x=[sp.loc[s_, "deadline"] for s_ in dl], mode="markers", row=3, col=1,
-                            marker=dict(symbol="line-ns", size=16, line=dict(width=2, color="#ec4647")),
-                            name=tr("Échéance"), hovertemplate="%{y} : " + tr("échéance") + " %{x}<extra></extra>")
-        fig.update_layout(barmode="overlay", height=260 + 22 * (len(mods) + len(vehs) + len(sites)),
-                          plot_bgcolor="white", margin=dict(t=110, b=30, l=10, r=10),
-                          legend=dict(orientation="h", x=0, y=1, yanchor="top", yref="container"))
-        for i, cats in zip((1, 2, 3), (mods, vehs, sites)):
-            fig.update_yaxes(autorange="reversed", categoryorder="array", categoryarray=cats, row=i, col=1)
-            fig.update_xaxes(gridcolor=GRIS, row=i, col=1)
-        fig.update_xaxes(title_text=tr("Période"), row=3, col=1)
-        st.plotly_chart(fig, **PLEIN)
-        st.caption(tr("Gris clair : retour du véhicule à vide. Trait rouge : échéance du site."))
+        from gantt import onglet_gantt
+        onglet_gantt(plans, sp, (sc_, gr, pl), L_PLAN)
         st.download_button(tr("Télécharger l'ordonnancement de ce plan (Excel)"),
                            excel_bytes({"Production": P, "Transport": T, tr("Montage"): A}),
                            file_name=f"{tr('ordonnancement')}_{sc_}_{gr}_{pl}.xlsx")

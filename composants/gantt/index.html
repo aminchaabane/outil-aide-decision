@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Gantt</title>
+<link rel="stylesheet" href="vis-timeline.css">
+<style>
+html,body{margin:0;padding:0;font-family:"Source Sans Pro",system-ui,sans-serif;background:transparent;color:#1d2b3a}
+#cadre{border:1px solid #d5dde8;border-radius:8px;overflow:hidden;background:#fff}
+#barre{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid #e6ebf2;background:#f7f9fc;flex-wrap:wrap}
+#titre{font-weight:600;font-size:14px;margin-right:auto}
+#barre button{font:inherit;font-size:12.5px;border:1px solid #cfd8e3;background:#fff;border-radius:5px;padding:3px 9px;cursor:pointer;color:#1d2b3a}
+#barre button:hover{border-color:#1f6fd1;color:#1f6fd1}
+#legende{display:flex;gap:12px;flex-wrap:wrap;padding:6px 10px;font-size:12px;border-top:1px solid #e6ebf2;background:#fbfcfe}
+#legende .li{display:flex;align-items:center;gap:5px}
+#legende i{width:14px;height:10px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+#aide{font-size:11.5px;color:#6b7a8c;padding:3px 10px 6px}
+#info{display:none;margin:0 10px 8px;padding:6px 10px;border-left:3px solid #1f6fd1;background:#f2f6fc;font-size:12.5px;line-height:1.4}
+/* style du Gantt */
+.vis-timeline{border:none;font-size:12px}
+.vis-labelset .vis-label{color:#1d2b3a;border-bottom:1px solid #eef1f5}
+.vis-labelset .vis-label .vis-inner{padding:3px 8px}
+.vis-label.niveau{background:#eef3fa;font-weight:600}
+.vis-label.vis-nested-group.vis-group-level-1{background:#fff}
+.vis-foreground .vis-group{border-bottom:1px solid #eef1f5}
+.vis-item{border-radius:3px;border-width:1px;color:#fff;font-size:11px;line-height:15px}
+.vis-item.vis-range .vis-item-content{padding:1px 4px}
+.vis-item.vis-selected{border-color:#111 !important;box-shadow:0 0 0 2px rgba(31,111,209,.45);z-index:3}
+.vis-item.retour{background:repeating-linear-gradient(135deg,#e3e7ee 0 4px,#f1f3f7 4px 8px) !important;border-color:#cfd6e0 !important;color:#6b7a8c}
+.vis-item.resume{border-radius:2px;opacity:.95;height:10px !important;margin-top:4px}
+.vis-item.resume .vis-item-content{display:none}
+.vis-item.base{background:rgba(140,140,140,.18) !important;border:1px dashed #8c8c8c !important}
+.vis-item.echeance{border-color:#e0452b;background:#e0452b}
+.vis-item.vis-point.echeance .vis-dot{border-color:#e0452b;background:#e0452b;border-width:5px;border-radius:0;transform:rotate(45deg)}
+.vis-item.vis-point.echeance .vis-item-content{color:#e0452b;font-weight:600}
+.vis-item.retard{box-shadow:inset 0 -3px 0 #e0452b}
+.vis-time-axis .vis-text{color:#5b6573}
+.vis-time-axis .vis-grid.vis-minor{border-color:#f0f2f5}
+.vis-custom-time-marker{background:transparent;color:#e0452b;font-weight:600;font-size:11px;white-space:nowrap}
+.vis-item.vis-background.repere{z-index:2}
+.vis-item.vis-background.repere .vis-item-content{position:absolute;top:2px;left:6px;font-size:11px;font-weight:600;white-space:nowrap;background:rgba(255,255,255,.85);padding:0 3px;border-radius:3px}
+.vis-tooltip{font-family:inherit;font-size:12.5px;background:#1d2b3a;color:#fff;border:none;border-radius:5px;padding:6px 9px;box-shadow:0 3px 10px rgba(0,0,0,.2);line-height:1.4}
+</style></head>
+<body><div id="cadre">
+<div id="barre"><span id="titre"></span>
+<button id="b_gauche" title="◀">◀</button><button id="b_moins" title="−">−</button><button id="b_plus" title="+">+</button><button id="b_droite" title="▶">▶</button>
+<button id="b_tout"></button><button id="b_ouvrir"></button><button id="b_fermer"></button></div>
+<div id="tl"></div>
+<div id="info"></div>
+<div id="legende"></div>
+<div id="aide"></div>
+</div>
+<script src="gantt.js"></script></body></html>
