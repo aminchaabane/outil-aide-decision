@@ -29,7 +29,8 @@ from i18n import tr, langue, choix_memo
 
 GRIS, TXT2 = "#e6e6e6", "#6b6b6b"
 C_PLAN = {"base": "#8c8c8c", "sans_replanif": "#f47230", "avec_replanif": "#257de0"}
-CAT = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+# couleurs des exécutions : distinctes du orange / bleu réservés à « sans » / « avec replanification »
+CAT = ["#00b894", "#6a4ce2", "#f2a600", "#ee7fac", "#008a17", "#ec4647", "#5f6368"]
 POSTES = [("Cout_assemblage", "Assemblage"), ("Cout_stock_usine", "Stock usine"), ("Cout_transport", "Transport"),
           ("Cout_stock_site", "Stock sur site"), ("Cout_retard", "Pénalités de retard")]
 C_POSTE = ["#257de0", "#00b894", "#f2a600", "#6a4ce2", "#ec4647"]
@@ -127,6 +128,7 @@ def indicateurs(res, crit, seuil_abs, seuil_adapt, delais):
         ls = 100 * (xs - x0) / x0 if x0 else np.nan
         la = 100 * (xa - x0) / x0 if x0 else np.nan
         rec = 100 * (xs - xa) / (xs - x0) if (not np.isnan(xs) and not np.isnan(xa) and xs - x0 > 1e-9) else np.nan
+        rec = min(rec, 100.0) if not np.isnan(rec) else rec  # > 100 % : le plan réoptimisé bat le plan de base
         ok_s = s is not None and bool(s["Faisable"])
         ok_a = a is not None and bool(a["Faisable"])
         if ok_s and ls <= seuil_abs:
@@ -455,7 +457,9 @@ def page_resilience(ctx):
             tr("Faisable (sans / avec)"): [f"{a:.0%} / {b:.0%}" for a, b in zip(agg["faisable_sans"], agg["faisable_avec"])]})
         st.dataframe(t, hide_index=True, **PLEIN)
         st.caption(tr("Critère : {c}. Perte = écart au plan de base ; performance retenue = base ÷ perturbé (1 = "
-                      "aucune perte). Retard d'un site = fin après l'échéance de site_parameters.", c=nom_c))
+                      "aucune perte). Récupération plafonnée à 100 % (au-delà, le plan réoptimisé fait mieux que le "
+                      "plan de base, signe que le GA peut encore l'améliorer). Retard d'un site = fin après l'échéance "
+                      "de site_parameters.", c=nom_c))
         for l in concl[:3]:
             st.markdown("- " + l)
 
@@ -557,15 +561,22 @@ def page_resilience(ctx):
                 st.warning(tr("Aucune perturbation commune aux exécutions choisies."))
             else:
                 sy = pd.DataFrame(synth)
-                st.dataframe(sy.style.format({tr("Base : durée T"): "{:.0f}", tr("Base : coût C"): "{:,.0f}",
-                                              tr("Perte moy. sans replanif."): "{:+.2f} %",
-                                              tr("Perte moy. avec replanif."): "{:+.2f} %",
-                                              tr("Pire perte"): "{:+.2f} %"}), hide_index=True, **PLEIN)
+                fr_ = (lambda t: t) if langue() == "en" else (lambda t: t.replace(",", " ").replace(".", ","))
+                st.dataframe(sy.style.format({tr("Base : durée T"): "{:.0f}",
+                                              tr("Base : coût C"): lambda v: fr_(f"{v:,.0f}"),
+                                              tr("Perte moy. sans replanif."): lambda v: _pct(v),
+                                              tr("Perte moy. avec replanif."): lambda v: _pct(v),
+                                              tr("Pire perte"): lambda v: _pct(v)}), hide_index=True, **PLEIN)
                 st.plotly_chart(fig_runs(pd.concat(rows), nom_c), **PLEIN)
                 best = sy.sort_values(tr("Perte moy. sans replanif.")).iloc[0]
                 st.markdown("- " + tr("Sur {n} perturbation(s) communes, **{r}** est la plus robuste (perte moyenne "
                                       "sans replanification {p}).", n=len(communs), r=best[tr("Exécution")],
                                       p=_pct(best[tr("Perte moy. sans replanif.")])))
+                best_a = sy.sort_values(tr("Perte moy. avec replanif.")).iloc[0]
+                if best_a[tr("Exécution")] != best[tr("Exécution")]:
+                    st.markdown("- " + tr("Avec replanification, c'est **{r}** qui perd le moins ({p}) : la variante "
+                                          "la plus robuste n'est pas forcément la plus adaptable.",
+                                          r=best_a[tr("Exécution")], p=_pct(best_a[tr("Perte moy. avec replanif.")])))
                 pbase = sy.sort_values(tr("Base : durée T" if crit == "T" else "Base : coût C")).iloc[0]
                 if pbase[tr("Exécution")] != best[tr("Exécution")]:
                     st.markdown("- " + tr("Compromis : **{r}** a le meilleur plan de base mais pas la meilleure "

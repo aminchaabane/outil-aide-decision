@@ -869,8 +869,8 @@ EN = {
     "Perte moyenne sans replanif.": "Mean loss without re-planning",
     "Perte moyenne avec replanif.": "Mean loss with re-planning",
     "Récupération moyenne": "Mean recovery",
-    "Critère : {c}. Perte = écart au plan de base ; performance retenue = base ÷ perturbé (1 = aucune perte). Retard d'un site = fin après l'échéance de site_parameters.":
-        "Criterion: {c}. Loss = difference from the base plan; retained performance = base ÷ disrupted (1 = no loss). A site is late when it finishes after its site_parameters deadline.",
+    "Critère : {c}. Perte = écart au plan de base ; performance retenue = base ÷ perturbé (1 = aucune perte). Récupération plafonnée à 100 % (au-delà, le plan réoptimisé fait mieux que le plan de base, signe que le GA peut encore l'améliorer). Retard d'un site = fin après l'échéance de site_parameters.":
+        "Criterion: {c}. Loss = difference from the base plan; retained performance = base ÷ disrupted (1 = no loss). Recovery capped at 100 % (beyond that, the re-optimised plan beats the base plan, a sign that the GA can still improve it). A site is late when it finishes after its site_parameters deadline.",
     "Orange : on garde le plan existant (absorption). Bleu : on réoptimise (adaptation). L'écart entre les deux barres est la valeur de la replanification. Traits : min–max sur les graines.":
         "Orange: the existing plan is kept (absorption). Blue: the plan is re-optimised (adaptation). The gap between the two bars is the value of re-planning. Whiskers: min–max over seeds.",
     "Chaque perturbation est placée selon sa perte de durée et de coût. La flèche va du plan existant au plan réoptimisé : vers le bas à gauche, la replanification améliore les deux ; en diagonale, elle échange de la durée contre du coût.":
@@ -934,6 +934,8 @@ EN = {
     "Sites exposés": "Exposed sites",
     "Comparer les exécutions": "Compare runs",
     "Conclusions": "Conclusions",
+    "Avec replanification, c'est **{r}** qui perd le moins ({p}) : la variante la plus robuste n'est pas forcément la plus adaptable.":
+        "With re-planning, **{r}** loses the least ({p}): the most robust variant is not necessarily the most adaptable.",
     # --- bibliothèque de modèles ---
     'Données valides': 'Valid data',
     '{n} erreur(s) dans les données': '{n} data error(s)',
