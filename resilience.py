@@ -25,6 +25,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
+from lancement import ic95
 from i18n import tr, langue, choix_memo
 
 GRIS, TXT2 = "#e6e6e6", "#6b6b6b"
@@ -171,6 +172,7 @@ def agreger(ind):
     out["n"] = g.size()
     out["min_sans"], out["max_sans"] = g["perte_sans"].min(), g["perte_sans"].max()
     out["min_avec"], out["max_avec"] = g["perte_avec"].min(), g["perte_avec"].max()
+    out["ic_sans"], out["ic_avec"] = g["perte_sans"].agg(ic95), g["perte_avec"].agg(ic95)
     out["classe"] = g["classe"].agg(lambda s: sorted(s.value_counts().items(),
                                                      key=lambda kv: (-kv[1], -ordre[kv[0]]))[0][0])
     out["faisable_sans"] = g["faisable_sans"].mean()
@@ -251,12 +253,10 @@ def _layout(fig, titre, h):
 def fig_pertes(agg, nom_c):
     d = agg.sort_values("perte_sans")
     fig = go.Figure()
-    for k, col, lo, hi in (("sans_replanif", "perte_sans", "min_sans", "max_sans"),
-                           ("avec_replanif", "perte_avec", "min_avec", "max_avec")):
+    for k, col, ic in (("sans_replanif", "perte_sans", "ic_sans"), ("avec_replanif", "perte_avec", "ic_avec")):
         err = None
-        if (d["n"] > 1).any():
-            err = dict(type="data", symmetric=False, array=(d[hi] - d[col]).values,
-                       arrayminus=(d[col] - d[lo]).values, color="#9a9a9a", thickness=1)
+        if (d["n"] > 1).any() and ic in d:
+            err = dict(type="data", array=d[ic].fillna(0).values, color="#605e5c", thickness=1.2, width=4)
         fig.add_bar(y=d["Scenario"], x=d[col], name=_lp(k), orientation="h", marker_color=C_PLAN[k], error_x=err,
                     hovertemplate="%{y}<br>" + _lp(k) + " : %{x:+.2f} %<extra></extra>")
     _layout(fig, tr("Perte de {c} par perturbation, par rapport au plan de base (%)", c=nom_c),
@@ -467,7 +467,7 @@ def page_resilience(ctx):
     with tabs[1]:
         st.plotly_chart(fig_pertes(agg, nom_c), **PLEIN)
         st.caption(tr("Orange : on garde le plan existant (absorption). Bleu : on réoptimise (adaptation). L'écart "
-                      "entre les deux barres est la valeur de la replanification. Traits : min–max sur les graines."))
+                      "entre les deux barres est la valeur de la replanification. Traits : intervalle de confiance à 95 % entre graines."))
 
     # 3. Carte --------------------------------------------------------------------
     with tabs[2]:

@@ -106,7 +106,7 @@ class Execution:
         mod.HORIZON = int(c["horizon"])
         mod.N_GENERATIONS = int(c["generations"])
         mod.POP_SIZE = int(c["population"])
-        mod.ELITE_SIZE = max(2, min(mod.ELITE_SIZE, mod.POP_SIZE // 6))
+        mod.ELITE_SIZE = int(c["elite"]) if c.get("elite") else max(2, min(mod.ELITE_SIZE, mod.POP_SIZE // 6))
         if hasattr(mod, "MAX_STALL_GENERATIONS") and c.get("arret_stagnation"):
             mod.MAX_STALL_GENERATIONS = int(c["arret_stagnation"])
         if hasattr(mod, "FORCE_FASTEST_ASSEMBLY_MODES"):

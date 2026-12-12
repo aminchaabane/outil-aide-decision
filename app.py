@@ -29,6 +29,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 if ICI not in sys.path:
     sys.path.insert(0, ICI)
 from i18n import tr, langue, LANGUES, texte_aide, tr_etape, choix_memo  # noqa: E402
+import lancement as LC  # noqa: E402
 
 D_DONNEES = os.path.join(ICI, "donnees")
 D_SCEN = os.path.join(ICI, "scenarios")
@@ -296,7 +297,7 @@ MENU = [
                              ("analyze_resil", "🛡️", "Comparaison et résilience"),
                              ("analyze_bim", "🏢", "Maquette BIM (IFC)")]),
 ]
-CODES = [c for _, _, items in MENU for c, _, _ in items] + ["aide", "accueil"]
+CODES = [c for _, _, items in MENU for c, _, _ in items] + ["aide", "accueil", "guide"]
 
 
 def aller(code):
@@ -310,6 +311,9 @@ page = st.session_state["_page"]
 st.sidebar.markdown('<div class="ad-section">' + tr("MODÈLES") + '</div>', unsafe_allow_html=True)
 st.sidebar.button("🗂️  " + tr("Bibliothèque de modèles"), key="nav_accueil", on_click=aller, args=("accueil",),
                   type="primary" if page == "accueil" else "secondary", **PLEIN)
+st.sidebar.button("🧭  " + tr("Parcours guidé"), key="nav_guide", on_click=aller, args=("guide",),
+                  type="primary" if page == "guide" else "secondary", **PLEIN,
+                  help=tr("Assistant pas à pas : modèle, scénarios, paramètres, lancement, conclusions."))
 for sec, sec_fr, items in MENU:
     st.sidebar.markdown(f'<div class="ad-section">{sec}{"" if langue() == "en" else " · " + sec_fr.upper()}</div>',
                         unsafe_allow_html=True)
@@ -357,9 +361,13 @@ def suivi_execution():
         return
     st.subheader(tr("Suivi : {ex}", ex=ex))
     if e["statut"] == "en_cours":
+        reste = LC.eta(e.get("avancement", 0), e["duree_s"])
         st.progress(e.get("avancement", 0),
                     text=tr("{etape} · génération {g}/{n} · {m:.1f} min", etape=tr_etape(e["etape"]),
-                            g=e["generation"], n=e["nb_generations"], m=e["duree_s"] / 60))
+                            g=e["generation"], n=e["nb_generations"], m=e["duree_s"] / 60)
+                    + " · " + tr("étape {k}/{n}", k=e.get("etape_no", 0), n=e.get("nb_etapes", 1))
+                    + (" · " + tr("temps restant estimé ≈ {r}", r=(f"{reste / 60:.0f} min" if reste >= 90
+                                                                   else f"{reste:.0f} s")) if reste is not None else ""))
         if st.button(tr("Arrêter le calcul")):
             try:
                 os.kill(e["pid"], signal.SIGTERM)
@@ -721,10 +729,7 @@ elif page == "explore_run":
     if "global_parameters" in f:
         gp = f["global_parameters"].set_index("parameter")["value"]
         hz_def = int(gp.get("max_completion_estimate", 900))
-    PRESETS = {"Test rapide (≈ 20 s / optimisation)": (10, 5),
-               "Standard (≈ 10 min / optimisation)": (30, 40),
-               "Approfondi (≈ 1 h ou plus / optimisation)": (60, 150),
-               "Personnalisé": None}
+    PRESETS = LC.PRESETS
 
     with c_form:
         # --- modèle + options
@@ -732,17 +737,20 @@ elif page == "explore_run":
         m1, m2 = st.columns([3, 1])
         mods = [m for m in MODELES if os.path.exists(os.path.join(D_MOD, m))]
         modele = choix_memo(m1.selectbox, tr("Modèle"), mods, "lp_modele",
-                            format_func=lambda m: tr(MODELES[m]["nom"]), label_visibility="collapsed")
+                            format_func=lambda m: tr(MODELES[m]["nom"]), label_visibility="collapsed",
+                            help=LC.aide("modele"))
         with m2.popover("⚙ " + tr("Options"), **PLEIN):
-            pre = choix_memo(st.radio, tr("Préréglage"), PRESETS, "lp_pre", format_func=tr)
-            pop0, gen0 = PRESETS[pre] or (30, 40)
-            pop = st.number_input(tr("Population"), 4, 500, pop0, disabled=pre != "Personnalisé")
-            gen = st.number_input(tr("Générations"), 1, 2000, gen0, disabled=pre != "Personnalisé")
-            stall = st.number_input(tr("Arrêt si stagnation (générations)"), 1, 500, 25)
-            graines = st.text_input(tr("Graines (répétitions)"), "1",
-                                    help=tr("Plusieurs graines séparées par des espaces : chaque graine relance le GA."))
+            pre = choix_memo(st.radio, tr("Préréglage"), list(PRESETS), "lp_pre", format_func=tr,
+                             index=list(PRESETS).index(LC.PRESET_DEFAUT), help=LC.aide("preset"))
+            p_ = PRESETS[pre] or (30, 40, "1", None)
+            pop = st.number_input(tr("Population"), 4, 500, p_[0], disabled=pre != "Personnalisé",
+                                  help=LC.aide("population"))
+            gen = st.number_input(tr("Générations"), 1, 2000, p_[1], disabled=pre != "Personnalisé",
+                                  help=LC.aide("generations"))
+            stall = st.number_input(tr("Arrêt si stagnation (générations)"), 1, 500, 25, help=LC.aide("stagnation"))
+            graines = st.text_input(tr("Graines (répétitions)"), p_[2], help=LC.aide("graines"))
             modes_libres = st.checkbox(tr("Modes de montage libres (le choix du mode devient un levier)"), True,
-                                       help=tr("Désactivé = FORCE_FASTEST_ASSEMBLY_MODES (mode le plus rapide imposé)."))
+                                       help=LC.aide("modes"))
             st.caption(tr("Durées indicatives sur l'instance 10 sites avec calendrier de livraisons (≈ 0,5 s par décodage)."))
         st.caption(tr(PRESETS_DESC.get(modele, "")))
         eps = None
@@ -774,7 +782,7 @@ elif page == "explore_run":
         h1.number_input(tr("Période de début"), value=1, disabled=True,
                         help=tr("Le modèle commence toujours à la période 1."))
         h2.markdown('<div class="ad-lp-arrow">»»</div>', unsafe_allow_html=True)
-        hz = h3.number_input(tr("Période de fin (horizon)"), 10, 5000, hz_def)
+        hz = h3.number_input(tr("Période de fin (horizon)"), 10, 5000, hz_def, help=LC.aide("horizon"))
 
         # --- scénarios
         st.markdown(f'<div class="ad-lp-lab">{tr("Scénarios")}</div>', unsafe_allow_html=True)
@@ -829,7 +837,7 @@ elif page == "explore_run":
         lg = []
     base_existante = plan_base != AUCUN
     n_opt = len(lg) * ((0 if base_existante else 1) + (len(sel) if replan else 0))
-    t_opt = pop * gen * (0.4 if MODELES[modele]["livraisons"] else 0.05)
+    t_opt = LC.duree_optimisation(pop, gen, MODELES[modele]["livraisons"])
 
     with c_info:
         with st.container(border=True):
@@ -851,21 +859,13 @@ elif page == "explore_run":
             etiquette = st.text_input(tr("Nom de l'exécution"), f"{modele.split('_')[3]}_{len(sel)}scen")
             go_ = st.button("🚀 " + tr("Lancer"), type="primary", disabled=not lg, key="lp_run", **PLEIN)
         if go_:
-            stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            dos = os.path.join(D_RES, f"{stamp}_{etiquette.strip().replace(' ', '_')}")
-            os.makedirs(dos)
             cfg = {"modele": os.path.join(D_MOD, modele), "instance": os.path.join(D_DONNEES, nom),
                    "horizon": int(hz), "population": int(pop), "generations": int(gen),
-                   "arret_stagnation": int(stall), "graines": lg, "modes_libres": modes_libres,
+                   "arret_stagnation": int(stall), "graines": lg, "modes_libres": modes_libres, "elite": p_[3],
                    "replanification": replan, "epsilon": eps,
                    "plan_base": plan_base if base_existante else None,
                    "scenarios": json.loads(sc[sc["scenario"].isin(sel)].to_json(orient="records"))}
-            with open(os.path.join(dos, "config.json"), "w", encoding="utf-8") as fo:
-                json.dump(cfg, fo, ensure_ascii=False, indent=1)
-            subprocess.Popen([sys.executable, os.path.join(ICI, "moteur.py"), dos], cwd=ICI,
-                             stdout=subprocess.DEVNULL, stderr=open(os.path.join(dos, "erreurs.txt"), "w"),
-                             start_new_session=True)
-            st.session_state["execution"] = os.path.basename(dos)
+            st.session_state["execution"] = LC.creer_execution(ICI, D_RES, cfg, etiquette)
             st.success(tr("Calcul lancé. Il continue même si vous fermez la page ; suivez-le ci-dessous ou dans "
                           "EXPLORE › « Suivi des exécutions »."))
         suivi_execution()
@@ -932,14 +932,21 @@ elif page == "analyze_res":
         st.plotly_chart(fig, **PLEIN)
         if (res["Scenario"] != "BASE").any():
             s2 = synth[synth["Scenario"] != "BASE"].copy()
+            _g = res[res["Plan"] != "base"].groupby(["Scenario", "Plan"])
+            if "dT_%" in res:
+                s2["icT"] = [_g["dT_%"].agg(LC.ic95).get((a_, b_)) for a_, b_ in zip(s2["Scenario"], s2["Plan"])]
+                s2["icC"] = [_g["dC_%"].agg(LC.ic95).get((a_, b_)) for a_, b_ in zip(s2["Scenario"], s2["Plan"])]
+            else:
+                s2["icT"] = s2["icC"] = np.nan
             s2["Plan"] = s2["Plan"].map(L_PLAN)
             s2["Taux_faisable"] = 100 * s2["Taux_faisable"]
             cF, cT, cdT, cdTp, cC, cdC, cdCp = (tr(x) for x in ["Faisable", "T moyen", "ΔT vs base", "ΔT %",
                                                                 "C moyen", "ΔC vs base", "ΔC %"])
-            st.dataframe(s2[["Scenario", "Plan", "Taux_faisable", "T_moy", "dT_moy", "dT_pct_moy", "C_moy",
-                             "dC_moy", "dC_pct_moy"]].rename(columns={
-                "Scenario": tr("Scénario"), "Taux_faisable": cF, "T_moy": cT, "dT_moy": cdT,
-                "dT_pct_moy": cdTp, "C_moy": cC, "dC_moy": cdC, "dC_pct_moy": cdCp}),
+            cIT, cIC = tr("± IC 95 % (ΔT %)"), tr("± IC 95 % (ΔC %)")
+            st.dataframe(s2[["Scenario", "Plan", "n", "Taux_faisable", "T_moy", "dT_moy", "dT_pct_moy", "icT", "C_moy",
+                             "dC_moy", "dC_pct_moy", "icC"]].rename(columns={
+                "Scenario": tr("Scénario"), "n": tr("Graines"), "Taux_faisable": cF, "T_moy": cT, "dT_moy": cdT,
+                "dT_pct_moy": cdTp, "icT": cIT, "C_moy": cC, "dC_moy": cdC, "dC_pct_moy": cdCp, "icC": cIC}),
                 **PLEIN, hide_index=True,
                 column_config={cF: st.column_config.NumberColumn(format="%.0f %%"),
                                cT: st.column_config.NumberColumn(format="%.1f"),
@@ -947,7 +954,9 @@ elif page == "analyze_res":
                                cdTp: st.column_config.NumberColumn(format="%+.1f %%"),
                                cC: st.column_config.NumberColumn(format=F_MILLIERS),
                                cdC: st.column_config.NumberColumn(format="%+.0f"),
-                               cdCp: st.column_config.NumberColumn(format="%+.1f %%")})
+                               cdCp: st.column_config.NumberColumn(format="%+.1f %%"),
+                               cIT: st.column_config.NumberColumn(format="± %.1f", help=tr("Demi-largeur de l'intervalle de confiance à 95 % entre graines (vide avec une seule graine).")),
+                               cIC: st.column_config.NumberColumn(format="± %.1f")})
             inf = res[(~res["Faisable"].astype(bool))]
             if not inf.empty:
                 st.warning(tr("Plans infaisables (T et C non interprétables) : ") + "; ".join(
@@ -960,18 +969,21 @@ elif page == "analyze_res":
         if s2.empty:
             st.info(tr("Cette exécution ne contient que le plan de base."))
         else:
-            INDS = {"Écart de durée ΔT (périodes)": ("dT_moy", "T_et"), "Écart de coût ΔC": ("dC_moy", "C_et"),
-                    "Écart de durée ΔT (%)": ("dT_pct_moy", None), "Écart de coût ΔC (%)": ("dC_pct_moy", None)}
+            INDS = {"Écart de durée ΔT (périodes)": ("dT_moy", "dT_vs_base"), "Écart de coût ΔC": ("dC_moy", "dC_vs_base"),
+                    "Écart de durée ΔT (%)": ("dT_pct_moy", "dT_%"), "Écart de coût ΔC (%)": ("dC_pct_moy", "dC_%")}
             ind = st.radio(tr("Indicateur"), list(INDS), horizontal=True, format_func=tr)
-            col, et = INDS[ind]
+            col, par_graine = INDS[ind]
+            ic_ = (res[res["Plan"] != "base"].groupby(["Scenario", "Plan"])[par_graine].agg(LC.ic95)
+                   if par_graine in res else pd.Series(dtype=float))
             fig = go.Figure()
             for p in ["sans_replanif", "avec_replanif"]:
                 d = s2[s2["Plan"] == p]
                 if d.empty:
                     continue
                 fig.add_bar(y=d["Scenario"], x=d[col], name=L_PLAN[p], orientation="h", marker_color=C_PLAN[p],
-                            error_x=dict(type="data", array=d[et].fillna(0), color="#9e9e9e", thickness=1)
-                            if et and d["n"].max() > 1 else None,
+                            error_x=dict(type="data", array=[ic_.get((s_, p), 0) for s_ in d["Scenario"]],
+                                         color="#605e5c", thickness=1.2, width=4)
+                            if len(ic_) and d["n"].max() > 1 else None,
                             hovertemplate="%{y}<br>" + L_PLAN[p] + " : %{x:,.1f}<extra></extra>")
             fig.update_layout(barmode="group", height=120 + 50 * s2["Scenario"].nunique(), plot_bgcolor="white",
                               title=tr("{ind} par rapport au plan de base, par scénario", ind=tr(ind)),
@@ -981,7 +993,9 @@ elif page == "analyze_res":
             fig.update_xaxes(gridcolor=GRIS, zeroline=True, zerolinecolor="#9e9e9e")
             st.plotly_chart(fig, **PLEIN)
             if (res["Graine"].nunique() > 1):
-                st.caption(tr("Barres d'erreur : écart-type entre graines de T ou de C."))
+                st.caption(tr("Barres d'erreur : intervalle de confiance à 95 % de la moyenne entre graines (loi de "
+                              "Student). Un intervalle qui contient 0 signifie que l'effet n'est pas établi avec ce "
+                              "nombre de graines."))
             if "Valeur_replanif" in X:
                 v = X["Valeur_replanif"].groupby("Scenario", sort=False)[["Gain_T_replanif", "Gain_C_replanif"]].mean()
                 v = v.reindex(s2["Scenario"].unique())
@@ -1129,6 +1143,13 @@ elif page == "build_design":
 # ============================================================================
 # BIBLIOTHÈQUE DE MODÈLES (accueil)
 # ============================================================================
+elif page == "guide":
+    from guide import page_guide
+    page_guide({"MODELES": MODELES, "D_SCEN": D_SCEN, "D_RES": D_RES, "D_MOD": D_MOD, "D_DONNEES": D_DONNEES,
+                "ICI": ICI, "PRESETS_DESC": PRESETS_DESC, "PERTURBATIONS": PERTURBATIONS, "LIVRAISON": LIVRAISON,
+                "COL_SCEN": COL_SCEN, "fichiers": fichiers, "normaliser_scen": normaliser_scen,
+                "instance_courante": instance_courante, "suivi_execution": suivi_execution, "aller": aller})
+
 elif page == "accueil":
     from bibliotheque import page_modeles
     page_modeles({"D_DONNEES": D_DONNEES, "D_RES": D_RES, "PLEIN": PLEIN, "excel_bytes": excel_bytes,
