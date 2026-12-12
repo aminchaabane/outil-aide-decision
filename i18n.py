@@ -729,6 +729,102 @@ EN = {
         "One per seed for the base plan, plus one per scenario and per seed with replanning.",
     "Durée estimée : ≈ {m:.0f} min (≈ {s:.0f} s par optimisation, plus le décodage des scénarios).":
         "Estimated time: ≈ {m:.0f} min (≈ {s:.0f} s per optimisation, plus scenario decoding).",
+    # --- changements de design ---
+    "Changements de design": "Design changes",
+    "Adapter le design du projet à la disponibilité des modules : déclarez ce qui est disponible, définissez des substitutions (autre type de module, passage du volumétrique aux panneaux, quantités), vérifiez l'impact, puis créez une variante du fichier d'entrée à lancer et comparer. Le fichier d'origine n'est jamais modifié.":
+        "Adapt the project design to module availability: declare what is available, define substitutions (another module type, volumetric to panelised, quantities), check the impact, then create a variant of the input file to run and compare. The original file is never modified.",
+    "1. Disponibilité des modules": "1. Module availability",
+    "Requis = somme de req_modules ; production estimée = (requis − stock initial) ÷ capacité de production. HYPOTHÈSE : prod_capacity est lue en unités par période. Cochez « Disponible » et saisissez une quantité maximale si un fournisseur ou l'usine ne peut livrer qu'une partie.":
+        "Required = sum of req_modules; estimated production = (required − initial stock) ÷ production capacity. ASSUMPTION: prod_capacity is read as units per period. Tick “Available” and enter a maximum quantity if a supplier or the plant can only deliver part of it.",
+    "Horizon de production visé (périodes)": "Target production horizon (periods)",
+    "2. Règles de changement de design": "2. Design change rules",
+    "Une ligne = un changement, appliqué dans l'ordre. « Substituer » remplace « Part % » des unités du module source par des modules cibles (Ratio = unités cibles par unité remplacée, ex. 4 panneaux de mur + 1 panneau de plancher pour un module volumétrique). « Modifier la quantité » multiplie la part choisie par Ratio 1. Le facteur de montage multiplie la durée d'assemblage de l'activité touchée (assembly_params). Ratios et facteur = HYPOTHÈSES saisies par vous.":
+        "One row = one change, applied in order. “Substitute” replaces “Share %” of the source module's units with target modules (Ratio = target units per replaced unit, e.g. 4 wall panels + 1 floor panel for one volumetric module). “Change quantity” multiplies the chosen share by Ratio 1. The assembly factor multiplies the assembly duration of the affected activity (assembly_params). Ratios and factor = ASSUMPTIONS you enter.",
+    "✨ Proposer automatiquement": "✨ Propose automatically",
+    "➕ Volumétrique → panneaux": "➕ Volumetric → panels",
+    "Tout effacer": "Clear all",
+    "Règles et disponibilités enregistrées automatiquement dans donnees/design/{s}.json.":
+        "Rules and availability saved automatically in donnees/design/{s}.json.",
+    "3. Impact sur le projet": "3. Impact on the project",
+    "4. Créer la variante de design": "4. Create the design variant",
+    "Écrit un nouveau fichier dans donnees/ avec req_modules et assembly_params modifiés et une feuille « design_changes » (journal). Les coordonnées et tracés du modèle d'origine sont copiés. La maquette BIM d'exemple est copiée telle quelle : régénérez-la dans BUILD › Maquettes BIM.":
+        "Writes a new file in donnees/ with the modified req_modules and assembly_params and a “design_changes” sheet (log). The original model's coordinates and routes are copied. The sample BIM model is copied as is: regenerate it in BUILD › BIM models.",
+    "Nom de la variante": "Variant name",
+    "Variante de design de {s} : {n} règle(s)": "Design variant of {s}: {n} rule(s)",
+    "Créer la variante": "Create the variant",
+    "Télécharger (.xlsx)": "Download (.xlsx)",
+    "Ouvrez un modèle qui contient la feuille req_modules.": "Open a model that contains the req_modules sheet.",
+    "Des modifications non enregistrées des tables d'entrée sont prises en compte ici.":
+        "Unsaved edits to the input tables are taken into account here.",
+    "Tous les modules requis sont disponibles dans l'horizon visé.": "All required modules are available within the target horizon.",
+    "Ajoute des substitutions pour les modules ⛔ / ⚠️ vers un module disponible de même famille ou catégorie, sinon vers des panneaux.":
+        "Adds substitutions for ⛔ / ⚠️ modules towards an available module of the same family or category, otherwise towards panels.",
+    "Aucune substitution possible : aucun module disponible n'a de marge.": "No substitution possible: no available module has spare quantity.",
+    "Ajoute un modèle de règle : 1 module volumétrique = 4 panneaux de mur + 1 panneau de plancher, montage × 1,5 (HYPOTHÈSES).":
+        "Adds a rule template: 1 volumetric module = 4 wall panels + 1 floor panel, assembly × 1.5 (ASSUMPTIONS).",
+    "Aucune règle active : ajoutez une règle ou utilisez « Proposer automatiquement ».":
+        "No active rule: add a rule or use “Propose automatically”.",
+    "Requis avant": "Required before",
+    "Requis après": "Required after",
+    "Max disponible": "Max available",
+    "Périodes après": "Periods after",
+    "État avant": "Status before",
+    "État après": "Status after",
+    "Besoin en {m} supérieur au disponible (available_nonrenewable) : le modèle trouvera un plan infaisable, sauf si vous ajoutez des livraisons dans les tables d'entrée de la variante.":
+        "Need for {m} exceeds availability (available_nonrenewable): the model will return an infeasible plan unless you add deliveries in the variant's input tables.",
+    "Durées de montage (assembly_params, tous modes) : {a:.0f} → {b:.0f} périodes cumulées.":
+        "Assembly durations (assembly_params, all modes): {a:.0f} → {b:.0f} cumulative periods.",
+    "Journal des règles appliquées ({n}) et lignes de req_modules modifiées": "Log of applied rules ({n}) and changed req_modules rows",
+    "Corrigez les règles marquées ⛔ avant de créer la variante.": "Fix the rules marked ⛔ before creating the variant.",
+    "Variante créée : donnees/{n}. Lancez-la dans EXPLORE puis comparez-la au modèle d'origine dans ANALYZE.":
+        "Variant created: donnees/{n}. Run it in EXPLORE, then compare it with the original model in ANALYZE.",
+    "Ouvrir la variante": "Open the variant",
+    "(tous)": "(all)",
+    "(toutes)": "(all)",
+    "Besoin avant": "Need before",
+    "Besoin après": "Need after",
+    "Disponible": "Available",
+    "État": "Status",
+    "Un modèle porte déjà ce nom : choisissez-en un autre.": "A model already has this name: choose another one.",
+    "Règle {i} : aucun module cible.": "Rule {i}: no target module.",
+    "Règle {i} : aucune ligne de req_modules ne correspond ({m}, {s}, {a}).": "Rule {i}: no req_modules row matches ({m}, {s}, {a}).",
+    "Proposition : {m} insuffisant ({e:.0f} u.), {c} de même famille/catégorie.":
+        "Proposal: {m} short ({e:.0f} u.), {c} of the same family/category.",
+    "Catégorie": "Category",
+    "Requis": "Required",
+    "Stock initial": "Initial stock",
+    "Capacité / période": "Capacity / period",
+    "Périodes de production estimées": "Estimated production periods",
+    "Quantité disponible (max)": "Available quantity (max)",
+    "Actif": "Active",
+    "Module source": "Source module",
+    "Part %": "Share %",
+    "Cible 1": "Target 1",
+    "Ratio 1": "Ratio 1",
+    "Cible 2": "Target 2",
+    "Ratio 2": "Ratio 2",
+    "Facteur montage": "Assembly factor",
+    "Motif": "Reason",
+    "Règle {i} : le module cible {c} n'est pas dans le catalogue du fichier (prod_capacity, operation_time…).":
+        "Rule {i}: target module {c} is not in the file's catalogue (prod_capacity, operation_time…).",
+    "Aucun véhicule ne peut transporter {m} (vehicle_module_mapping).": "No vehicle can carry {m} (vehicle_module_mapping).",
+    "Vide = pas de limite déclarée": "Empty = no declared limit",
+    "Passage en panneaux (ratios et facteur = HYPOTHÈSES)": "Switch to panels (ratios and factor = ASSUMPTIONS)",
+    "{fe} : ligne ({s}, {m}) ajoutée par copie — à vérifier.": "{fe}: row ({s}, {m}) added by copy — to check.",
+    "Proposition : passer {m} en panneaux (ratios et facteur de montage = HYPOTHÈSES à ajuster).":
+        "Proposal: switch {m} to panels (ratios and assembly factor = ASSUMPTIONS to adjust).",
+    "non disponible, {q:.0f} requis": "not available, {q:.0f} required",
+    "{q:.0f} requis pour {lim:.0f} possibles": "{q:.0f} required for {lim:.0f} possible",
+    "{p:.1f} périodes de production > horizon {h}": "{p:.1f} production periods > horizon {h}",
+    "avant": "before",
+    "après": "after",
+    "volumétrique": "volumetric",
+    "cellule (salle de bain)": "pod (bathroom)",
+    "panneau de mur": "wall panel",
+    "panneau de plancher": "floor panel",
+    "toit": "roof",
+    "Substituer": "Substitute",
+    "Modifier la quantité": "Change quantity",
     # --- bibliothèque de modèles ---
     'Données valides': 'Valid data',
     '{n} erreur(s) dans les données': '{n} data error(s)',
@@ -933,6 +1029,9 @@ Valider les données ; « Ouvrir » charge le modèle dans les trois sections ; 
   sur carte et **géocodage** automatique à partir du nom des villes (OpenStreetMap, connexion Internet).
 * **Maquettes BIM (IFC)** : une maquette IFC par site (import d'un fichier .ifc ou maquettes d'exemple
   générées depuis l'instance) et table de lien entre les éléments IFC et les activités d'assemblage.
+* **Changements de design** : disponibilité de chaque module (quantité maximale, durée de production
+  estimée), règles de substitution (ex. Bedroom_std → Bedroom_fam, volumétrique → panneaux) par site et
+  activité, impact sur les quantités et les matières, puis création d'une **variante** du fichier d'entrée.
 * **Scénarios de perturbation** : retard ou défaillance fournisseur, perte de capacité, véhicule
   indisponible, trajets plus longs… et séries de sensibilité en une fois.
 
@@ -988,6 +1087,9 @@ into the three sections; run status queue on the right.
   preview and automatic **geocoding** from the city names (OpenStreetMap, Internet connection).
 * **BIM models (IFC)**: one IFC model per site (import an .ifc file or generate sample models from the
   instance) and a table linking the IFC elements to the assembly activities.
+* **Design changes**: availability of each module (maximum quantity, estimated production time),
+  substitution rules (e.g. Bedroom_std → Bedroom_fam, volumetric → panels) by site and activity, impact on
+  quantities and materials, then creation of a **variant** of the input file.
 * **Disruption scenarios**: supplier delay or failure, capacity loss, unavailable vehicle, longer trips…
   and sensitivity series in one go.
 

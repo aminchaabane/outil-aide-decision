@@ -60,7 +60,8 @@ def annexes(d_donnees, nom):
     out = []
     for ch, rel in ((os.path.join(d_donnees, "coordonnees", s + ".csv"), "coordonnees/%s.csv" % s),
                     (os.path.join(d_donnees, "routes", s + ".json"), "routes/%s.json" % s),
-                    (os.path.join(d_donnees, "bim", s), "bim/%s" % s)):
+                    (os.path.join(d_donnees, "bim", s), "bim/%s" % s),
+                    (os.path.join(d_donnees, "design", s + ".json"), "design/%s.json" % s)):
         if os.path.exists(ch):
             out.append((ch, rel))
     return out
@@ -472,7 +473,7 @@ def importer(D, up, noms, meta):
             for n in z.namelist():
                 if n.endswith("/") or ".." in n or n.startswith("/") or "\\" in n:
                     continue
-                if n == nom or n.split("/")[0] in ("coordonnees", "routes", "bim"):
+                if n == nom or n.split("/")[0] in ("coordonnees", "routes", "bim", "design"):
                     ch = os.path.join(D, *n.split("/"))
                     os.makedirs(os.path.dirname(ch), exist_ok=True)
                     with open(ch, "wb") as fo:

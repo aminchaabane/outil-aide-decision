@@ -42,6 +42,7 @@ into three sections:
 | **BUILD** | Input tables | List of the instance sheets by domain with row counts and a filter; table editor with **Add row, Duplicate, Delete, Import (CSV/Excel), Export (CSV), Validate** (empty cells, duplicates, negative values, unknown sites/modules/vehicles); save the instance under a new name (the original is never overwritten). |
 | | Network (coordinates) | Latitude and longitude of each node with a map preview and **Geocode** (OpenStreetMap Nominatim, Internet needed). |
 | | BIM models (IFC) | One IFC model per site: **import an .ifc** (IFC2x3, IFC4, IFC4x3) or **generate sample models** from the instance; editable **IFC element ↔ activity link** table. |
+| | Design changes | Adapt the design to **module availability**: maximum available quantity per module, estimated production time; **rules** (substitute a share of a module with one or two others, e.g. Bedroom_std → Bedroom_fam or volumetric → 4 wall panels + 1 floor panel; change a quantity; factor on assembly duration) by site and activity; **automatic proposal**; impact (quantities, steel/concrete, warnings); **creation of a variant** of the input file (`design_changes` sheet for traceability). |
 | | Disruption scenarios | Supplier delay, unreliable supplier, partial delivery, buffer stock, capacity or crew loss, longer trips, unavailable vehicle, site storage, deadline shift; sensitivity series in one go. |
 | **EXPLORE** | Run the model (**Launch Pad**) | New run: model (4 GA-SSGS variants) with **Options** (quick / standard / thorough preset, population, generations, seeds, assembly modes), optional **existing base plan** to replan from without re-optimising it, **model horizon**, **scenario checklist** with Select all and Search, summary with estimated time, **Run** button. |
 | | Run monitor | Progress of the current run and the list of all runs. |
@@ -61,6 +62,7 @@ tableau_bord.py      dashboard page
 bibliotheque.py      home page: model library, actions, run status queue
 app_valid.py         table validation (BUILD and model library)
 routes.py            road routes (embedded simplified highway network, optional OSRM, cache in donnees/routes/)
+design.py            "Design changes" page (availability, rules, variants)
 bim.py               BIM pages: IFC reader (pure Python), sample models, link with activities
 composants/ifc_viewer/ IFC 3D viewer (web-ifc + three.js, prebuilt: nothing to install)
 moteur.py            runs a computation in a separate process
@@ -70,6 +72,15 @@ donnees/             Excel instances
 scenarios/           scenario libraries
 icones/              node icons (PNG) and their SVG sources
 ```
+
+## Design changes
+
+Rules and availability are saved in `donnees/design/<model>.json` and follow the model in the library. A
+variant is a new file with modified `req_modules` and `assembly_params` plus a `design_changes` log sheet
+(ignored by Yassine's models, which read sheets by name); the original is never modified. **Assumptions**:
+prod_capacity is read as units per period; conversion ratios (e.g. 1 volumetric module = 4 wall panels + 1
+floor panel) and the assembly-duration factor are user inputs; module availability is declared by the user
+(the file has no module availability calendar).
 
 ## BIM / IFC module
 

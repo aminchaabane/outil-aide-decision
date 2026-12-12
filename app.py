@@ -286,6 +286,7 @@ MENU = [
     ("BUILD", "Construire", [("build_tables", "📋", "Tables d'entrée"),
                              ("build_reseau", "🗺️", "Réseau (coordonnées)"),
                              ("build_bim", "🏗️", "Maquettes BIM (IFC)"),
+                             ("build_design", "🔀", "Changements de design"),
                              ("build_scen", "⚡", "Scénarios de perturbation")]),
     ("EXPLORE", "Explorer", [("explore_run", "▶️", "Lancer le modèle"),
                              ("explore_suivi", "⏱️", "Suivi des exécutions")]),
@@ -1147,6 +1148,15 @@ elif page == "analyze_bim":
     from bim import page_analyze_bim
     page_analyze_bim({"instance": nom, "feuilles": f, "D_DONNEES": D_DONNEES, "D_RES": D_RES, "PLEIN": PLEIN,
                       "L_PLAN": L_PLAN})
+
+# ============================================================================
+# BUILD · CHANGEMENTS DE DESIGN
+# ============================================================================
+elif page == "build_design":
+    nom, f = instance_courante()
+    from design import page_build_design
+    page_build_design({"instance": nom, "feuilles": f, "D_DONNEES": D_DONNEES, "PLEIN": PLEIN,
+                       "excel_bytes": excel_bytes, "entete_table": entete_table})
 
 # ============================================================================
 # BIBLIOTHÈQUE DE MODÈLES (accueil)

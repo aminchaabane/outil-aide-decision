@@ -34,6 +34,7 @@ regroupé en trois sections :
 | **BUILD** | Tables d'entrée | Liste des feuilles de l'instance par domaine avec leur nombre de lignes et un filtre ; éditeur de la table avec **Ajouter, Dupliquer, Supprimer, Importer (CSV/Excel), Exporter (CSV), Valider** (cellules vides, doublons, valeurs négatives, sites/modules/véhicules inconnus) ; enregistrement sous un nouveau nom (l'original n'est jamais écrasé). |
 | | Réseau (coordonnées) | Latitude et longitude de chaque nœud avec aperçu sur carte et **Géocoder** (OpenStreetMap Nominatim, Internet requis). |
 | | Maquettes BIM (IFC) | Une maquette IFC par site : **import d'un .ifc** (IFC2x3, IFC4, IFC4x3) ou **maquettes d'exemple générées** depuis l'instance ; table de **lien éléments IFC ↔ activités** (modifiable). |
+| | Changements de design | Adapter le design à la **disponibilité des modules** : quantité maximale disponible par module, durée de production estimée ; **règles** (substituer une part d'un module par un ou deux autres, ex. Bedroom_std → Bedroom_fam ou volumétrique → 4 panneaux de mur + 1 plancher ; modifier une quantité ; facteur sur la durée de montage) par site et activité ; **proposition automatique** ; impact (quantités, acier/béton, avertissements) ; **création d'une variante** du fichier d'entrée (feuille `design_changes` pour la traçabilité). |
 | | Scénarios de perturbation | Retard ou défaillance fournisseur, livraison partielle, stock tampon, perte de capacité ou d'équipe, trajets plus longs, véhicule indisponible, stockage sur site, décalage d'échéance ; séries de sensibilité en une fois. |
 | **EXPLORE** | Lancer le modèle (**Launch Pad**) | Nouvelle exécution : modèle (4 variantes GA-SSGS) avec **Options** (préréglage rapide / standard / approfondi, population, générations, graines, modes de montage), **plan de base existant** facultatif pour replanifier sans le réoptimiser, **horizon du modèle**, **liste de scénarios à cocher** avec « Tout sélectionner » et recherche, résumé avec durée estimée, bouton **Lancer**. |
 | | Suivi des exécutions | Avancement du calcul en cours et liste de toutes les exécutions. |
@@ -59,6 +60,7 @@ icones/              icônes des nœuds (PNG) et leurs sources SVG modifiables
 tableau_bord.py      page « Tableau de bord »
 bibliotheque.py      page d'accueil « Modèles » (bibliothèque, actions, file des exécutions)
 app_valid.py         validation des tables (BUILD et bibliothèque)
+design.py            page « Changements de design » (disponibilité, règles, variantes)
 bim.py               pages BIM : lecture IFC (Python pur), maquettes d'exemple, lien avec les activités
 composants/ifc_viewer/ visionneuse 3D IFC (web-ifc + three.js, déjà compilée : rien à installer)
 moteur.py            exécution d'un calcul (appelé par l'interface, ou seul : python moteur.py resultats/<dossier>)
@@ -105,6 +107,23 @@ Commencer par un test rapide, puis relancer en standard ou approfondi les scéna
   plusieurs graines avant de conclure).
 * Le calendrier échelonné de l'instance 10 sites (acier 14 000 × 5 livraisons) reste une hypothèse
   à confirmer avec Yassine.
+
+## Changements de design
+
+* La page lit directement le fichier d'entrée : catalogue des modules (prod_capacity, operation_time…),
+  demande (req_modules), matières (nonrenewable_resource_usage, available_nonrenewable), véhicules
+  (vehicle_module_mapping). Les règles et disponibilités sont enregistrées dans `donnees/design/<modèle>.json`
+  et suivent le modèle dans la bibliothèque (renommer, dupliquer, exporter).
+* La **variante** est un nouveau fichier : `req_modules` et `assembly_params` modifiés, lignes manquantes de
+  `site_module_stock_capacity` / `site_module_stock_cost` copiées (signalées), et une feuille
+  `design_changes` qui trace les règles. Les modèles de Yassine lisent les feuilles par leur nom et ignorent
+  cette feuille. L'original n'est jamais modifié.
+* **Hypothèses** : prod_capacity est lue en unités par période ; les ratios de conversion (ex. 1 module
+  volumétrique = 4 panneaux de mur + 1 panneau de plancher) et le facteur de durée de montage sont saisis par
+  l'utilisateur (le fichier ne les définit pas) ; la disponibilité d'un module est déclarée par l'utilisateur
+  (pas de calendrier de disponibilité des modules dans le fichier). La proposition automatique ne substitue
+  qu'à l'intérieur d'une même famille (préfixe du nom, ex. Bedroom_*) ou d'une même catégorie de panneaux,
+  sinon propose le passage en panneaux.
 
 ## Module BIM (IFC)
 
