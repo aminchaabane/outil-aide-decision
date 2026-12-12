@@ -293,6 +293,7 @@ MENU = [
     ("ANALYZE", "Analyser", [("analyze_res", "📊", "Tables de résultats"),
                              ("analyze_map", "🌍", "Carte du réseau"),
                              ("analyze_dash", "📈", "Tableau de bord"),
+                             ("analyze_resil", "🛡️", "Comparaison et résilience"),
                              ("analyze_bim", "🏢", "Maquette BIM (IFC)")]),
 ]
 CODES = [c for _, _, items in MENU for c, _, _ in items] + ["aide", "accueil"]
@@ -1139,6 +1140,13 @@ elif page == "analyze_map":
 elif page == "analyze_dash":
     from tableau_bord import page_tableau
     page_tableau({"D_DONNEES": D_DONNEES, "D_RES": D_RES, "PLEIN": PLEIN})
+
+# ============================================================================
+# COMPARAISON ET RÉSILIENCE
+# ============================================================================
+elif page == "analyze_resil":
+    from resilience import page_resilience
+    page_resilience({"D_RES": D_RES, "D_DONNEES": D_DONNEES, "PLEIN": PLEIN})
 
 # ============================================================================
 # 7. MAQUETTE BIM (IFC)

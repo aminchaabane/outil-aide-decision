@@ -49,6 +49,7 @@ into three sections:
 | **ANALYZE** | Output tables | Indicators, scenario comparison, value of replanning, Gantt chart, completion by site, full tables, Excel export, comparison between runs. |
 | | Network map | 3D view with icons (buildings rise with assembly progress, trucks on the road) or 2D view; **flows drawn on roads** (simplified offline highway network, or exact OSRM routes with Internet), width = delivered volume, direction arrows, moving dots = flows in progress, **▶ Play** button to animate periods, link table (km, time, volumes, trips). |
 | | Dashboard | Indicators and analyses from the thesis, comparing plan A and plan B. |
+| | Comparison and resilience | Compares one or more runs (e.g. a model and its **design variant**, with the same scenarios): for each disruption, **loss without re-planning** (absorption), **loss with re-planning** (adaptation), **recovery**, retained performance, late sites; Absorbed / Adapted / Partially adapted / Vulnerable classification (adjustable thresholds); charts (losses, duration × cost map, **resilience curve** of assembly progress, exposed sites, cost items, run comparison); downloadable **generated conclusions** (.md, .xlsx). |
 | | BIM model (IFC) | **3D viewer** of the site model, coloured by **assembly progress** of a computed plan (period slider), by module or by activity; click an element for its details; quantities by storey, type and activity compared with the required modules. |
 
 ## Folder layout
@@ -59,6 +60,7 @@ app.py               main file (interface)
 i18n.py              French / English translation (dictionary of displayed texts)
 carte.py, carte3d.py network map (2D and 3D) and coordinate editor
 tableau_bord.py      dashboard page
+resilience.py        "Comparison and resilience" page (indicators, charts, conclusions)
 bibliotheque.py      home page: model library, actions, run status queue
 app_valid.py         table validation (BUILD and model library)
 routes.py            road routes (embedded simplified highway network, optional OSRM, cache in donnees/routes/)

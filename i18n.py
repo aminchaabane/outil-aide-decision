@@ -825,6 +825,115 @@ EN = {
     "toit": "roof",
     "Substituer": "Substitute",
     "Modifier la quantité": "Change quantity",
+    # --- comparaison et résilience ---
+    "durée": "duration",
+    "coût": "cost",
+    "**Absorption** : le plan de base absorbe {a} perturbation(s) sur {n} (perte de {c} ≤ {s} % sans replanifier).":
+        "**Absorption**: the base plan absorbs {a} disruption(s) out of {n} ({c} loss ≤ {s} % without re-planning).",
+    "**Perturbation la plus pénalisante** : {sc} ({p} de {c} sans replanification, {q} avec).":
+        "**Most damaging disruption**: {sc} ({p} {c} without re-planning, {q} with).",
+    "**Robustesse du constat** : {g} graine(s), GA {p}×{G}. Avec une seule graine ou un petit GA, les écarts de quelques % peuvent venir de l'aléa de l'algorithme : relancez avec plus de graines avant de conclure.":
+        "**Strength of the evidence**: {g} seed(s), GA {p}×{G}. With a single seed or a small GA, differences of a few % may come from the algorithm's randomness: rerun with more seeds before concluding.",
+    "Perte de {c} par perturbation, par rapport au plan de base (%)": "{c} loss per disruption, relative to the base plan (%)",
+    "Carte de résilience : perte de durée × perte de coût (flèche = effet de la replanification)":
+        "Resilience map: duration loss × cost loss (arrow = effect of re-planning)",
+    "Décalage de la date de fin de chaque site (périodes) — {p}": "Shift of each site's finish date (periods) — {p}",
+    "Écart de coût par poste par rapport au plan de base ($) — {p}": "Cost difference by item relative to the base plan ($) — {p}",
+    "Perte de {c} par perturbation, par exécution / variante (%)": "{c} loss per disruption, by run / variant (%)",
+    "Comparaison et résilience": "Comparison and resilience",
+    "Compare le plan de base, le plan existant sous perturbation (absorption) et le plan réoptimisé (adaptation), pour une ou plusieurs exécutions (par ex. un modèle et sa variante de design), et en tire des conclusions sur la résilience de la chaîne.":
+        "Compares the base plan, the existing plan under disruption (absorption) and the re-optimised plan (adaptation), for one or more runs (e.g. a model and its design variant), and draws conclusions on supply chain resilience.",
+    "Exécutions à comparer": "Runs to compare",
+    "Critère": "Criterion",
+    "**Adaptation** : quand il y a une perte, la replanification en récupère en moyenne {m} ; elle est la plus utile pour {sc} ({b} récupérés). {k} perturbation(s) adaptée(s) (≥ {s} %).":
+        "**Adaptation**: when there is a loss, re-planning recovers {m} of it on average; it is most useful for {sc} ({b} recovered). {k} disruption(s) adapted (≥ {s} %).",
+    "**Vulnérabilités** : {l} — ni absorbées ni récupérées par la replanification ; ce sont les leviers à renforcer en priorité (stocks tampons, capacité de réserve, fournisseurs ou véhicules de secours).":
+        "**Vulnerabilities**: {l} — neither absorbed nor recovered by re-planning; these are the levers to strengthen first (buffer stocks, reserve capacity, backup suppliers or vehicles).",
+    "**Coûts** : sans replanification, la hausse de coût vient surtout du poste « {p} » ({v} en moyenne par perturbation).":
+        "**Costs**: without re-planning, the cost increase comes mainly from “{p}” ({v} on average per disruption).",
+    "Perte de durée T (%)": "Duration loss T (%)",
+    "Perte de coût C (%)": "Cost loss C (%)",
+    "Activités d'assemblage terminées (%)": "Assembly activities completed (%)",
+    "Aucune exécution avec des scénarios de perturbation. Définissez des scénarios dans BUILD › « Scénarios de perturbation », puis lancez le modèle dans EXPLORE.":
+        "No run with disruption scenarios. Define scenarios in BUILD › “Disruption scenarios”, then run the model in EXPLORE.",
+    "Choisissez au moins une exécution.": "Choose at least one run.",
+    "Seuils de classement": "Classification thresholds",
+    "Absorbée si la perte sans replanification ≤ (%)": "Absorbed if the loss without re-planning ≤ (%)",
+    "Adaptée si la replanification récupère ≥ (%) de la perte": "Adapted if re-planning recovers ≥ (%) of the loss",
+    "Absorbée : le plan existant encaisse la perturbation. Adaptée : la replanification récupère l'essentiel de la perte. Partiellement adaptée : elle en récupère une partie. Vulnérable : aucune récupération, ou plan infaisable.":
+        "Absorbed: the existing plan withstands the disruption. Adapted: re-planning recovers most of the loss. Partially adapted: it recovers part of it. Vulnerable: no recovery, or infeasible plan.",
+    "Les exécutions choisies n'ont pas de plan de base comparable.": "The chosen runs have no comparable base plan.",
+    "Exécution détaillée dans les onglets": "Run detailed in the tabs",
+    "Perturbations testées": "Disruptions tested",
+    "Absorbées": "Absorbed",
+    "Perte moyenne sans replanif.": "Mean loss without re-planning",
+    "Perte moyenne avec replanif.": "Mean loss with re-planning",
+    "Récupération moyenne": "Mean recovery",
+    "Critère : {c}. Perte = écart au plan de base ; performance retenue = base ÷ perturbé (1 = aucune perte). Retard d'un site = fin après l'échéance de site_parameters.":
+        "Criterion: {c}. Loss = difference from the base plan; retained performance = base ÷ disrupted (1 = no loss). A site is late when it finishes after its site_parameters deadline.",
+    "Orange : on garde le plan existant (absorption). Bleu : on réoptimise (adaptation). L'écart entre les deux barres est la valeur de la replanification. Traits : min–max sur les graines.":
+        "Orange: the existing plan is kept (absorption). Blue: the plan is re-optimised (adaptation). The gap between the two bars is the value of re-planning. Whiskers: min–max over seeds.",
+    "Chaque perturbation est placée selon sa perte de durée et de coût. La flèche va du plan existant au plan réoptimisé : vers le bas à gauche, la replanification améliore les deux ; en diagonale, elle échange de la durée contre du coût.":
+        "Each disruption is placed by its duration and cost loss. The arrow goes from the existing plan to the re-optimised plan: down-left, re-planning improves both; diagonally, it trades duration for cost.",
+    "Plan": "Plan",
+    "Conclusions générées à partir des indicateurs (critère : {c}). Elles décrivent les résultats obtenus ; leur portée dépend des scénarios testés et du nombre de graines.":
+        "Conclusions generated from the indicators (criterion: {c}). They describe the results obtained; their scope depends on the scenarios tested and the number of seeds.",
+    "Indicateurs (.xlsx)": "Indicators (.xlsx)",
+    "Conclusions (.md)": "Conclusions (.md)",
+    "**Sites les plus exposés** (retard moyen de fin sans replanification) : {l}.":
+        "**Most exposed sites** (mean finish delay without re-planning): {l}.",
+    "Perte de performance": "Performance loss",
+    "{g} graine(s)": "{g} seed(s)",
+    "Part de la perte (sans replanification) récupérée par la replanification.": "Share of the loss (without re-planning) recovered by re-planning.",
+    "Perturbation": "Disruption",
+    "Classement": "Classification",
+    "Perte sans replanif.": "Loss without re-planning",
+    "Perte avec replanif.": "Loss with re-planning",
+    "Récupération": "Recovery",
+    "Performance retenue (sans → avec)": "Retained performance (without → with)",
+    "Sites en retard (base / sans / avec)": "Late sites (base / without / with)",
+    "Faisable (sans / avec)": "Feasible (without / with)",
+    "Plans détaillés absents pour cette exécution.": "No detailed plans for this run.",
+    "Périmètre": "Scope",
+    "Rouge : le site finit plus tard qu'au plan de base ; bleu : plus tôt (moyenne sur les graines). Les colonnes très rouges sont les sites où la perturbation se propage.":
+        "Red: the site finishes later than in the base plan; blue: earlier (mean over seeds). Deep red columns are the sites where the disruption propagates.",
+    "Sélectionnez au moins deux exécutions en haut de page (par ex. le modèle d'origine et sa variante de design, lancés avec les mêmes scénarios) pour les comparer.":
+        "Select at least two runs at the top of the page (e.g. the original model and its design variant, run with the same scenarios) to compare them.",
+    "Durée T": "Duration T",
+    "Coût C": "Cost C",
+    "Triangle de résilience : la zone orange est la performance perdue quand on garde le plan existant. Plus elle est petite et plus la courbe rejoint vite le plan de base, plus la chaîne est résiliente.":
+        "Resilience triangle: the orange area is the performance lost when the existing plan is kept. The smaller it is and the faster the curve rejoins the base plan, the more resilient the chain.",
+    "Plans insuffisants pour tracer la courbe.": "Not enough plans to draw the curve.",
+    "Aucune perturbation commune aux exécutions choisies.": "No disruption common to the chosen runs.",
+    "Δ fin (pér.)": "Δ finish (per.)",
+    "Courbe de résilience : avancement du montage — {sc}": "Resilience curve: assembly progress — {sc}",
+    "Perte cumulée — {p}": "Cumulative loss — {p}",
+    "Base : durée T": "Base: duration T",
+    "Base : coût C": "Base: cost C",
+    "Perte moy. sans replanif.": "Mean loss without re-planning",
+    "Perte moy. avec replanif.": "Mean loss with re-planning",
+    "Pire perte": "Worst loss",
+    "Vulnérables": "Vulnerable",
+    "Sur {n} perturbation(s) communes, **{r}** est la plus robuste (perte moyenne sans replanification {p}).":
+        "Over {n} common disruption(s), **{r}** is the most robust (mean loss without re-planning {p}).",
+    "Tous les sites": "All sites",
+    "Aire entre la courbe du plan de base et la courbe perturbée, en « activités-périodes » (1 = toutes les activités en retard d'une période).":
+        "Area between the base-plan curve and the disrupted curve, in “activity-periods” (1 = all activities one period late).",
+    "Compromis : **{r}** a le meilleur plan de base mais pas la meilleure robustesse — efficacité et résilience ne vont pas forcément ensemble.":
+        "Trade-off: **{r}** has the best base plan but not the best robustness — efficiency and resilience do not necessarily go together.",
+    "{d:+.0f} périodes à la fin": "{d:+.0f} periods at the end",
+    "Conclusions sur la résilience": "Conclusions on resilience",
+    "Absorbée": "Absorbed",
+    "Adaptée": "Adapted",
+    "Partiellement adaptée": "Partially adapted",
+    "Vulnérable": "Vulnerable",
+    "Synthèse": "Summary",
+    "Pertes par perturbation": "Losses by disruption",
+    "Carte de résilience": "Resilience map",
+    "Courbe de résilience": "Resilience curve",
+    "Sites exposés": "Exposed sites",
+    "Comparer les exécutions": "Compare runs",
+    "Conclusions": "Conclusions",
     # --- bibliothèque de modèles ---
     'Données valides': 'Valid data',
     '{n} erreur(s) dans les données': '{n} data error(s)',
@@ -1049,6 +1158,8 @@ Valider les données ; « Ouvrir » charge le modèle dans les trois sections ; 
 * **Carte du réseau** : vue 3D avec icônes (chantiers qui montent avec l'avancement, camions en route) ou
   vue 2D, avec curseur de période.
 * **Tableau de bord** : indicateurs et analyses du mémoire de Yassine, avec comparaison de deux plans.
+* **Comparaison et résilience** : pertes sans et avec replanification, récupération, courbe de résilience,
+  sites exposés et comparaison d'exécutions (ex. modèle et variante de design), avec conclusions générées.
 * **Maquette BIM (IFC)** : visionneuse 3D de la maquette de chaque site (calculée dans le navigateur),
   colorée selon l'avancement du montage d'un plan calculé à la période choisie, par module ou par activité ;
   quantités par étage, par type et par activité, comparées aux modules requis par le modèle.
@@ -1107,6 +1218,8 @@ into the three sections; run status queue on the right.
 * **Network map**: 3D view with icons (construction sites that rise with progress, trucks on the road) or
   2D view, with a period slider.
 * **Dashboard**: indicators and analyses from Yassine's thesis, comparing two plans.
+* **Comparison and resilience**: losses with and without re-planning, recovery, resilience curve, exposed
+  sites and run comparison (e.g. model and design variant), with generated conclusions.
 * **BIM model (IFC)**: 3D viewer of each site's model (computed in the browser), coloured by the assembly
   progress of a computed plan at the chosen period, by module or by activity; quantities by storey, type and
   activity, compared with the modules required by the model.

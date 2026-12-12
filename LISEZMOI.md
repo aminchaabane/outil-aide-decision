@@ -41,6 +41,7 @@ regroupé en trois sections :
 | **ANALYZE** | Tables de résultats | Indicateurs, comparaison des scénarios, valeur de la replanification, Gantt, fins par site, tables complètes, export Excel, comparaison entre exécutions. |
 | | Carte du réseau | Vue 3D avec icônes (chantiers qui montent avec l'avancement, camions en route) ou vue 2D ; **flux tracés sur les routes** (réseau autoroutier simplifié hors ligne, ou tracés exacts OSRM avec Internet), épaisseur = volume livré, flèches de sens, points animés = flux en cours, bouton **▶ Lecture** pour animer les périodes, tableau des liaisons (km, durée, volumes, voyages). |
 | | Tableau de bord | Indicateurs et analyses du mémoire, comparaison plan A / plan B. |
+| | Comparaison et résilience | Compare une ou plusieurs exécutions (ex. un modèle et sa **variante de design**, avec les mêmes scénarios) : pour chaque perturbation, **perte sans replanification** (absorption), **perte avec replanification** (adaptation), **récupération**, performance retenue, sites en retard ; classement Absorbée / Adaptée / Partiellement adaptée / Vulnérable (seuils réglables) ; graphiques (pertes, carte durée × coût, **courbe de résilience** de l'avancement du montage, sites exposés, coûts par poste, comparaison des exécutions) ; **conclusions générées** téléchargeables (.md, .xlsx). |
 | | Maquette BIM (IFC) | **Visionneuse 3D** de la maquette du site, colorée par **avancement du montage** d'un plan calculé (curseur de période), par module ou par activité ; fiche d'un élément au clic ; quantités par étage, type et activité comparées aux modules requis. |
 
 Un plan de base n'est réutilisable que s'il provient d'une exécution faite avec cette version (le moteur
@@ -58,6 +59,7 @@ routes.py            tracés routiers (réseau autoroutier simplifié embarqué,
 carte3d.py           vue 3D de la carte (pydeck, fourni avec Streamlit : rien à installer)
 icones/              icônes des nœuds (PNG) et leurs sources SVG modifiables
 tableau_bord.py      page « Tableau de bord »
+resilience.py        page « Comparaison et résilience » (indicateurs, graphiques, conclusions)
 bibliotheque.py      page d'accueil « Modèles » (bibliothèque, actions, file des exécutions)
 app_valid.py         validation des tables (BUILD et bibliothèque)
 design.py            page « Changements de design » (disponibilité, règles, variantes)
@@ -107,6 +109,18 @@ Commencer par un test rapide, puis relancer en standard ou approfondi les scéna
   plusieurs graines avant de conclure).
 * Le calendrier échelonné de l'instance 10 sites (acier 14 000 × 5 livraisons) reste une hypothèse
   à confirmer avec Yassine.
+
+## Comparaison et résilience
+
+* Indicateurs, pour chaque perturbation et chaque graine, sur la durée T ou le coût C : perte sans
+  replanification = (S − B) / B ; perte avec replanification = (A − B) / B ; récupération = (S − A) / (S − B) ;
+  performance retenue = B / S et B / A (B = plan de base, S = plan existant sous perturbation, A = plan
+  réoptimisé). Moyennes sur les graines, traits min–max.
+* Courbe de résilience : part des activités d'assemblage terminées au temps t ; l'aire entre le plan de base
+  et le plan perturbé est la perte de performance cumulée (« triangle de résilience »).
+* Les conclusions sont générées à partir de ces indicateurs : elles décrivent les résultats obtenus et
+  rappellent le nombre de graines et la taille du GA. Les seuils de classement (1 % et 50 % par défaut) sont
+  des choix à justifier dans le mémoire.
 
 ## Changements de design
 
