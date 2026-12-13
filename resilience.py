@@ -291,8 +291,17 @@ def fig_courbes(series, titre):
     fig = go.Figure()
     t0, y0 = series[0][1], series[0][2]
     for k, t, y in series:
-        fig.add_scatter(x=t, y=y, name=_lp(k), mode="lines", line=dict(color=C_PLAN[k], width=2, shape="hv"),
+        ref = k == "base"  # plan de base = courbe de référence en pointillés, plus épaisse
+        fig.add_scatter(x=t, y=y, name=_lp(k) + (" (" + tr("référence") + ")" if ref else ""), mode="lines",
+                        line=dict(color="#605e5c" if ref else C_PLAN[k], width=2.5 if ref else 2, shape="hv",
+                                  dash="dash" if ref else "solid"),
                         hovertemplate="t = %{x}<br>%{y:.1f} %<extra>" + _lp(k) + "</extra>")
+        if len(t) and (np.asarray(y) >= 99.999).any():
+            tf = float(np.asarray(t)[np.argmax(np.asarray(y) >= 99.999)])
+            fig.add_vline(x=tf, line=dict(color="#605e5c" if ref else C_PLAN[k], width=1, dash="dot"),
+                          annotation_text=("%s %g" % (tr("fin base") if ref else tr("fin"), tf)),
+                          annotation_position="bottom right" if ref else "top left",
+                          annotation_font=dict(size=10, color="#605e5c" if ref else C_PLAN[k]))
     if len(series) > 1:  # aire de perte (base − sans replanification)
         k, t, y = series[1]
         tm = max(len(t0), len(t))

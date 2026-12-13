@@ -305,6 +305,57 @@ MENU = [
 CODES = [c for _, _, items in MENU for c, _, _ in items] + ["aide", "accueil", "guide"]
 
 
+def comparer_valeurs_base(res, s2):
+    """Valeurs absolues T et C par scénario, avec le plan de base en ligne de référence (haltères)."""
+    b = res[res["Plan"] == "base"]
+    if b.empty:
+        st.info(tr("Pas de plan de base dans cette exécution."))
+        return
+    scen = list(dict.fromkeys(s2["Scenario"]))
+    g = res[res["Plan"] != "base"].groupby(["Scenario", "Plan"])
+    cols = st.columns(2)
+    for cc_, (var, moy, titre) in zip(cols, [("T_global_max", "T_moy", tr("Durée totale T (périodes)")),
+                                             ("C_total", "C_moy", tr("Coût total C"))]):
+        vb = float(b[var].mean())
+        icb = LC.ic95(b[var])
+        icb = 0.0 if np.isnan(icb) else icb
+        ic_ = g[var].agg(LC.ic95) if var in res else pd.Series(dtype=float)
+        fig = go.Figure()
+        if icb > 0:
+            fig.add_vrect(x0=vb - icb, x1=vb + icb, fillcolor="rgba(140,140,140,.15)", line_width=0)
+        fig.add_vline(x=vb, line=dict(color=C_PLAN["base"], width=2, dash="dash"),
+                      annotation_text=tr("plan de base {v}", v=esp(f"{vb:,.0f}")), annotation_position="top",
+                      annotation_font=dict(color="#605e5c", size=11))
+        for p, dy in [("sans_replanif", -0.12), ("avec_replanif", 0.12)]:
+            d = s2[s2["Plan"] == p].set_index("Scenario").reindex(scen)
+            if d[moy].isna().all():
+                continue
+            for i, s_ in enumerate(scen):
+                v = d.loc[s_, moy]
+                if pd.notna(v):
+                    fig.add_trace(go.Scatter(x=[vb, v], y=[i + dy, i + dy], mode="lines", showlegend=False,
+                                             line=dict(color=C_PLAN[p], width=2), hoverinfo="skip"))
+            fig.add_trace(go.Scatter(
+                x=d[moy], y=[i + dy for i in range(len(scen))], mode="markers", name=L_PLAN[p],
+                marker=dict(size=11, color=C_PLAN[p], line=dict(color="white", width=1.5)),
+                error_x=dict(type="data", array=[0 if pd.isna(ic_.get((s_, p))) else ic_.get((s_, p)) for s_ in scen],
+                             color="#605e5c",
+                             thickness=1.2, width=3),
+                customdata=[(100 * (x - vb) / vb) if pd.notna(x) and vb else None for x in d[moy]],
+                hovertemplate="%{text}<br>" + L_PLAN[p] + " : %{x:,.0f} (%{customdata:+.1f} % vs base)<extra></extra>",
+                text=scen))
+        fig.update_layout(title=titre, height=140 + 46 * len(scen), plot_bgcolor="white",
+                          legend=dict(orientation="h", y=-0.08, yanchor="top", x=0),
+                          margin=dict(t=70, b=40, l=10, r=20))
+        fig.update_yaxes(tickvals=list(range(len(scen))), ticktext=scen, autorange="reversed",
+                         range=[len(scen) - 0.5, -0.5])
+        fig.update_xaxes(gridcolor=GRIS, zeroline=False)
+        cc_.plotly_chart(fig, **PLEIN)
+    st.caption(tr("Trait pointillé gris : plan de base (bande grise = intervalle de confiance à 95 % entre graines). "
+                  "Chaque point est la moyenne d'un scénario ; le segment le relie au plan de base, sa longueur est "
+                  "l'écart. À droite du trait = plus long ou plus cher que le plan de base."))
+
+
 def aller(code):
     st.session_state["_page"] = code
 
@@ -1027,46 +1078,52 @@ elif page == "analyze_res":
         else:
             INDS = {"Écart de durée ΔT (périodes)": ("dT_moy", "dT_vs_base"), "Écart de coût ΔC": ("dC_moy", "dC_vs_base"),
                     "Écart de durée ΔT (%)": ("dT_pct_moy", "dT_%"), "Écart de coût ΔC (%)": ("dC_pct_moy", "dC_%")}
-            ind = st.radio(tr("Indicateur"), list(INDS), horizontal=True, format_func=tr)
-            col, par_graine = INDS[ind]
-            ic_ = (res[res["Plan"] != "base"].groupby(["Scenario", "Plan"])[par_graine].agg(LC.ic95)
-                   if par_graine in res else pd.Series(dtype=float))
-            fig = go.Figure()
-            for p in ["sans_replanif", "avec_replanif"]:
-                d = s2[s2["Plan"] == p]
-                if d.empty:
-                    continue
-                fig.add_bar(y=d["Scenario"], x=d[col], name=L_PLAN[p], orientation="h", marker_color=C_PLAN[p],
-                            error_x=dict(type="data", array=[ic_.get((s_, p), 0) for s_ in d["Scenario"]],
-                                         color="#605e5c", thickness=1.2, width=4)
-                            if len(ic_) and d["n"].max() > 1 else None,
-                            hovertemplate="%{y}<br>" + L_PLAN[p] + " : %{x:,.1f}<extra></extra>")
-            fig.update_layout(barmode="group", height=120 + 50 * s2["Scenario"].nunique(), plot_bgcolor="white",
-                              title=tr("{ind} par rapport au plan de base, par scénario", ind=tr(ind)),
-                              legend=dict(orientation="h", y=1.0, yanchor="bottom", x=0),
-                              margin=dict(t=90, b=30, l=10, r=10), bargap=0.3, bargroupgap=0.1)
-            fig.update_yaxes(autorange="reversed")
-            fig.update_xaxes(gridcolor=GRIS, zeroline=True, zerolinecolor="#9e9e9e")
-            st.plotly_chart(fig, **PLEIN)
-            if (res["Graine"].nunique() > 1):
-                st.caption(tr("Barres d'erreur : intervalle de confiance à 95 % de la moyenne entre graines (loi de "
-                              "Student). Un intervalle qui contient 0 signifie que l'effet n'est pas établi avec ce "
-                              "nombre de graines."))
-            if "Valeur_replanif" in X:
-                v = X["Valeur_replanif"].groupby("Scenario", sort=False)[["Gain_T_replanif", "Gain_C_replanif"]].mean()
-                v = v.reindex(s2["Scenario"].unique())
-                c1, c2 = st.columns(2)
-                for cc_, (k, t) in zip([c1, c2], [("Gain_T_replanif", "Valeur de la replanification : gain de durée"),
-                                                  ("Gain_C_replanif", "Valeur de la replanification : gain de coût")]):
-                    fg = go.Figure(go.Bar(y=v.index, x=v[k], orientation="h", marker_color=C_PLAN["avec_replanif"],
-                                          hovertemplate="%{y} : %{x:,.1f}<extra></extra>"))
-                    fg.update_layout(title=tr(t), height=100 + 40 * len(v),
-                                     plot_bgcolor="white", margin=dict(t=40, b=20, l=10, r=10))
-                    fg.update_yaxes(autorange="reversed")
-                    fg.update_xaxes(gridcolor=GRIS)
-                    cc_.plotly_chart(fg, **PLEIN)
-                st.caption(tr("Gain = indicateur sans replanification − indicateur avec replanification "
-                              "(positif = la réoptimisation aide)."))
+            pres = choix_memo(st.radio, tr("Présentation"), ["ecart", "valeurs"], "cmp_pres", horizontal=True,
+                              format_func=lambda v: tr({"ecart": "Écart au plan de base (barres)",
+                                                        "valeurs": "Valeurs, avec le plan de base en référence"}[v]))
+            if pres == "valeurs":
+                comparer_valeurs_base(res, s2)
+            else:
+                ind = st.radio(tr("Indicateur"), list(INDS), horizontal=True, format_func=tr)
+                col, par_graine = INDS[ind]
+                ic_ = (res[res["Plan"] != "base"].groupby(["Scenario", "Plan"])[par_graine].agg(LC.ic95)
+                       if par_graine in res else pd.Series(dtype=float))
+                fig = go.Figure()
+                for p in ["sans_replanif", "avec_replanif"]:
+                    d = s2[s2["Plan"] == p]
+                    if d.empty:
+                        continue
+                    fig.add_bar(y=d["Scenario"], x=d[col], name=L_PLAN[p], orientation="h", marker_color=C_PLAN[p],
+                                error_x=dict(type="data", array=[ic_.get((s_, p), 0) for s_ in d["Scenario"]],
+                                             color="#605e5c", thickness=1.2, width=4)
+                                if len(ic_) and d["n"].max() > 1 else None,
+                                hovertemplate="%{y}<br>" + L_PLAN[p] + " : %{x:,.1f}<extra></extra>")
+                fig.update_layout(barmode="group", height=120 + 50 * s2["Scenario"].nunique(), plot_bgcolor="white",
+                                  title=tr("{ind} par rapport au plan de base, par scénario", ind=tr(ind)),
+                                  legend=dict(orientation="h", y=1.0, yanchor="bottom", x=0),
+                                  margin=dict(t=90, b=30, l=10, r=10), bargap=0.3, bargroupgap=0.1)
+                fig.update_yaxes(autorange="reversed")
+                fig.update_xaxes(gridcolor=GRIS, zeroline=True, zerolinecolor="#9e9e9e")
+                st.plotly_chart(fig, **PLEIN)
+                if (res["Graine"].nunique() > 1):
+                    st.caption(tr("Barres d'erreur : intervalle de confiance à 95 % de la moyenne entre graines (loi de "
+                                  "Student). Un intervalle qui contient 0 signifie que l'effet n'est pas établi avec ce "
+                                  "nombre de graines."))
+                if "Valeur_replanif" in X:
+                    v = X["Valeur_replanif"].groupby("Scenario", sort=False)[["Gain_T_replanif", "Gain_C_replanif"]].mean()
+                    v = v.reindex(s2["Scenario"].unique())
+                    c1, c2 = st.columns(2)
+                    for cc_, (k, t) in zip([c1, c2], [("Gain_T_replanif", "Valeur de la replanification : gain de durée"),
+                                                      ("Gain_C_replanif", "Valeur de la replanification : gain de coût")]):
+                        fg = go.Figure(go.Bar(y=v.index, x=v[k], orientation="h", marker_color=C_PLAN["avec_replanif"],
+                                              hovertemplate="%{y} : %{x:,.1f}<extra></extra>"))
+                        fg.update_layout(title=tr(t), height=100 + 40 * len(v),
+                                         plot_bgcolor="white", margin=dict(t=40, b=20, l=10, r=10))
+                        fg.update_yaxes(autorange="reversed")
+                        fg.update_xaxes(gridcolor=GRIS)
+                        cc_.plotly_chart(fg, **PLEIN)
+                    st.caption(tr("Gain = indicateur sans replanification − indicateur avec replanification "
+                                  "(positif = la réoptimisation aide)."))
 
     # --- Gantt
     with onglets[2]:

@@ -208,3 +208,16 @@ en veille ; pour les calculs « standard » ou « approfondi », préférer une 
 transport non figés explicitement) ; probabilités et ampleurs de la bibliothèque à calibrer (le corpus
 donne des fréquences relatives, pas des probabilités) ; `module_availability` n'est pas lue par son
 modèle (seulement par la page Changements de design) ; préréglage Mémoire = tableau 6.1.
+
+## Plan de base dans les scénarios (13 décembre)
+
+* **Tables de résultats › Gantt** : choix « Plan de base dans le Gantt » : **ligne jumelle** (par défaut :
+  sous chaque ligne, une ligne « ↳ plan de base » en gris avec une bande d'écart étiquetée +12 en rouge
+  ou −5 en vert), fantôme superposé, écarts seulement, ou masqué. Fonctionne dans la vue d'ensemble,
+  l'usine, le transport et le montage (tous les sites ou un site).
+* Nouvel onglet **⚖️ Écart au plan de base** : tuiles T et C avec l'écart, sites qui finissent plus tard,
+  activités décalées ; haltères par site (plan de base ○ → scénario ●, échéance) ; tableau des écarts.
+* **Comparaison des scénarios** : présentation « Valeurs, avec le plan de base en référence » (T et C en
+  valeur, trait pointillé du plan de base et bande d'intervalle de confiance).
+* **Comparaison et résilience** : la courbe du plan de base est une référence en pointillés, avec les fins
+  repérées.
