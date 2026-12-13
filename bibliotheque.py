@@ -39,7 +39,7 @@ CSS = """<style>
 .lib-meta {font-size:.8rem; color:#3c4653; line-height:1.55; margin-top:6px;}
 .lib-etat {font-weight:600; font-size:.82rem;}
 .lib-badges {font-size:.75rem; color:#5b6573; margin-top:4px;}
-.lib-sel {display:inline-block; background:#e8f1fc; color:#1f6fd1; border-radius:10px; padding:0 8px;
+.lib-sel {display:inline-block; background:#fde8ec; color:#e40031; border-radius:10px; padding:0 8px;
           font-size:.72rem; font-weight:700; margin-left:4px;}
 .lib-file {font-size:.82rem; line-height:1.45; padding:6px 0; border-bottom:1px solid #eef1f5;}
 .lib-file b {color:#1f2a37;}

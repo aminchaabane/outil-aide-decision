@@ -42,7 +42,17 @@ for d in (D_DONNEES, D_SCEN, D_RES):
     os.makedirs(d, exist_ok=True)
 
 st.set_page_config(page_title=("Decision support · GA-SSGS model" if st.session_state.get("langue") == "en"
-                               else "Aide à la décision · modèle GA-SSGS"), layout="wide")
+                               else "Aide à la décision · modèle GA-SSGS"), layout="wide",
+                   page_icon=os.path.join(ICI, "icones", "ets_carre.png"))
+
+
+def _b64(chemin):
+    import base64
+    with open(chemin, "rb") as fo:
+        return base64.b64encode(fo.read()).decode()
+
+
+_ETS_CARRE = _b64(os.path.join(ICI, "icones", "ets_carre.png"))
 
 # Compatibilité Streamlit 1.37+ (Python 3.8 : Streamlit 1.40 au maximum) et versions récentes
 _VST = tuple(int(x) for x in st.__version__.split(".")[:2])
@@ -307,15 +317,18 @@ st.markdown("""
 <style>
 /* conteneur principal plus haut (Streamlit 1.40 : .block-container ; récent : stMainBlockContainer) */
 .block-container, [data-testid="stMainBlockContainer"] {padding-top: 3.4rem !important;}
-.ad-topbar {background: #1f6fd1; color: #fff; border-radius: 6px; padding: 10px 16px; display: flex;
+.ad-topbar {background: #e40031; color: #fff; border-radius: 6px; padding: 10px 16px; display: flex;
             align-items: center; gap: 14px; font-size: 1.05rem;}
+[data-testid="stSidebar"] [data-testid="stImage"] img, [data-testid="stSidebar"] [data-testid="stFullScreenFrame"] img {border-radius: 4px;}
+[data-testid="stSidebar"] [data-testid="StyledFullScreenButton"] {display: none;}
+.ad-topbar .ad-ets {height: 30px; width: 30px; border: 1px solid rgba(255,255,255,.7); border-radius: 2px;}
 .ad-topbar .ad-app {font-weight: 700; font-size: 1.15rem; letter-spacing: .2px;}
 .ad-topbar .ad-sep {opacity: .6;}
 .ad-topbar .ad-inst {opacity: .95;}
 .ad-topbar .ad-mod {margin-left: auto; font-size: .85rem; background: rgba(255,255,255,.18);
                     padding: 2px 10px; border-radius: 12px;}
 .ad-section {font-size: .72rem; font-weight: 700; letter-spacing: .08em; color: #6b6b6b; margin: 14px 0 4px 2px;}
-.ad-card-k {font-size: .72rem; font-weight: 700; letter-spacing: .06em; color: #1f6fd1; text-transform: uppercase;}
+.ad-card-k {font-size: .72rem; font-weight: 700; letter-spacing: .06em; color: #e40031; text-transform: uppercase;}
 .ad-card-t {font-size: 1.35rem; font-weight: 600; margin: -2px 0 2px 0;}
 .ad-foot {font-size: .78rem; color: #6b6b6b; border-top: 1px solid #e6e6e6; padding-top: 4px;}
 section[data-testid="stSidebar"] div[data-testid="stButton"] button {justify-content: flex-start; padding-left: 12px;}
@@ -328,7 +341,7 @@ section[data-testid="stSidebar"] div[data-testid="stButton"] button > div {justi
 .ad-lp-box {border: 1px solid #d9d9d9; border-radius: 6px; padding: 10px 14px; color: #6b6b6b; font-size: .9rem;
             margin-bottom: 8px;}
 .ad-lp-box b {color: #1f1f1f;}
-.ad-lp-arrow {color: #1f6fd1; font-size: 1.4rem; font-weight: 700; text-align: center; padding-top: 30px;}
+.ad-lp-arrow {color: #e40031; font-size: 1.4rem; font-weight: 700; text-align: center; padding-top: 30px;}
 div[data-testid="stButton"] button, div[data-testid="stDownloadButton"] button,
 div[data-testid="stPopover"] button {min-height: 2.1rem; padding: 0.2rem 0.6rem;}
 div[data-testid="stButton"] button p, div[data-testid="stDownloadButton"] button p,
@@ -410,10 +423,10 @@ _CSS_ARBRE = """
 .stApp div[class*="st-key-tbg_"] button[kind] p{font-size:.92rem;color:#3b3a39}
 .stApp div[class*="st-key-tbl_"] button[kind]{justify-content:flex-start;border:none !important;background:transparent !important;
   box-shadow:none !important;padding:1px 4px 1px 20px !important;min-height:28px}
-.stApp div[class*="st-key-tbl_"] button[kind] p{font-size:.88rem;color:#1f6fd1 !important;white-space:nowrap;overflow:hidden;
+.stApp div[class*="st-key-tbl_"] button[kind] p{font-size:.88rem;color:#e40031 !important;white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis}
 .stApp div[class*="st-key-tbl_"] button[kind]:hover{background:rgba(31,111,209,.07) !important}
-.stApp div[class*="st-key-tbl_"][class*="__ouvert"] button[kind]{background:#e6f0fb !important;border-left:3px solid #1f6fd1 !important}
+.stApp div[class*="st-key-tbl_"][class*="__ouvert"] button[kind]{background:#fde8ec !important;border-left:3px solid #e40031 !important}
 .stApp div[class*="st-key-tbl_"][class*="__ouvert"] button[kind] p{font-weight:600}
 .ad-badge{background:#edebe9;color:#3b3a39;border-radius:10px;font-size:.75rem;text-align:center;padding:1px 6px;
   margin-top:5px;min-width:28px}
@@ -431,6 +444,9 @@ def aller(code):
     st.session_state["_page"] = code
 
 
+# identité visuelle ÉTS : logo officiel (version française ou anglaise) en tête de la barre latérale
+st.sidebar.image(os.path.join(ICI, "icones", "logo_ets_en.png" if st.session_state.get("langue") == "en"
+                              else "logo_ets_fr.png"), **PLEIN)
 st.sidebar.radio("Langue · Language", list(LANGUES), format_func=LANGUES.get, horizontal=True, key="langue")
 # Changement de langue : les libellés traduits changent l'identité des widgets, ce qui remettrait leurs valeurs
 # par défaut. On réaffirme chaque valeur mémorisée pour que les nouveaux widgets la reprennent.
@@ -492,7 +508,8 @@ if st.session_state.get("modifie"):
 _ex = st.session_state.get("execution")
 c_top, c_run = st.columns([12, 1.4])
 c_top.markdown(
-    f'<div class="ad-topbar"><span class="ad-app">⬢ {tr("Modélisateur de chaîne hors site")}</span>'
+    f'<div class="ad-topbar"><img class="ad-ets" src="data:image/png;base64,{_ETS_CARRE}" alt="ÉTS"/>'
+    f'<span class="ad-app">{tr("Modélisateur de chaîne hors site")}</span>'
     f'<span class="ad-sep">‹</span><span class="ad-inst">{st.session_state.get("instance") or ""}</span>'
     f'<span class="ad-mod">GA-SSGS · {tr("usine → transport → montage")}</span></div>', unsafe_allow_html=True)
 c_run.button("▶ " + tr("Lancer"), key="top_run", type="primary", on_click=aller, args=("explore_run",),

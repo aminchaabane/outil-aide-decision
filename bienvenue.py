@@ -57,7 +57,7 @@ MODULES = [  # (code de page, pictogramme, libellé, sous-titre)
     ("analyze_dash", "tableau", "Tableau de bord", "Indicateurs du plan"),
     ("analyze_bim", "bim", "Maquette BIM", "Avancement 4D par site"),
 ]
-BLEU, GRIS = "#2a8bd1", "#c8c6c4"
+BLEU, GRIS = "#e40031", "#c8c6c4"
 
 
 def depuis(ts):
@@ -88,7 +88,7 @@ def _css():
   padding-top:92px;
   box-shadow:none !important;color:#252423}
 div[class*="st-key-bv_mod_"] button p{font-weight:600;font-size:1.02rem;line-height:1.25}
-.stApp div[class*="st-key-bv_mod_"] button[kind]:hover{background-color:rgba(42,139,209,.07) !important;color:#1f6fd1}
+.stApp div[class*="st-key-bv_mod_"] button[kind]:hover{background-color:rgba(228,0,49,.06) !important;color:#e40031}
 .bv-sous{text-align:center;color:#8a8886;font-size:.8rem;margin-top:-22px}
 /* cartes d'activité récente */
 .bv-vign{height:118px;background:#f3f2f1;border-radius:4px;background-repeat:no-repeat;background-position:center;
@@ -96,18 +96,18 @@ div[class*="st-key-bv_mod_"] button p{font-weight:600;font-size:1.02rem;line-hei
 .bv-nom{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bv-quand{font-size:.78rem;color:#8a8886}
 .stApp div[class*="st-key-bv_rec_"] button[kind]{border:none !important;background:transparent !important;padding:0 !important;
-  min-height:0 !important;color:#1f6fd1 !important;box-shadow:none !important}
-.stApp div[class*="st-key-bv_rec_"] button[kind] p{font-size:.85rem;color:#2a8bd1 !important}
+  min-height:0 !important;color:#e40031 !important;box-shadow:none !important}
+.stApp div[class*="st-key-bv_rec_"] button[kind] p{font-size:.85rem;color:#e40031 !important}
 /* tuiles « Pour bien démarrer » */
-.stApp div[class*="st-key-bv_go_"] button[kind]{width:100%;min-height:96px;background:#2a8bd1 !important;border:none !important;
+.stApp div[class*="st-key-bv_go_"] button[kind]{width:100%;min-height:96px;background:#e40031 !important;border:none !important;
   border-radius:4px;justify-content:flex-start;text-align:left;padding:18px 26px !important;color:#fff !important}
 div[class*="st-key-bv_go_"] button p{color:#fff !important;font-weight:700;font-size:1.05rem;text-align:left}
-.stApp div[class*="st-key-bv_go_"] button[kind]:hover{background:#1f6fd1 !important}
+.stApp div[class*="st-key-bv_go_"] button[kind]:hover{background:#b5002a !important}
 .stApp div.st-key-bv_go_nouveautes button[kind]{min-height:208px}
 div.st-key-bv_go_nouveautes button p{font-size:1.4rem}
-.bv-go-titre{background:#2a4a87;color:#fff;border-radius:6px 6px 0 0;padding:12px 18px;font-weight:600;
+.bv-go-titre{background:#4d4d4f;color:#fff;border-radius:6px 6px 0 0;padding:12px 18px;font-weight:600;
   font-size:1.15rem;margin-top:26px}
-.bv-go-fond{background:#2a4a87;height:8px;border-radius:0 0 6px 6px;margin-top:-1px}
+.bv-go-fond{background:#4d4d4f;height:8px;border-radius:0 0 6px 6px;margin-top:-1px}
 </style>""", unsafe_allow_html=True)
 
 

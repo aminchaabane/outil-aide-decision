@@ -237,3 +237,14 @@ modules (Modèles, Parcours guidé, Lancer le modèle, Résilience, Tableau de b
 conseillé est en bleu, le parcours guidé tant qu'aucune exécution n'existe), **Activité récente** (derniers
 modèles et exécutions, à rouvrir en un clic) et **Pour bien démarrer** (nouveautés, parcours guidé, aide et
 glossaire, scénarios du corpus, bibliothèque de modèles).
+
+## Tables d'entrée en arborescence et identité visuelle ÉTS (13 décembre)
+
+* **Tables d'entrée** : les feuilles sont rangées par domaine dans une arborescence repliable (premier domaine
+  déplié), avec le nombre de lignes de chaque table ; aucune table n'est ouverte par défaut : un clic l'ouvre,
+  « ✕ Fermer la table » revient à la liste. Le filtre déplie tous les domaines.
+* **Trame ÉTS** : logo officiel de l'ÉTS en tête de la barre latérale (version française « Le génie pour
+  l'industrie » ou anglaise « Engineering for Industry » selon la langue), sigle dans la barre du haut et
+  l'onglet du navigateur, rouge ÉTS (#E40031, relevé sur le logo) comme couleur principale et gris foncé
+  (#4D4D4F) pour les bandeaux secondaires. Les couleurs des graphiques (plan A bleu, plan B orange) sont
+  inchangées. Logos fournis par A. Chaabane (icones/logo_ets_fr.png, logo_ets_en.png).
