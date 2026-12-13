@@ -229,3 +229,11 @@ les libellés des paramètres du GA, utilisent la terminologie du domaine (RCPSP
 renouvelables / non renouvelables, makespan, chemin critique, juste-à-temps, ε-contrainte, chromosome,
 décodeur SSGS, tournoi, BLX-α, élitisme…), alignée sur le mémoire de Y. Hamouda (ch. 4 et 6.2). La page
 **Aide** contient un glossaire du modèle (FR et EN).
+
+## Page d'accueil (13 décembre)
+
+À la première connexion, l'outil ouvre une page **Accueil** (barre latérale › 🏠 Accueil) : tuiles des
+modules (Modèles, Parcours guidé, Lancer le modèle, Résilience, Tableau de bord, Maquette BIM ; le module
+conseillé est en bleu, le parcours guidé tant qu'aucune exécution n'existe), **Activité récente** (derniers
+modèles et exécutions, à rouvrir en un clic) et **Pour bien démarrer** (nouveautés, parcours guidé, aide et
+glossaire, scénarios du corpus, bibliothèque de modèles).

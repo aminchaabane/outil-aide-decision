@@ -349,7 +349,7 @@ MENU = [
                              ("analyze_resil", "🛡️", "Comparaison et résilience"),
                              ("analyze_bim", "🏢", "Maquette BIM (IFC)")]),
 ]
-CODES = [c for _, _, items in MENU for c, _, _ in items] + ["aide", "accueil", "guide"]
+CODES = [c for _, _, items in MENU for c, _, _ in items] + ["aide", "accueil", "guide", "bienvenue"]
 
 
 def comparer_valeurs_base(res, s2):
@@ -433,9 +433,11 @@ import theme  # noqa: E402
 
 theme.appliquer(st.session_state.get("sombre", False))
 if st.session_state.get("_page") not in CODES:
-    st.session_state["_page"] = "accueil"
+    st.session_state["_page"] = "bienvenue"  # première connexion : page d'accueil
 page = st.session_state["_page"]
 st.sidebar.markdown('<div class="ad-section">' + tr("MODÈLES") + '</div>', unsafe_allow_html=True)
+st.sidebar.button("🏠  " + tr("Accueil"), key="nav_bienvenue", on_click=aller, args=("bienvenue",),
+                  type="primary" if page == "bienvenue" else "secondary", **PLEIN)
 st.sidebar.button("🗂️  " + tr("Bibliothèque de modèles"), key="nav_accueil", on_click=aller, args=("accueil",),
                   type="primary" if page == "accueil" else "secondary", **PLEIN)
 st.sidebar.button("🧭  " + tr("Parcours guidé"), key="nav_guide", on_click=aller, args=("guide",),
@@ -1310,6 +1312,11 @@ elif page == "guide":
                 "rapport": lambda run: __import__("rapport").boutons_rapport(D_RES, run, D_DONNEES, cle="gd_rap"),
                 "bibliotheque_perturbations": lambda cle: __import__("perturbations_corpus").page_bibliotheque(
                     {"D_SCEN": D_SCEN, "sites": listes_instance(instance_courante()[1])["sites"]}, cle=cle)})
+
+elif page == "bienvenue":
+    from bienvenue import page_bienvenue
+    page_bienvenue({"D_DONNEES": D_DONNEES, "D_RES": D_RES, "ICI": ICI, "PLEIN": PLEIN, "aller": aller,
+                    "STATUTS": STATUTS})
 
 elif page == "accueil":
     from bibliotheque import page_modeles
