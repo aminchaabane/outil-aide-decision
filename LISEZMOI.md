@@ -221,3 +221,11 @@ modèle (seulement par la page Changements de design) ; préréglage Mémoire = 
   valeur, trait pointillé du plan de base et bande d'intervalle de confiance).
 * **Comparaison et résilience** : la courbe du plan de base est une référence en pointillés, avec les fins
   repérées.
+
+## Terminologie (13 décembre)
+
+Les aides ⓘ, les descriptions des tables d'entrée, des variantes du modèle et des perturbations, ainsi que
+les libellés des paramètres du GA, utilisent la terminologie du domaine (RCPSP multimode, ressources
+renouvelables / non renouvelables, makespan, chemin critique, juste-à-temps, ε-contrainte, chromosome,
+décodeur SSGS, tournoi, BLX-α, élitisme…), alignée sur le mémoire de Y. Hamouda (ch. 4 et 6.2). La page
+**Aide** contient un glossaire du modèle (FR et EN).

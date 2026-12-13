@@ -1287,6 +1287,70 @@ EN = {
     "glissement de la fin par rapport au plan de base (+)": "finish slip vs base plan (+)",
     "fin plan de base → scénario": "base-plan finish → scenario",
     "Plan de base de : {g}": "Base plan of: {g}",
+    "Instance du problème : classeur Excel qui décrit le réseau usine → transport → chantiers (sites et échéances contractuelles, capacités de production et de stockage, flotte, ressources renouvelables et non renouvelables, activités de montage multimodes et leurs précédences). Toute modification est enregistrée sous un nouveau nom : l'instance d'origine n'est jamais écrasée.": "Problem instance: Excel workbook describing the factory → transport → site network (sites and contractual deadlines, production and storage capacities, fleet, renewable and non-renewable resources, multi-mode assembly activities and their precedences). Every change is saved under a new name: the original instance is never overwritten.",
+    "Variante du modèle GA-SSGS de Y. Hamouda (planification intégrée production–transport–assemblage, multi-projets). Min-durée : minimise le makespan global T (fin du dernier chantier). Min-coût : minimise le coût total C (stock usine + transport + stock sur site + assemblage + pénalités de retard). Les variantes « avec calendrier de livraisons » respectent l'approvisionnement échelonné des ressources non renouvelables (feuille initial_nonrenewable). Les variantes « sous contrainte » appliquent la méthode ε-contrainte : un objectif est optimisé, l'autre est borné par ε.": "Variant of Y. Hamouda's GA-SSGS model (integrated, multi-project production–transportation–assembly planning). Min-duration minimises the global makespan T (completion of the last site). Min-cost minimises total cost C (factory inventory + transport + on-site inventory + assembly + tardiness penalties). Variants “with delivery schedule” comply with the staggered supply of non-renewable resources (initial_nonrenewable sheet). “Constrained” variants apply the ε-constraint method: one objective is optimised, the other is bounded by ε.",
+    "Paramétrage de la métaheuristique. « Rapide » : vérification du fonctionnement (solutions de faible qualité). « Standard » : compromis qualité / temps de calcul. « Mémoire » : paramètres du tableau 6.1 de Y. Hamouda (population 100, 300 générations, élitisme 15) ; plusieurs heures par optimisation sur l'instance 10 sites.": "Metaheuristic settings. “Quick”: functional check (low-quality solutions). “Standard”: quality / computing-time trade-off. “Thesis”: parameters of Y. Hamouda's table 6.1 (population 100, 300 generations, elitism 15); several hours per optimisation on the 10-site instance.",
+    "Taille de la population du GA : nombre de chromosomes (vecteurs de priorités des activités, modes et véhicules) évalués à chaque génération. Chaque chromosome est transformé en calendrier réalisable par le décodeur SSGS. Une population plus grande diversifie l'exploration de l'espace de recherche, au prix d'un temps de calcul proportionnel.": "GA population size: number of chromosomes (priority vectors for activities, modes and vehicles) evaluated at each generation. Each chromosome is turned into a feasible schedule by the SSGS decoder. A larger population diversifies the search, at a proportional computing cost.",
+    "Nombre maximal de générations (itérations) du GA : sélection par tournoi, croisement BLX-α, mutation gaussienne et recherche locale périodique sur les meilleurs individus. Le calcul s'arrête plus tôt en cas de stagnation.": "Maximum number of GA generations (iterations): tournament selection, BLX-α crossover, Gaussian mutation and periodic local search on the best individuals. The run stops earlier on stagnation.",
+    "Critère d'arrêt anticipé : nombre de générations consécutives sans amélioration de la meilleure fonction d'évaluation (fitness) au-delà duquel le GA s'arrête (convergence présumée).": "Early-stopping criterion: number of consecutive generations without improvement of the best fitness after which the GA stops (assumed convergence).",
+    "Graines du générateur pseudo-aléatoire. Le GA étant stochastique, chaque graine donne une réplication indépendante de l'optimisation. Avec 3 graines ou plus, les écarts sont rapportés en moyenne avec un intervalle de confiance à 95 % (loi de Student) ; un effet dont l'intervalle contient 0 n'est pas établi.": "Pseudo-random generator seeds. The GA is stochastic, so each seed is an independent replication of the optimisation. With 3 seeds or more, gaps are reported as means with a 95 % confidence interval (Student's t); an effect whose interval contains 0 is not established.",
+    "Problème multimode (MRCPSP) : chaque activité de montage peut être exécutée en mode MO1 (rapide, coûteux, plus de ressources), MO2 (standard) ou MO3 (économique, plus long). Coché : le GA choisit le mode de chaque activité (compromis durée–coût). Décoché : le mode le plus rapide est imposé (FORCE_FASTEST_ASSEMBLY_MODES, réglage d'origine de la variante Min-durée).": "Multi-mode problem (MRCPSP): each assembly activity can run in mode MO1 (fast, costly, more resources), MO2 (standard) or MO3 (economical, longer). Checked: the GA chooses each activity's mode (time–cost trade-off). Unchecked: the fastest mode is imposed (FORCE_FASTEST_ASSEMBLY_MODES, the original setting of the Min-duration variant).",
+    "Horizon de planification H : dernière période utilisable par le décodeur. Un horizon trop court rend les calendriers infaisables (activités non ordonnançables, pénalité de violation) ; l'instance 10 sites demande environ 900 périodes.": "Planning horizon H: last period available to the decoder. Too short a horizon makes schedules infeasible (activities cannot be scheduled, violation penalty); the 10-site instance needs about 900 periods.",
+    "Borne ε de la méthode ε-contrainte : budget maximal (C ≤ ε) pour la variante Min-durée sous budget, ou délai maximal (makespan T ≤ ε) pour la variante Min-coût sous délai. Une borne trop serrée rend le problème infaisable.": "Bound ε of the ε-constraint method: maximum budget (C ≤ ε) for Min-duration under budget, or maximum lead time (makespan T ≤ ε) for Min-cost under deadline. Too tight a bound makes the problem infeasible.",
+    "Sans replanification : le calendrier de référence (plan de base) est redécodé tel quel sur les données perturbées ; l'écart mesure la capacité d'absorption (robustesse). Avec replanification : le GA est relancé sur les données perturbées ; l'écart restant mesure la capacité d'adaptation (réordonnancement réactif). Cocher pour comparer les deux.": "Without rescheduling: the reference schedule (base plan) is re-decoded as is on the disrupted data; the gap measures absorptive capacity (robustness). With rescheduling: the GA is rerun on the disrupted data; the remaining gap measures adaptive capacity (reactive rescheduling). Check to compare both.",
+    "Date de détection de la perturbation (replanification en cours de projet, rolling horizon). Les activités de montage commencées avant t sont figées (date de début et mode) ; les autres ne peuvent débuter avant t. 0 = réordonnancement dès la période 1, avec information parfaite.": "Disruption detection time (mid-project rescheduling, rolling horizon). Assembly activities started before t are frozen (start date and mode); the others cannot start before t. 0 = rescheduling from period 1, with perfect information.",
+    "Scénarios de perturbation appliqués au plan de base : défaillance ou retard fournisseur, livraison partielle, perte de capacité de production, indisponibilité d'équipe ou d'équipement de levage, allongement des délais de transport, capacité de stockage sur site réduite… Un scénario peut combiner plusieurs perturbations.": "Disruption scenarios applied to the base plan: supplier failure or delay, partial delivery, loss of production capacity, unavailable crew or hoisting equipment, longer transport lead times, reduced on-site storage capacity… A scenario may combine several disruptions.",
+    "Réutiliser le plan de base (chromosome optimisé sans perturbation) d'une exécution antérieure évite de le réoptimiser : seuls les scénarios sont évalués, ce qui garantit aussi une référence identique pour comparer plusieurs séries de scénarios.": "Reusing the base plan (chromosome optimised without disruption) of an earlier run avoids re-optimising it: only the scenarios are evaluated, which also guarantees an identical reference when comparing several scenario sets.",
+    "Paramètres de projet par site (chantier) : échéance contractuelle d_p et coût unitaire de retard par période (pénalité de retard = retard × coût unitaire).": "Project parameters per site: contractual deadline d_p and unit tardiness cost per period (tardiness penalty = delay × unit cost).",
+    "Capacité de stockage sur site par type de module (aire d'entreposage temporaire avant la pose).": "On-site storage capacity per module type (temporary laydown area before installation).",
+    "Coût unitaire de stockage d'un module sur site, par période (coût de possession).": "Unit on-site holding cost of a module per period.",
+    "Calendrier d'approvisionnement des ressources non renouvelables (acier, béton…) : quantité livrée à chaque période (période 1 = stock initial). Utilisé par les variantes « avec calendrier de livraisons » ; un retard ou une rupture fournisseur s'y modélise.": "Supply schedule of non-renewable resources (steel, concrete…): quantity delivered in each period (period 1 = initial stock). Used by the “with delivery schedule” variants; supplier delays or shortfalls are modelled here.",
+    "Stock initial (quantité totale disponible) de chaque ressource non renouvelable de production, pour les variantes sans calendrier de livraisons.": "Initial stock (total available quantity) of each non-renewable production resource, for the variants without a delivery schedule.",
+    "Consommation unitaire de ressource non renouvelable (matière) par opération de fabrication de chaque module (nomenclature matières).": "Unit consumption of non-renewable resource (material) per manufacturing operation of each module (bill of materials).",
+    "Disponibilité par période des ressources renouvelables de l'usine (main-d'œuvre, machines) partagées entre les lignes de préfabrication.": "Per-period availability of the factory's renewable resources (labour, machines) shared by the prefabrication lines.",
+    "Capacité maximale de production par type de module : taille de lot maximale (modules par lot, lots sans chevauchement sur une même ligne).": "Maximum production capacity per module type: maximum batch size (modules per batch, non-overlapping batches on a line).",
+    "Capacité maximale de stockage en usine par type de module (modules finis en attente d'expédition).": "Maximum factory storage capacity per module type (finished modules awaiting shipment).",
+    "Stock initial de modules finis à l'usine et coût unitaire de stockage en usine par période.": "Initial stock of finished modules at the factory and unit factory holding cost per period.",
+    "Durée de chaque opération de fabrication du module (gamme opératoire) ; la durée d'un lot est la longueur du chemin critique de ces opérations.": "Duration of each manufacturing operation of the module (routing); a batch's duration is the critical-path length of these operations.",
+    "Relations de précédence (fin-début) entre opérations de fabrication d'un même module.": "Finish-to-start precedence relations between manufacturing operations of a module.",
+    "Consommation de ressources renouvelables de l'usine par chaque opération de fabrication.": "Factory renewable resource consumption of each manufacturing operation.",
+    "Flotte de transport : capacité de chaque véhicule (modules par voyage, ex. remorque, camion léger) et coût d'un voyage vers chaque site.": "Transport fleet: capacity of each vehicle (modules per trip, e.g. trailer, light truck) and cost of a trip to each site.",
+    "Temps de trajet (délai de transport) entre l'usine et chaque site, en périodes.": "Travel time (transport lead time) between the factory and each site, in periods.",
+    "Compatibilité véhicule–module : quels véhicules peuvent transporter quels modules (gabarit, modules volumétriques ou panneaux).": "Vehicle–module compatibility: which vehicles can carry which modules (size, volumetric modules or panels).",
+    "Temps unitaires de chargement à l'usine et de déchargement sur site, par module.": "Unit loading time at the factory and unloading time on site, per module.",
+    "Besoins en modules : quantité de chaque module requise par activité de montage (le module doit être livré sur site avant le début de l'activité).": "Module requirements: quantity of each module required by each assembly activity (the module must be delivered on site before the activity starts).",
+    "Modes d'exécution des activités de montage (MRCPSP) : durée et coût de chaque activité selon le mode MO1 (rapide), MO2 (standard) ou MO3 (économique).": "Execution modes of assembly activities (MRCPSP): duration and cost of each activity in mode MO1 (fast), MO2 (standard) or MO3 (economical).",
+    "Réseau de précédences (fin-début) entre activités de montage de chaque site.": "Finish-to-start precedence network between the assembly activities of each site.",
+    "Ressources renouvelables d'assemblage disponibles sur chaque site (opérateurs, équipements de levage, autres équipements) : capacité par période.": "Renewable assembly resources available on each site (operators, hoisting equipment, other equipment): capacity per period.",
+    "Stock initial des ressources non renouvelables d'assemblage sur chaque site.": "Initial stock of non-renewable assembly resources on each site.",
+    "Consommation de ressources renouvelables d'assemblage par activité et par mode d'exécution.": "Renewable assembly resource consumption per activity and execution mode.",
+    "Consommation de ressources non renouvelables d'assemblage par activité et par mode d'exécution.": "Non-renewable assembly resource consumption per activity and execution mode.",
+    "Paramètres globaux du modèle (pondérations, bornes de normalisation).": "Global model parameters (weights, normalisation bounds).",
+    "Disponibilité déclarée des modules (facultatif) : disponible (1/0), quantité maximale, fenêtre de disponibilité (début, fin). Lue par « Changements de design » ; ignorée par le modèle de Y. Hamouda.": "Declared module availability (optional): available (1/0), maximum quantity, availability window (start, end). Read by “Design changes”; ignored by Y. Hamouda's model.",
+    "Coordonnées géographiques (latitude, longitude) des nœuds du réseau logistique : usine, fournisseurs, chantiers. Servent à la carte ; ignorées par le modèle.": "Geographic coordinates (latitude, longitude) of the logistics network nodes: factory, suppliers, sites. Used for the map; ignored by the model.",
+    "Minimise le makespan global T sous le calendrier d'approvisionnement des ressources non renouvelables (livraisons échelonnées).": "Minimises the global makespan T under the supply schedule of non-renewable resources (staggered deliveries).",
+    "Minimise le coût total C (stocks, transport, assemblage, pénalités de retard) sous le calendrier d'approvisionnement des ressources non renouvelables.": "Minimises total cost C (inventories, transport, assembly, tardiness penalties) under the supply schedule of non-renewable resources.",
+    "ε-contrainte : minimise le makespan T sous un budget maximal C ≤ ε (stock initial de matières, sans calendrier de livraisons).": "ε-constraint: minimises makespan T under a maximum budget C ≤ ε (initial material stock, no delivery schedule).",
+    "ε-contrainte : minimise le coût total C sous un délai maximal T ≤ ε (stock initial de matières, sans calendrier de livraisons).": "ε-constraint: minimises total cost C under a maximum lead time T ≤ ε (initial material stock, no delivery schedule).",
+    "Retard d'approvisionnement : décale de N périodes les livraisons de la ressource non renouvelable prévues dans la fenêtre (rupture temporaire chez le fournisseur).": "Supply delay: shifts by N periods the non-renewable resource deliveries planned in the window (temporary supplier disruption).",
+    "Fiabilité fournisseur : chaque livraison de la fenêtre est retardée avec la probabilité « prob », d'un délai tiré entre 1 et N périodes (variabilité du délai d'approvisionnement ; dépend de la graine).": "Supplier reliability: each delivery in the window is delayed with probability “prob”, by a lead time drawn between 1 and N periods (supply lead-time variability; seed-dependent).",
+    "Livraison incomplète : retire la fraction indiquée des quantités livrées dans la fenêtre (1 = livraison annulée).": "Incomplete delivery: removes the given fraction of the quantities delivered in the window (1 = cancelled delivery).",
+    "Stock de sécurité (tampon) : ajoute des unités de matière au stock initial ; son coût de possession n'est pas compté par le modèle.": "Safety (buffer) stock: adds material units to the initial stock; its holding cost is not counted by the model.",
+    "Perte de capacité de production : retire une fraction de la ressource renouvelable d'usine (main-d'œuvre, machines) pendant la fenêtre (panne, absentéisme).": "Production capacity loss: removes a fraction of the factory's renewable resource (labour, machines) during the window (breakdown, absenteeism).",
+    "Indisponibilité de ressources d'assemblage : retire une fraction de la ressource renouvelable de chantier (opérateurs, équipement de levage) sur les sites de la colonne « site », sur tout l'horizon (pénurie de main-d'œuvre qualifiée, panne de grue, intempéries).": "Assembly resource unavailability: removes a fraction of the on-site renewable resource (operators, hoisting equipment) on the sites of the “site” column, over the whole horizon (skilled-labour shortage, crane breakdown, bad weather).",
+    "Allongement du délai de transport : multiplie par (1 + N) les temps de trajet vers et depuis le site (congestion, restrictions routières, détour).": "Longer transport lead time: multiplies by (1 + N) the travel times to and from the site (congestion, road restrictions, detour).",
+    "Indisponibilité d'un véhicule de la flotte sur tout l'horizon (panne, réaffectation).": "One fleet vehicle unavailable over the whole horizon (breakdown, reassignment).",
+    "Contrainte d'espace sur chantier : multiplie la capacité de stockage des modules sur le site (0,5 = moitié), ce qui limite les livraisons anticipées.": "On-site space constraint: multiplies the site's module storage capacity (0.5 = half), which limits early deliveries.",
+    "Modification de l'échéance contractuelle du site : + N = échéance repoussée, − N = avancée.": "Change of the site's contractual deadline: + N = postponed, − N = brought forward.",
+    "Taille de la population": "Population size",
+    "Nombre de générations": "Number of generations",
+    "Graines (réplications)": "Seeds (replications)",
+    "Arrêt après stagnation (générations sans amélioration)": "Stop after stagnation (generations without improvement)",
+    "Horizon de planification H (dernière période)": "Planning horizon H (last period)",
+    "Réordonnancer après chaque perturbation (comparer absorption et adaptation)": "Reschedule after each disruption (compare absorption and adaptation)",
+    "Date de détection t de la perturbation (réordonnancement en cours de projet)": "Disruption detection time t (mid-project rescheduling)",
+    "Modes d'exécution libres (multimode : le choix du mode devient un levier)": "Free execution modes (multi-mode: mode choice becomes a lever)",
+    "Horizon de planification": "Planning horizon",
     # --- bibliothèque de modèles ---
     'Données valides': 'Valid data',
     '{n} erreur(s) dans les données': '{n} data error(s)',
@@ -1517,6 +1581,35 @@ Valider les données ; « Ouvrir » charge le modèle dans les trois sections ; 
   colorée selon l'avancement du montage d'un plan calculé à la période choisie, par module ou par activité ;
   quantités par étage, par type et par activité, comparées aux modules requis par le modèle.
 
+**Glossaire du modèle**
+
+* *Construction hors site / modulaire* : préfabrication en usine de **modules volumétriques** (ex. salle de
+  bain, chambre) ou de **panneaux** (murs, planchers), transportés puis assemblés sur chantier.
+* *Planification intégrée multi-phases* : production en usine, transport et assemblage sur site sont
+  ordonnancés ensemble, pour plusieurs projets (sites) qui partagent l'usine et la flotte.
+* *RCPSP multimode (MRCPSP)* : ordonnancement de projet sous contraintes de ressources où chaque activité de
+  montage a plusieurs **modes d'exécution** (MO1 rapide, MO2 standard, MO3 économique) de durée, coût et
+  consommation de ressources différents.
+* *Ressource renouvelable* : capacité disponible à chaque période et restituée après usage (main-d'œuvre,
+  machines, opérateurs, équipements de levage). *Ressource non renouvelable* : stock consommé définitivement
+  (acier, béton), alimenté par le **calendrier d'approvisionnement**.
+* *Précédence fin-début* : une activité ne peut commencer qu'après la fin de ses prédécesseurs.
+* *Makespan (T)* : date de fin du dernier chantier. *Coût total (C)* : stock usine + transport + stock sur
+  site + assemblage + **pénalités de retard** (retard sur l'échéance contractuelle × coût unitaire).
+* *Juste-à-temps (JIT), back-scheduling* : le décodeur charge chaque module le plus tard possible pour
+  qu'il arrive au moment du besoin, ce qui réduit le stock sur site.
+* *Stock tampon (de sécurité)* : surplus de matière ou de modules qui protège contre un retard
+  d'approvisionnement.
+* *Méthode ε-contrainte* : on optimise un objectif en bornant l'autre (C ≤ ε ou T ≤ ε).
+* *GA-SSGS* : algorithme génétique dont chaque **chromosome** est un vecteur de priorités (activités, modes,
+  véhicules), transformé en calendrier réalisable par le **décodeur SSGS** (schéma de génération en série :
+  assemblage, puis production au plus tôt, puis transport JIT). Opérateurs : sélection par **tournoi**,
+  croisement **BLX-α**, **mutation** gaussienne, **élitisme** (meilleurs individus conservés), recherche
+  locale. *Population* : nombre de chromosomes par **génération** ; *stagnation* : générations sans
+  amélioration avant l'arrêt ; *graine* : réplication indépendante du GA stochastique.
+* *Absorption / adaptation / récupération* : capacités de résilience mesurées par la perte sans
+  réordonnancement, la perte après réordonnancement et la part de la perte regagnée.
+
 **Les trois plans comparés pour chaque scénario**
 
 * *Plan de base* : optimisé sur les données nominales.
@@ -1524,7 +1617,7 @@ Valider les données ; « Ouvrir » charge le modèle dans les trois sections ; 
 * *Avec replanification (adaptation)* : nouvelle optimisation GA sur les données perturbées ; si le GA trouve
   pire que le plan existant, le plan existant est conservé.
 
-**Limites à garder en tête** : information parfaite (la replanification connaît la perturbation dès t = 1) ;
+**Limites à garder en tête** : information parfaite par défaut (le réordonnancement connaît la perturbation dès t = 1, sauf date de détection t) ;
 coût des stocks tampons de matière non compté ; ressources de montage sans calendrier ; le GA est heuristique
 (répéter avec plusieurs graines avant de conclure).
 
@@ -1577,6 +1670,34 @@ into the three sections; run status queue on the right.
   progress of a computed plan at the chosen period, by module or by activity; quantities by storey, type and
   activity, compared with the modules required by the model.
 
+**Model glossary**
+
+* *Off-site / modular construction*: factory prefabrication of **volumetric modules** (e.g. bathroom pod,
+  bedroom) or **panels** (walls, floors), transported then assembled on site.
+* *Integrated multi-phase planning*: factory production, transport and on-site assembly are scheduled
+  together, for several projects (sites) sharing the factory and the fleet.
+* *Multi-mode RCPSP (MRCPSP)*: resource-constrained project scheduling where each assembly activity has
+  several **execution modes** (MO1 fast, MO2 standard, MO3 economical) with different duration, cost and
+  resource use.
+* *Renewable resource*: capacity available each period and released after use (labour, machines,
+  operators, hoisting equipment). *Non-renewable resource*: stock consumed for good (steel, concrete), fed by
+  the **supply schedule**.
+* *Finish-to-start precedence*: an activity can start only after its predecessors finish.
+* *Makespan (T)*: completion time of the last site. *Total cost (C)*: factory inventory + transport +
+  on-site inventory + assembly + **tardiness penalties** (delay beyond the contractual deadline × unit cost).
+* *Just-in-time (JIT), back-scheduling*: the decoder loads each module as late as possible so that it arrives
+  when needed, which reduces on-site inventory.
+* *Buffer (safety) stock*: surplus material or modules protecting against supply delays.
+* *ε-constraint method*: one objective is optimised while the other is bounded (C ≤ ε or T ≤ ε).
+* *GA-SSGS*: genetic algorithm whose **chromosomes** are priority vectors (activities, modes, vehicles), turned
+  into feasible schedules by the **SSGS decoder** (serial schedule generation scheme: assembly, then
+  earliest production, then JIT transport). Operators: **tournament** selection, **BLX-α** crossover, Gaussian
+  **mutation**, **elitism** (best individuals kept), local search. *Population*: chromosomes per
+  **generation**; *stagnation*: generations without improvement before stopping; *seed*: independent
+  replication of the stochastic GA.
+* *Absorption / adaptation / recovery*: resilience capacities measured by the loss without rescheduling, the
+  loss after rescheduling and the share of the loss regained.
+
 **The three plans compared for each scenario**
 
 * *Base plan*: optimised on the nominal data.
@@ -1584,7 +1705,7 @@ into the three sections; run status queue on the right.
 * *With replanning (adaptation)*: a new GA optimisation on the disrupted data; if the GA finds a worse plan
   than the existing one, the existing plan is kept.
 
-**Limits to keep in mind**: perfect information (replanning knows the disruption from t = 1); the cost of
+**Limits to keep in mind**: perfect information by default (rescheduling knows the disruption from t = 1 unless a detection time t is set); the cost of
 material buffer stocks is not counted; assembly resources have no calendar; the GA is a heuristic (repeat
 with several seeds before drawing conclusions).
 

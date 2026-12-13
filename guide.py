@@ -154,29 +154,29 @@ def page_guide(ctx):
             p0 = PRESETS[pre] or (st.session_state.get("gd_pop", 30), st.session_state.get("gd_gen", 40),
                                   st.session_state.get("gd_graines", "1 2 3"), None)
             perso = pre == "Personnalisé"
-            pop = st.number_input(tr("Population"), 4, 500, int(p0[0]), help=aide("population"), disabled=not perso,
+            pop = st.number_input(tr("Taille de la population"), 4, 500, int(p0[0]), help=aide("population"), disabled=not perso,
                                   key=f"gd_pop_w_{pre}")
-            gen = st.number_input(tr("Générations"), 1, 2000, int(p0[1]), help=aide("generations"), disabled=not perso,
+            gen = st.number_input(tr("Nombre de générations"), 1, 2000, int(p0[1]), help=aide("generations"), disabled=not perso,
                                   key=f"gd_gen_w_{pre}")
-            graines = st.text_input(tr("Graines (répétitions)"), p0[2], help=aide("graines"), key=f"gd_gr_w_{pre}")
+            graines = st.text_input(tr("Graines (réplications)"), p0[2], help=aide("graines"), key=f"gd_gr_w_{pre}")
             st.session_state.update(gd_pop=pop, gd_gen=gen, gd_graines=graines, gd_elite=p0[3])
         with c2:
             f = ctx["instance_courante"]()[1]
             hz_def = 900
             if "global_parameters" in f:
                 hz_def = int(f["global_parameters"].set_index("parameter")["value"].get("max_completion_estimate", 900))
-            st.session_state["gd_hz"] = st.number_input(tr("Période de fin (horizon)"), 10, 5000,
+            st.session_state["gd_hz"] = st.number_input(tr("Horizon de planification H (dernière période)"), 10, 5000,
                                                         int(st.session_state.get("gd_hz", hz_def)), help=aide("horizon"))
             st.session_state["gd_replan"] = st.checkbox(
-                tr("Replanifier après chaque perturbation (comparer absorption et adaptation)"),
+                tr("Réordonnancer après chaque perturbation (comparer absorption et adaptation)"),
                 st.session_state.get("gd_replan", True), help=aide("replan"))
-            t_r = st.number_input(tr("Perturbation connue à la période t (replanification en cours de projet)"),
+            t_r = st.number_input(tr("Date de détection t de la perturbation (réordonnancement en cours de projet)"),
                                   0, 5000, int(st.session_state.get("gd_t", 0)), help=aide("t_replan"),
                                   disabled=not st.session_state["gd_replan"])
             st.session_state["gd_t"] = t_r
             st.caption(tr("0 = replanification dès la période 1 (information parfaite, comme le mémoire)."))
             st.session_state["gd_modes"] = st.checkbox(
-                tr("Modes de montage libres (le choix du mode devient un levier)"),
+                tr("Modes d'exécution libres (multimode : le choix du mode devient un levier)"),
                 st.session_state.get("gd_modes", True), help=aide("modes"))
         try:
             lg = [int(x) for x in str(graines).replace(",", " ").split()]

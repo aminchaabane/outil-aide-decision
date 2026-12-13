@@ -69,30 +69,45 @@ MODELES = {
 
 PERTURBATIONS = {
     "delivery_delay": ("Retard de livraison fournisseur", "matière (ex. acier)", "périodes de retard",
-                       "Décale de N périodes les livraisons de la matière prévues dans la fenêtre."),
+                       "Retard d'approvisionnement : décale de N périodes les livraisons de la "
+                       "ressource non renouvelable prévues dans la fenêtre (rupture temporaire chez "
+                       "le fournisseur)."),
     "delivery_random_delay": ("Fournisseur peu fiable (retards aléatoires)", "matière",
                               "retard maximal (périodes)",
-                              "Chaque livraison de la fenêtre est retardée avec la probabilité « prob », "
-                              "d'un nombre de périodes tiré entre 1 et N (dépend de la graine)."),
+                              "Fiabilité fournisseur : chaque livraison de la fenêtre est retardée "
+                              "avec la probabilité « prob », d'un délai tiré entre 1 et N périodes "
+                              "(variabilité du délai d'approvisionnement ; dépend de la graine)."),
     "delivery_shortfall": ("Livraison partielle", "matière", "fraction perdue (0 à 1)",
-                           "Retire la fraction indiquée des quantités livrées dans la fenêtre (1 = annulée)."),
+                           "Livraison incomplète : retire la fraction indiquée des quantités livrées "
+                           "dans la fenêtre (1 = livraison annulée)."),
     "safety_stock": ("Stock tampon (sécurité)", "matière", "unités ajoutées",
-                     "Ajoute des unités au stock initial (son coût n'est pas compté par le modèle)."),
+                     "Stock de sécurité (tampon) : ajoute des unités de matière au stock initial ; "
+                     "son coût de possession n'est pas compté par le modèle."),
     "prod_capacity_loss": ("Perte de capacité à l'usine", "ressource usine (labor, machine)",
                            "fraction perdue (0 à 1)",
-                           "Retire une fraction de la ressource renouvelable d'usine pendant la fenêtre."),
+                           "Perte de capacité de production : retire une fraction de la ressource "
+                           "renouvelable d'usine (main-d'œuvre, machines) pendant la fenêtre (panne, "
+                           "absentéisme)."),
     "site_crew_loss": ("Perte d'équipe sur site", "ressource de montage (Operators…)",
                        "fraction perdue (0 à 1)",
-                       "Retire une fraction de la ressource de montage sur les sites de la colonne « site » "
-                       "(tout l'horizon)."),
+                       "Indisponibilité de ressources d'assemblage : retire une fraction de la "
+                       "ressource renouvelable de chantier (opérateurs, équipement de levage) sur les"
+                       " sites de la colonne « site », sur tout l'horizon (pénurie de main-d'œuvre "
+                       "qualifiée, panne de grue, intempéries)."),
     "travel_time_increase": ("Allongement des trajets", "site (vide = tous)", "hausse relative (0,5 = +50 %)",
-                             "Multiplie par (1 + N) les temps de trajet vers/depuis le site."),
+                             "Allongement du délai de transport : multiplie par (1 + N) les temps de "
+                             "trajet vers et depuis le site (congestion, restrictions routières, "
+                             "détour)."),
     "vehicle_unavailable": ("Véhicule indisponible", "véhicule", "—",
-                            "Rend le véhicule inutilisable sur tout l'horizon."),
+                            "Indisponibilité d'un véhicule de la flotte sur tout l'horizon (panne, "
+                            "réaffectation)."),
     "site_stock_capacity": ("Capacité de stockage sur site", "site (vide = tous)", "multiplicateur (0,5 = moitié)",
-                            "Multiplie la capacité de stockage des modules sur le site."),
+                            "Contrainte d'espace sur chantier : multiplie la capacité de stockage des"
+                            " modules sur le site (0,5 = moitié), ce qui limite les livraisons "
+                            "anticipées."),
     "deadline_shift": ("Décalage d'échéance", "site", "périodes (+ = plus tard)",
-                       "Ajoute N périodes à l'échéance contractuelle du site."),
+                       "Modification de l'échéance contractuelle du site : + N = échéance repoussée, "
+                       "− N = avancée."),
 }
 LIVRAISON = {"delivery_delay", "delivery_random_delay", "delivery_shortfall"}
 COL_SCEN = ["scenario", "perturbation", "target", "site", "from_period", "to_period", "magnitude", "prob"]
@@ -107,35 +122,63 @@ FEUILLES = {
                          "rnra", "rr_usage_mode", "rnr_usage_mode"],
 }
 DESC_FEUILLES = {
-    "site_parameters": "Échéance contractuelle et pénalité de retard par période, par site.",
-    "site_module_stock_capacity": "Capacité de stockage des modules sur chaque site.",
-    "site_module_stock_cost": "Coût de stockage d'un module par période sur site.",
-    "initial_nonrenewable": "Calendrier d'approvisionnement : quantité livrée de chaque matière à chaque période "
-                            "(période 1 = stock initial). Utilisé par les modèles « avec calendrier de livraisons ».",
-    "available_nonrenewable": "Quantité totale disponible de chaque matière (modèles sans calendrier).",
-    "nonrenewable_resource_usage": "Consommation de matière par opération de fabrication de module.",
-    "available_renewable": "Capacité des ressources renouvelables de l'usine (main-d'œuvre, machines).",
-    "prod_capacity": "Capacité de production (taille de lot) par type de module.",
-    "stock_capacity": "Capacité de stockage à l'usine par type de module.",
-    "initial_stock": "Stock initial de modules finis à l'usine et coût de stockage.",
-    "operation_time": "Durée de chaque opération de fabrication, par module.",
-    "precedence": "Précédences entre opérations de fabrication.",
-    "renewable_resource_usage": "Ressources d'usine utilisées par chaque opération.",
-    "vehicle_availability": "Flotte : capacité (modules) et coût d'un voyage vers chaque site.",
-    "travel_times": "Temps de trajet usine ↔ site (périodes).",
-    "vehicle_module_mapping": "Quels véhicules peuvent transporter quels modules.",
-    "module_times": "Temps de chargement et de déchargement par module.",
-    "req_modules": "Modules requis par chaque activité de montage.",
-    "assembly_params": "Modes d'exécution des activités de montage : durée et coût par mode.",
-    "precedence_assembly": "Précédences entre activités de montage, par site.",
-    "rra_by_project": "Ressources renouvelables de montage disponibles sur chaque site.",
-    "rnra": "Ressources non renouvelables disponibles sur chaque site.",
-    "rr_usage_mode": "Ressources renouvelables de montage utilisées, par activité et mode.",
-    "rnr_usage_mode": "Ressources non renouvelables de montage consommées, par activité et mode.",
-    "global_parameters": "Paramètres globaux (pondération, bornes de normalisation).",
-    "module_availability": "Disponibilité des modules (facultatif) : disponible (1/0), quantité maximale, période de "
-                           "début et de fin. Lue par « Changements de design » ; ignorée par le modèle de Y. Hamouda.",
-    "coordonnees_noeuds": "Latitude et longitude des nœuds du réseau (pour la carte ; ignorée par le modèle).",
+    "site_parameters": "Paramètres de projet par site (chantier) : échéance contractuelle d_p et coût"
+                       " unitaire de retard par période (pénalité de retard = retard × coût "
+                       "unitaire).",
+    "site_module_stock_capacity": "Capacité de stockage sur site par type de module (aire "
+                                  "d'entreposage temporaire avant la pose).",
+    "site_module_stock_cost": "Coût unitaire de stockage d'un module sur site, par période (coût de "
+                              "possession).",
+    "initial_nonrenewable": "Calendrier d'approvisionnement des ressources non renouvelables (acier, "
+                            "béton…) : quantité livrée à chaque période (période 1 = stock initial). "
+                            "Utilisé par les variantes « avec calendrier de livraisons » ; un retard "
+                            "ou une rupture fournisseur s'y modélise.",
+    "available_nonrenewable": "Stock initial (quantité totale disponible) de chaque ressource non "
+                              "renouvelable de production, pour les variantes sans calendrier de "
+                              "livraisons.",
+    "nonrenewable_resource_usage": "Consommation unitaire de ressource non renouvelable (matière) par"
+                                   " opération de fabrication de chaque module (nomenclature "
+                                   "matières).",
+    "available_renewable": "Disponibilité par période des ressources renouvelables de l'usine "
+                           "(main-d'œuvre, machines) partagées entre les lignes de préfabrication.",
+    "prod_capacity": "Capacité maximale de production par type de module : taille de lot maximale "
+                     "(modules par lot, lots sans chevauchement sur une même ligne).",
+    "stock_capacity": "Capacité maximale de stockage en usine par type de module (modules finis en "
+                      "attente d'expédition).",
+    "initial_stock": "Stock initial de modules finis à l'usine et coût unitaire de stockage en usine "
+                     "par période.",
+    "operation_time": "Durée de chaque opération de fabrication du module (gamme opératoire) ; la "
+                      "durée d'un lot est la longueur du chemin critique de ces opérations.",
+    "precedence": "Relations de précédence (fin-début) entre opérations de fabrication d'un même "
+                  "module.",
+    "renewable_resource_usage": "Consommation de ressources renouvelables de l'usine par chaque "
+                                "opération de fabrication.",
+    "vehicle_availability": "Flotte de transport : capacité de chaque véhicule (modules par voyage, "
+                            "ex. remorque, camion léger) et coût d'un voyage vers chaque site.",
+    "travel_times": "Temps de trajet (délai de transport) entre l'usine et chaque site, en périodes.",
+    "vehicle_module_mapping": "Compatibilité véhicule–module : quels véhicules peuvent transporter "
+                              "quels modules (gabarit, modules volumétriques ou panneaux).",
+    "module_times": "Temps unitaires de chargement à l'usine et de déchargement sur site, par module.",
+    "req_modules": "Besoins en modules : quantité de chaque module requise par activité de montage "
+                   "(le module doit être livré sur site avant le début de l'activité).",
+    "assembly_params": "Modes d'exécution des activités de montage (MRCPSP) : durée et coût de chaque"
+                       " activité selon le mode MO1 (rapide), MO2 (standard) ou MO3 (économique).",
+    "precedence_assembly": "Réseau de précédences (fin-début) entre activités de montage de chaque "
+                           "site.",
+    "rra_by_project": "Ressources renouvelables d'assemblage disponibles sur chaque site (opérateurs,"
+                      " équipements de levage, autres équipements) : capacité par période.",
+    "rnra": "Stock initial des ressources non renouvelables d'assemblage sur chaque site.",
+    "rr_usage_mode": "Consommation de ressources renouvelables d'assemblage par activité et par mode "
+                     "d'exécution.",
+    "rnr_usage_mode": "Consommation de ressources non renouvelables d'assemblage par activité et par "
+                      "mode d'exécution.",
+    "global_parameters": "Paramètres globaux du modèle (pondérations, bornes de normalisation).",
+    "module_availability": "Disponibilité déclarée des modules (facultatif) : disponible (1/0), "
+                           "quantité maximale, fenêtre de disponibilité (début, fin). Lue par « "
+                           "Changements de design » ; ignorée par le modèle de Y. Hamouda.",
+    "coordonnees_noeuds": "Coordonnées géographiques (latitude, longitude) des nœuds du réseau "
+                          "logistique : usine, fournisseurs, chantiers. Servent à la carte ; ignorées"
+                          " par le modèle.",
 }
 
 # Couleurs (palette catégorielle de référence, ordre fixe)
@@ -146,14 +189,18 @@ L_PLAN_FR = {"base": "Plan de base", "sans_replanif": "Sans replanification (abs
 L_PLAN = {k: tr(v) for k, v in L_PLAN_FR.items()}
 GRIS = "#e6e6e6"
 PRESETS_DESC = {
-    "ga_ssgs_min_time_rnr_deliveries.py": "Cherche le plan le plus court en respectant le calendrier de livraisons "
-                                          "des matières.",
-    "ga_ssgs_min_cost_rnr_deliveries.py": "Cherche le plan le moins coûteux en respectant le calendrier de "
-                                          "livraisons des matières.",
-    "ga_ssgs_min_time_cost_constrained.py": "Plan le plus court dont le coût ne dépasse pas ε (sans calendrier de "
-                                            "livraisons).",
-    "ga_ssgs_min_cost_time_constrained.py": "Plan le moins coûteux dont la durée ne dépasse pas ε (sans calendrier "
-                                            "de livraisons).",
+    "ga_ssgs_min_time_rnr_deliveries.py": "Minimise le makespan global T sous le calendrier "
+                                          "d'approvisionnement des ressources non renouvelables "
+                                          "(livraisons échelonnées).",
+    "ga_ssgs_min_cost_rnr_deliveries.py": "Minimise le coût total C (stocks, transport, assemblage, "
+                                          "pénalités de retard) sous le calendrier "
+                                          "d'approvisionnement des ressources non renouvelables.",
+    "ga_ssgs_min_time_cost_constrained.py": "ε-contrainte : minimise le makespan T sous un budget "
+                                            "maximal C ≤ ε (stock initial de matières, sans "
+                                            "calendrier de livraisons).",
+    "ga_ssgs_min_cost_time_constrained.py": "ε-contrainte : minimise le coût total C sous un délai "
+                                            "maximal T ≤ ε (stock initial de matières, sans "
+                                            "calendrier de livraisons).",
 }
 STATUTS = {"en_cours": "En cours", "termine": "Terminé", "arrete": "Arrêté", "erreur": "Erreur"}
 
@@ -848,13 +895,13 @@ elif page == "explore_run":
             pre = choix_memo(st.radio, tr("Préréglage"), list(PRESETS), "lp_pre", format_func=tr,
                              index=list(PRESETS).index(LC.PRESET_DEFAUT), help=LC.aide("preset"))
             p_ = PRESETS[pre] or (30, 40, "1", None)
-            pop = st.number_input(tr("Population"), 4, 500, p_[0], disabled=pre != "Personnalisé",
+            pop = st.number_input(tr("Taille de la population"), 4, 500, p_[0], disabled=pre != "Personnalisé",
                                   help=LC.aide("population"))
-            gen = st.number_input(tr("Générations"), 1, 2000, p_[1], disabled=pre != "Personnalisé",
+            gen = st.number_input(tr("Nombre de générations"), 1, 2000, p_[1], disabled=pre != "Personnalisé",
                                   help=LC.aide("generations"))
-            stall = st.number_input(tr("Arrêt si stagnation (générations)"), 1, 500, 25, help=LC.aide("stagnation"))
-            graines = st.text_input(tr("Graines (répétitions)"), p_[2], help=LC.aide("graines"))
-            modes_libres = st.checkbox(tr("Modes de montage libres (le choix du mode devient un levier)"), True,
+            stall = st.number_input(tr("Arrêt après stagnation (générations sans amélioration)"), 1, 500, 25, help=LC.aide("stagnation"))
+            graines = st.text_input(tr("Graines (réplications)"), p_[2], help=LC.aide("graines"))
+            modes_libres = st.checkbox(tr("Modes d'exécution libres (multimode : le choix du mode devient un levier)"), True,
                                        help=LC.aide("modes"))
             st.caption(tr("Durées indicatives sur l'instance 10 sites avec calendrier de livraisons (≈ 0,5 s par décodage)."))
         st.caption(tr(PRESETS_DESC.get(modele, "")))
@@ -882,12 +929,12 @@ elif page == "explore_run":
                                          "sont évalués (et réoptimisés si la replanification est cochée)."))
 
         # --- horizon
-        st.markdown(f'<div class="ad-lp-lab">{tr("Horizon du modèle")}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="ad-lp-lab">{tr("Horizon de planification")}</div>', unsafe_allow_html=True)
         h1, h2, h3 = st.columns([2, 0.5, 2])
         h1.number_input(tr("Période de début"), value=1, disabled=True,
                         help=tr("Le modèle commence toujours à la période 1."))
         h2.markdown('<div class="ad-lp-arrow">»»</div>', unsafe_allow_html=True)
-        hz = h3.number_input(tr("Période de fin (horizon)"), 10, 5000, hz_def, help=LC.aide("horizon"))
+        hz = h3.number_input(tr("Horizon de planification H (dernière période)"), 10, 5000, hz_def, help=LC.aide("horizon"))
 
         # --- scénarios
         st.markdown(f'<div class="ad-lp-lab">{tr("Scénarios")}</div>', unsafe_allow_html=True)
@@ -931,11 +978,9 @@ elif page == "explore_run":
             if exclus:
                 st.caption(tr("Exclus (perturbations de livraison) : ") + ", ".join(exclus))
         sel = [n_ for n_ in noms if st.session_state.get(cles_sc[n_])]
-        replan = st.checkbox(tr("Replanifier après chaque perturbation (comparer absorption et adaptation)"), True,
-                             help=tr("Sans replanification, seul le plan existant est décodé sur les données "
-                                     "perturbées (rapide). Avec, le GA est relancé pour chaque scénario (une "
-                                     "optimisation de plus par scénario et par graine)."))
-        t_replan = st.number_input(tr("Perturbation connue à la période t (replanification en cours de projet)"),
+        replan = st.checkbox(tr("Réordonnancer après chaque perturbation (comparer absorption et adaptation)"), True,
+                             help=LC.aide("replan"))
+        t_replan = st.number_input(tr("Date de détection t de la perturbation (réordonnancement en cours de projet)"),
                                    0, 5000, 0, disabled=not replan, help=LC.aide("t_replan"), key="lp_t_replan")
 
     try:

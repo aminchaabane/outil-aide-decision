@@ -27,34 +27,65 @@ PRESET_DEFAUT = "Standard (pop. 30 × 40 générations, 3 graines)"
 
 # Aide contextuelle (ⓘ) : texte en français, traduit par tr()
 AIDE = {
-    "instance": "Le fichier Excel d'entrée (sites, usine, flotte, matières, activités de montage). Chaque "
-                "modification s'enregistre sous un nouveau nom ; l'original n'est jamais écrasé.",
-    "modele": "Objectif optimisé par le GA de Y. Hamouda : durée totale T ou coût total C. Les variantes « avec "
-              "calendrier de livraisons » respectent les livraisons échelonnées des matières (feuille "
-              "initial_nonrenewable) ; les variantes « sous contrainte » imposent un budget ou un délai maximal ε.",
-    "preset": "Taille de l'optimisation. « Rapide » sert à vérifier que tout fonctionne (résultats peu fiables). "
-              "« Mémoire » reprend les paramètres du tableau 6.1 du mémoire (population 100, 300 générations, "
-              "élite 15) : comptez plusieurs heures par optimisation sur l'instance 10 sites.",
-    "population": "Nombre de plans candidats évalués à chaque génération. Plus elle est grande, plus la recherche "
-                  "est large (et lente).",
-    "generations": "Nombre d'itérations du GA. Le calcul s'arrête plus tôt si la meilleure solution ne "
-                   "s'améliore plus (stagnation).",
-    "stagnation": "Arrêt anticipé : nombre de générations sans amélioration après lequel le GA s'arrête.",
-    "graines": "Chaque graine relance le GA avec un autre tirage aléatoire. Avec 3 graines ou plus, les résultats "
-               "sont donnés en moyenne avec un intervalle de confiance à 95 %.",
-    "modes": "Coché : le GA choisit le mode d'exécution de chaque activité de montage (rapide et cher, ou lent et "
-             "économique). Décoché : le mode le plus rapide est imposé (réglage d'origine du modèle min_time).",
-    "horizon": "Dernière période que le modèle peut utiliser. Trop courte, les plans deviennent infaisables ; "
-               "l'instance 10 sites demande environ 900 périodes.",
-    "epsilon": "Borne de la contrainte : budget maximal (C ≤ ε) ou délai maximal (T ≤ ε).",
-    "replan": "Avec replanification, le GA est relancé sur les données perturbées (capacité d'adaptation). Sans, "
-              "le plan existant est seulement redécodé (capacité d'absorption). Cocher pour comparer les deux.",
-    "t_replan": "Période à laquelle la perturbation est connue. Ce qui a commencé avant reste figé ; seul le reste "
-                "du projet est replanifié. 0 = replanification dès la période 1 (information parfaite).",
-    "scenarios": "Perturbations appliquées au plan de base (retard fournisseur, perte de capacité, trajets "
-                 "allongés…). Un scénario peut combiner plusieurs perturbations.",
-    "plan_base": "Reprendre le plan de base d'une exécution antérieure évite de le réoptimiser : seuls les "
-                 "scénarios sont évalués.",
+    "instance": "Instance du problème : classeur Excel qui décrit le réseau usine → transport → "
+                "chantiers (sites et échéances contractuelles, capacités de production et de "
+                "stockage, flotte, ressources renouvelables et non renouvelables, activités de "
+                "montage multimodes et leurs précédences). Toute modification est enregistrée sous un"
+                " nouveau nom : l'instance d'origine n'est jamais écrasée.",
+    "modele": "Variante du modèle GA-SSGS de Y. Hamouda (planification intégrée "
+              "production–transport–assemblage, multi-projets). Min-durée : minimise le makespan "
+              "global T (fin du dernier chantier). Min-coût : minimise le coût total C (stock usine +"
+              " transport + stock sur site + assemblage + pénalités de retard). Les variantes « avec "
+              "calendrier de livraisons » respectent l'approvisionnement échelonné des ressources non"
+              " renouvelables (feuille initial_nonrenewable). Les variantes « sous contrainte » "
+              "appliquent la méthode ε-contrainte : un objectif est optimisé, l'autre est borné par "
+              "ε.",
+    "preset": "Paramétrage de la métaheuristique. « Rapide » : vérification du fonctionnement "
+              "(solutions de faible qualité). « Standard » : compromis qualité / temps de calcul. « "
+              "Mémoire » : paramètres du tableau 6.1 de Y. Hamouda (population 100, 300 générations, "
+              "élitisme 15) ; plusieurs heures par optimisation sur l'instance 10 sites.",
+    "population": "Taille de la population du GA : nombre de chromosomes (vecteurs de priorités des "
+                  "activités, modes et véhicules) évalués à chaque génération. Chaque chromosome est "
+                  "transformé en calendrier réalisable par le décodeur SSGS. Une population plus "
+                  "grande diversifie l'exploration de l'espace de recherche, au prix d'un temps de "
+                  "calcul proportionnel.",
+    "generations": "Nombre maximal de générations (itérations) du GA : sélection par tournoi, "
+                   "croisement BLX-α, mutation gaussienne et recherche locale périodique sur les "
+                   "meilleurs individus. Le calcul s'arrête plus tôt en cas de stagnation.",
+    "stagnation": "Critère d'arrêt anticipé : nombre de générations consécutives sans amélioration de"
+                  " la meilleure fonction d'évaluation (fitness) au-delà duquel le GA s'arrête "
+                  "(convergence présumée).",
+    "graines": "Graines du générateur pseudo-aléatoire. Le GA étant stochastique, chaque graine donne"
+               " une réplication indépendante de l'optimisation. Avec 3 graines ou plus, les écarts "
+               "sont rapportés en moyenne avec un intervalle de confiance à 95 % (loi de Student) ; "
+               "un effet dont l'intervalle contient 0 n'est pas établi.",
+    "modes": "Problème multimode (MRCPSP) : chaque activité de montage peut être exécutée en mode MO1"
+             " (rapide, coûteux, plus de ressources), MO2 (standard) ou MO3 (économique, plus long). "
+             "Coché : le GA choisit le mode de chaque activité (compromis durée–coût). Décoché : le "
+             "mode le plus rapide est imposé (FORCE_FASTEST_ASSEMBLY_MODES, réglage d'origine de la "
+             "variante Min-durée).",
+    "horizon": "Horizon de planification H : dernière période utilisable par le décodeur. Un horizon "
+               "trop court rend les calendriers infaisables (activités non ordonnançables, pénalité "
+               "de violation) ; l'instance 10 sites demande environ 900 périodes.",
+    "epsilon": "Borne ε de la méthode ε-contrainte : budget maximal (C ≤ ε) pour la variante "
+               "Min-durée sous budget, ou délai maximal (makespan T ≤ ε) pour la variante Min-coût "
+               "sous délai. Une borne trop serrée rend le problème infaisable.",
+    "replan": "Sans replanification : le calendrier de référence (plan de base) est redécodé tel quel"
+              " sur les données perturbées ; l'écart mesure la capacité d'absorption (robustesse). "
+              "Avec replanification : le GA est relancé sur les données perturbées ; l'écart restant "
+              "mesure la capacité d'adaptation (réordonnancement réactif). Cocher pour comparer les "
+              "deux.",
+    "t_replan": "Date de détection de la perturbation (replanification en cours de projet, rolling "
+                "horizon). Les activités de montage commencées avant t sont figées (date de début et "
+                "mode) ; les autres ne peuvent débuter avant t. 0 = réordonnancement dès la période "
+                "1, avec information parfaite.",
+    "scenarios": "Scénarios de perturbation appliqués au plan de base : défaillance ou retard "
+                 "fournisseur, livraison partielle, perte de capacité de production, indisponibilité "
+                 "d'équipe ou d'équipement de levage, allongement des délais de transport, capacité "
+                 "de stockage sur site réduite… Un scénario peut combiner plusieurs perturbations.",
+    "plan_base": "Réutiliser le plan de base (chromosome optimisé sans perturbation) d'une exécution "
+                 "antérieure évite de le réoptimiser : seuls les scénarios sont évalués, ce qui "
+                 "garantit aussi une référence identique pour comparer plusieurs séries de scénarios.",
 }
 
 
