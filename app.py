@@ -403,6 +403,30 @@ def comparer_valeurs_base(res, s2):
                   "l'écart. À droite du trait = plus long ou plus cher que le plan de base."))
 
 
+_CSS_ARBRE = """
+<style>
+.stApp div[class*="st-key-tbg_"] button[kind]{justify-content:flex-start;border:none !important;background:transparent !important;
+  box-shadow:none !important;padding:2px 4px !important;min-height:30px}
+.stApp div[class*="st-key-tbg_"] button[kind] p{font-size:.92rem;color:#3b3a39}
+.stApp div[class*="st-key-tbl_"] button[kind]{justify-content:flex-start;border:none !important;background:transparent !important;
+  box-shadow:none !important;padding:1px 4px 1px 20px !important;min-height:28px}
+.stApp div[class*="st-key-tbl_"] button[kind] p{font-size:.88rem;color:#1f6fd1 !important;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.stApp div[class*="st-key-tbl_"] button[kind]:hover{background:rgba(31,111,209,.07) !important}
+.stApp div[class*="st-key-tbl_"][class*="__ouvert"] button[kind]{background:#e6f0fb !important;border-left:3px solid #1f6fd1 !important}
+.stApp div[class*="st-key-tbl_"][class*="__ouvert"] button[kind] p{font-weight:600}
+.ad-badge{background:#edebe9;color:#3b3a39;border-radius:10px;font-size:.75rem;text-align:center;padding:1px 6px;
+  margin-top:5px;min-width:28px}
+.ad-vide{background:#ececec;border-radius:4px;min-height:620px;display:flex;align-items:center;justify-content:center;
+  color:#8a8886;text-align:center;font-size:1rem}
+.ad-vide span{font-size:.8rem}
+div[data-testid="stColumn"] div[data-testid="stHorizontalBlock"]{gap:.3rem}
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-tbl_"]):not(:has(div[class*="st-key-tbg_"])){margin-top:-14px}
+div[class*="st-key-tbg_"]{margin-top:-4px}
+</style>
+"""
+
+
 def aller(code):
     st.session_state["_page"] = code
 
@@ -558,7 +582,7 @@ if page == "build_tables":
     if not f:
         st.info(tr("Aucune instance. Importez un fichier Excel."))
     up = None
-    c_liste, c_ed = st.columns([1.05, 3.4])
+    c_liste, c_ed = st.columns([1.3, 3.4])
     with c_liste:
         st.markdown("#### " + tr("Tables d'entrée"))
         with st.popover("➕ " + tr("Importer une instance"), **PLEIN):
@@ -570,29 +594,46 @@ if page == "build_tables":
                 st.rerun()
         if not f:
             st.stop()
-        filtre = st.text_input(tr("Filtrer"), placeholder="🔎 " + tr("Taper pour filtrer"),
+        filtre = st.text_input(tr("Filtrer"), placeholder="▼ " + tr("Taper pour filtrer"),
                                label_visibility="collapsed").strip().lower()
         groupes = dict(FEUILLES)
         autres = [s for s in f if not any(s in v for v in FEUILLES.values())]
         if autres:
             groupes["Autres tables"] = autres
         if st.session_state.get("table") not in f:
-            st.session_state["table"] = "site_parameters" if "site_parameters" in f else list(f)[0]
-        st.markdown('<div class="ad-liste">', unsafe_allow_html=True)
-        for g, noms_f in groupes.items():
+            st.session_state["table"] = None  # aucune table ouverte par défaut : ouverture au clic
+        ouverts = st.session_state.setdefault("tb_groupes_ouverts", {list(groupes)[0]})
+        st.markdown(_CSS_ARBRE, unsafe_allow_html=True)
+        for gi, (g, noms_f) in enumerate(groupes.items()):
             vis = [s for s in noms_f if s in f and (not filtre or filtre in s.lower()
                                                      or filtre in tr(DESC_FEUILLES.get(s, "")).lower())]
             if not vis:
                 continue
-            st.markdown(f'<div class="ad-section">▾ {tr(g).upper()}</div>', unsafe_allow_html=True)
+            ouvert = bool(filtre) or g in ouverts
+
+            def _plier(g=g):
+                o = st.session_state["tb_groupes_ouverts"]
+                o.symmetric_difference_update({g})
+            st.button(("⌄  " if ouvert else "›  ") + tr(g), key=f"tbg_{gi}", on_click=_plier, **PLEIN,
+                      help=tr("{n} tables", n=len(vis)))
+            if not ouvert:
+                continue
             for s in vis:
                 mark = " ✎" if s in st.session_state["modifie"] else ""
-                st.button(f"{s}{mark}  ·  {len(f[s])}", key=f"tbl_{s}", **PLEIN,
-                          type="primary" if s == st.session_state["table"] else "secondary",
-                          on_click=lambda s=s: st.session_state.update(table=s),
-                          help=tr(DESC_FEUILLES.get(s, "")) or None)
-        st.markdown('</div>', unsafe_allow_html=True)
+                cle = "tbl_" + s + ("__ouvert" if s == st.session_state["table"] else "")
+                c1_, c2_ = st.columns([5, 1.1], gap="small")
+                c1_.button(f"▾ {s}{mark}", key=cle, **PLEIN,
+                           on_click=lambda s=s: st.session_state.update(table=s),
+                           help=tr(DESC_FEUILLES.get(s, "")) or None)
+                c2_.markdown(f'<div class="ad-badge">{len(f[s])}</div>', unsafe_allow_html=True)
 
+    if not st.session_state.get("table"):
+        with c_ed:
+            st.markdown('<div class="ad-vide"><div>' + tr("Cliquez sur une table à gauche pour l'ouvrir.")
+                        + '<br><span>' + tr("{n} tables dans {g} domaines · instance {i}", n=len(f),
+                                            g=len([g for g, v in groupes.items() if any(x in f for x in v)]), i=nom)
+                        + '</span></div></div>', unsafe_allow_html=True)
+        st.stop()
     feuille = st.session_state["table"]
     ver = st.session_state.setdefault("ed_ver", {}).get(feuille, 0)
 
@@ -603,6 +644,7 @@ if page == "build_tables":
         st.session_state.setdefault("valid", {}).pop(feuille, None)
 
     with c_ed:
+        st.button("✕ " + tr("Fermer la table"), key="tbl_fermer", on_click=lambda: st.session_state.update(table=None))
         entete_table(tr("Table d'entrée"), feuille, tr(DESC_FEUILLES.get(feuille, "")))
         df0 = f[feuille]
         sel = st.multiselect(tr("Lignes sélectionnées (pour dupliquer ou supprimer)"), list(range(len(df0))),

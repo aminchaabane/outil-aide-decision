@@ -1371,6 +1371,10 @@ EN = {
     "Absorption, adaptation": "Absorption, adaptation",
     "Indicateurs du plan": "Plan indicators",
     "Avancement 4D par site": "4D progress by site",
+    "Cliquez sur une table à gauche pour l'ouvrir.": "Click a table on the left to open it.",
+    "Fermer la table": "Close table",
+    "{n} tables": "{n} tables",
+    "{n} tables dans {g} domaines · instance {i}": "{n} tables in {g} domains · instance {i}",
     # --- bibliothèque de modèles ---
     'Données valides': 'Valid data',
     '{n} erreur(s) dans les données': '{n} data error(s)',

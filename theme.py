@@ -32,6 +32,11 @@ CSS_SOMBRE = """
 .tb-kpi .dl,.tb-filtre,.tb-sect,.ad-section,.ad-foot,.gd-e{color:var(--ad-txt2) !important}
 .tb-filtre b{color:#f3f2f1 !important}
 .ad-lp-sub{background:#262a33 !important;color:#f3f2f1}
+.ad-badge{background:#353a45 !important;color:#e6e4e1 !important}
+.ad-vide{background:#1a1d24 !important;color:#b3b0ad !important}
+.stApp div[class*="st-key-tbg_"] button[kind] p{color:#e6e4e1 !important}
+.stApp div[class*="st-key-tbl_"] button[kind] p{color:#6cb4f0 !important}
+.stApp div[class*="st-key-tbl_"][class*="__ouvert"] button[kind]{background:#1b2b40 !important}
 .gd-boite{background:#1b2b40 !important;color:#e1dfdd}
 .gd-e:before,.gd-e:after{background:var(--ad-bord)}
 </style>
