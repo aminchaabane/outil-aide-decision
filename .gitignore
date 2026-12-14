@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
-resultats/
+resultats/*
+!resultats/20261212_demo_resilience_base/
 donnees/coordonnees/
 .venv/
 venv/

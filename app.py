@@ -1115,7 +1115,10 @@ elif page == "analyze_res":
                   inst=par["Instance"], pop=par["Population"], gen=par["Generations"], gr=par["Graines"],
                   ml=tr("oui") if par.get("Modes_libres") else tr("non"), d=par["Duree_s"] / 60))
     try:
-        sp = pd.read_excel(cfg["instance"], sheet_name="site_parameters").set_index("site")
+        ich = cfg["instance"]
+        if not os.path.exists(ich):  # exécution déplacée (ex. démo du dépôt) : chercher dans donnees/
+            ich = os.path.join(D_DONNEES, os.path.basename(ich))
+        sp = pd.read_excel(ich, sheet_name="site_parameters").set_index("site")
     except Exception:  # noqa: BLE001
         sp = pd.DataFrame()
 

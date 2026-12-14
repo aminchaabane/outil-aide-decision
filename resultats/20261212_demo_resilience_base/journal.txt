@@ -1,0 +1,217 @@
+Modèle : ga_ssgs_min_time_rnr_deliveries.py (min_time)
+Instance : input_10_sites_echelonne.xlsx | horizon 900 | pop 12 | générations 8 | graines [1, 2]
+Sheets: ['initial_stock', 'prod_capacity', 'stock_capacity', 'renewable_resource_usage', 'nonrenewable_resource_usage', 'operation_time', 'available_renewable', 'available_nonrenewable', 'initial_nonrenewable', 'precedence', 'vehicle_availability', 'vehicle_module_mapping', 'travel_times', 'module_times', 'assembly_params', 'req_modules', 'rra_by_project', 'rnra', 'rr_usage_mode', 'rnr_usage_mode', 'precedence_assembly', 'site_parameters', 'global_parameters', 'site_module_stock_cost', 'site_module_stock_capacity']
+
+>>> [1/18] Graine 1 : plan de base (min_time)
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=433.00 | C=7610386.63 | penalty=0.0
+Generation    1/8 | best T=433.00 | C=7610386.63 | penalty=0.0 | feasible pop=12/12
+Generation    2/8 | best T=433.00 | C=7467658.32 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=431.00 | C=7650834.99 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=431.00 | C=7437518.74 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=429.00 | C=7442968.75 | penalty=0.0 | feasible pop=12/12
+Generation    8/8 | best T=427.00 | C=7368028.04 | penalty=0.0 | feasible pop=12/12
+A1_usine_moins50pct_p1-60 : plan existant décodé (absorption) T=427.0
+
+>>> [2/18] Graine 1 : A1_usine_moins50pct_p1-60 : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=433.00 | C=7610386.63 | penalty=0.0
+Generation    1/8 | best T=433.00 | C=7610386.63 | penalty=0.0 | feasible pop=12/12
+Generation    2/8 | best T=433.00 | C=7467658.32 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=431.00 | C=7650834.99 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=431.00 | C=7437518.74 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=429.00 | C=7442968.75 | penalty=0.0 | feasible pop=12/12
+Generation    8/8 | best T=427.00 | C=7368028.04 | penalty=0.0 | feasible pop=12/12
+A2_trajets_plus50pct : plan existant décodé (absorption) T=530.0
+
+>>> [3/18] Graine 1 : A2_trajets_plus50pct : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=538.00 | C=9294520.76 | penalty=0.0
+Generation    1/8 | best T=528.00 | C=8798247.51 | penalty=0.0 | feasible pop=12/12
+Generation    2/8 | best T=515.00 | C=8904381.41 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=512.00 | C=8756457.78 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=510.00 | C=8756442.78 | penalty=0.0 | feasible pop=12/12
+A3_perte_trailer : plan existant décodé (absorption) T=473.0
+
+>>> [4/18] Graine 1 : A3_perte_trailer : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=474.00 | C=8681456.61 | penalty=0.0
+Generation    1/8 | best T=474.00 | C=8681456.61 | penalty=0.0 | feasible pop=12/12
+Generation    2/8 | best T=470.00 | C=8642694.79 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=463.00 | C=8615003.19 | penalty=0.0 | feasible pop=12/12
+Generation    4/8 | best T=462.00 | C=8602801.23 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=459.00 | C=8629413.97 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=458.00 | C=8599074.70 | penalty=0.0 | feasible pop=12/12
+Generation    7/8 | best T=455.00 | C=8686408.62 | penalty=0.0 | feasible pop=12/12
+A5_operateurs_moins50pct : plan existant décodé (absorption) T=427.0
+
+>>> [5/18] Graine 1 : A5_operateurs_moins50pct : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=433.00 | C=7656646.63 | penalty=0.0
+Generation    1/8 | best T=433.00 | C=7656646.63 | penalty=0.0 | feasible pop=12/12
+Generation    2/8 | best T=431.00 | C=7647445.80 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=429.00 | C=7561363.71 | penalty=0.0 | feasible pop=12/12
+Generation    4/8 | best T=426.00 | C=7444745.69 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=426.00 | C=7444745.69 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=421.00 | C=7628157.36 | penalty=0.0 | feasible pop=12/12
+Generation    8/8 | best T=419.00 | C=7620997.21 | penalty=0.0 | feasible pop=12/12
+A6_stockage_site_x0.5 : plan existant décodé (absorption) T=489.0
+
+>>> [6/18] Graine 1 : A6_stockage_site_x0.5 : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=473.00 | C=7290720.31 | penalty=0.0
+Generation    1/8 | best T=461.00 | C=7191892.08 | penalty=0.0 | feasible pop=6/12
+Generation    2/8 | best T=448.00 | C=7009841.92 | penalty=0.0 | feasible pop=12/12
+Generation    4/8 | best T=446.00 | C=7001458.88 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=446.00 | C=7001458.88 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=446.00 | C=6999984.17 | penalty=0.0 | feasible pop=12/12
+B03_retard40_t81 : plan existant décodé (absorption) T=441.0
+
+>>> [7/18] Graine 1 : B03_retard40_t81 : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=436.00 | C=7691315.00 | penalty=0.0
+Generation    1/8 | best T=435.00 | C=7625029.75 | penalty=0.0 | feasible pop=12/12
+Generation    2/8 | best T=434.00 | C=7540231.52 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=432.00 | C=7629216.06 | penalty=0.0 | feasible pop=12/12
+Generation    4/8 | best T=430.00 | C=7616296.28 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=430.00 | C=7616296.28 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=430.00 | C=7616243.78 | penalty=0.0 | feasible pop=12/12
+Generation    7/8 | best T=430.00 | C=7494666.53 | penalty=0.0 | feasible pop=12/12
+B06_partielle50_t81 : plan existant décodé (absorption) T=441.0
+
+>>> [8/18] Graine 1 : B06_partielle50_t81 : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=445.00 | C=7715795.30 | penalty=0.0
+Generation    1/8 | best T=440.00 | C=6899892.27 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=424.00 | C=7554540.95 | penalty=0.0 | feasible pop=12/12
+Generation    4/8 | best T=423.00 | C=7360117.13 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=423.00 | C=7360117.13 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=423.00 | C=7358876.62 | penalty=0.0 | feasible pop=12/12
+Generation    8/8 | best T=422.00 | C=7387886.53 | penalty=0.0 | feasible pop=12/12
+B11_fournisseur_p0.6_max40 : plan existant décodé (absorption) T=433.0
+
+>>> [9/18] Graine 1 : B11_fournisseur_p0.6_max40 : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=433.00 | C=7512870.44 | penalty=0.0
+Generation    1/8 | best T=433.00 | C=7512870.44 | penalty=0.0 | feasible pop=12/12
+Generation    2/8 | best T=429.00 | C=7506639.17 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=428.00 | C=7582264.59 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=428.00 | C=7582264.59 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=425.00 | C=7483823.50 | penalty=0.0 | feasible pop=12/12
+
+>>> [10/18] Graine 2 : plan de base (min_time)
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=431.00 | C=7522545.28 | penalty=0.0
+Generation    1/8 | best T=431.00 | C=7522545.28 | penalty=0.0 | feasible pop=12/12
+Generation    2/8 | best T=430.00 | C=7589975.16 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=425.00 | C=7435009.88 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=425.00 | C=7435009.88 | penalty=0.0 | feasible pop=12/12
+Generation    8/8 | best T=423.00 | C=7652731.36 | penalty=0.0 | feasible pop=12/12
+A1_usine_moins50pct_p1-60 : plan existant décodé (absorption) T=423.0
+
+>>> [11/18] Graine 2 : A1_usine_moins50pct_p1-60 : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=431.00 | C=7522545.28 | penalty=0.0
+Generation    1/8 | best T=431.00 | C=7522545.28 | penalty=0.0 | feasible pop=12/12
+Generation    2/8 | best T=430.00 | C=7589975.16 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=425.00 | C=7435009.88 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=425.00 | C=7435009.88 | penalty=0.0 | feasible pop=12/12
+Generation    8/8 | best T=423.00 | C=7652731.36 | penalty=0.0 | feasible pop=12/12
+A2_trajets_plus50pct : plan existant décodé (absorption) T=541.0
+
+>>> [12/18] Graine 2 : A2_trajets_plus50pct : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=542.00 | C=9192347.66 | penalty=0.0
+Generation    1/8 | best T=531.00 | C=8798678.90 | penalty=0.0 | feasible pop=12/12
+Generation    2/8 | best T=525.00 | C=9165973.71 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=517.00 | C=9403817.27 | penalty=0.0 | feasible pop=12/12
+Generation    4/8 | best T=512.00 | C=9028685.13 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=507.00 | C=9063032.09 | penalty=0.0 | feasible pop=12/12
+Generation    7/8 | best T=506.00 | C=9086363.62 | penalty=0.0 | feasible pop=12/12
+Generation    8/8 | best T=502.00 | C=9078706.22 | penalty=0.0 | feasible pop=12/12
+A3_perte_trailer : plan existant décodé (absorption) T=481.0
+
+>>> [13/18] Graine 2 : A3_perte_trailer : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=479.00 | C=8636266.28 | penalty=0.0
+Generation    1/8 | best T=472.00 | C=8542310.47 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=467.00 | C=8503505.24 | penalty=0.0 | feasible pop=12/12
+Generation    4/8 | best T=464.00 | C=8362675.14 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=463.00 | C=8445753.65 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=460.00 | C=8285833.54 | penalty=0.0 | feasible pop=12/12
+Generation    8/8 | best T=459.00 | C=8274076.85 | penalty=0.0 | feasible pop=12/12
+A5_operateurs_moins50pct : plan existant décodé (absorption) T=423.0
+
+>>> [14/18] Graine 2 : A5_operateurs_moins50pct : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=431.00 | C=7578682.78 | penalty=0.0
+Generation    1/8 | best T=431.00 | C=7578682.78 | penalty=0.0 | feasible pop=12/12
+Generation    2/8 | best T=430.00 | C=7636235.16 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=425.00 | C=7476882.38 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=425.00 | C=7476882.38 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=423.00 | C=7453581.30 | penalty=0.0 | feasible pop=12/12
+A6_stockage_site_x0.5 : plan existant décodé (absorption) T=471.0
+
+>>> [15/18] Graine 2 : A6_stockage_site_x0.5 : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=471.00 | C=5903408.26 | penalty=0.0
+Generation    1/8 | best T=465.00 | C=7228681.86 | penalty=0.0 | feasible pop=7/12
+Generation    2/8 | best T=460.00 | C=5898195.44 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=460.00 | C=5898195.44 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=457.00 | C=5855631.96 | penalty=0.0 | feasible pop=12/12
+Generation    7/8 | best T=457.00 | C=5776024.08 | penalty=0.0 | feasible pop=12/12
+B03_retard40_t81 : plan existant décodé (absorption) T=448.0
+
+>>> [16/18] Graine 2 : B03_retard40_t81 : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=436.00 | C=7622088.37 | penalty=0.0
+Generation    1/8 | best T=434.00 | C=7697281.35 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=434.00 | C=7693891.35 | penalty=0.0 | feasible pop=12/12
+Generation    4/8 | best T=433.00 | C=7668754.72 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=433.00 | C=7668754.72 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=432.00 | C=7679617.55 | penalty=0.0 | feasible pop=12/12
+Generation    8/8 | best T=432.00 | C=7669016.72 | penalty=0.0 | feasible pop=12/12
+B06_partielle50_t81 : plan existant décodé (absorption) T=435.0
+
+>>> [17/18] Graine 2 : B06_partielle50_t81 : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=442.00 | C=7741820.76 | penalty=0.0
+Generation    1/8 | best T=438.00 | C=7633344.24 | penalty=0.0 | feasible pop=12/12
+Generation    2/8 | best T=438.00 | C=7524377.47 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=436.00 | C=7592738.30 | penalty=0.0 | feasible pop=12/12
+Generation    4/8 | best T=432.00 | C=7598227.96 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=432.00 | C=7590547.80 | penalty=0.0 | feasible pop=12/12
+Generation    6/8 | best T=429.00 | C=7676375.26 | penalty=0.0 | feasible pop=12/12
+Generation    7/8 | best T=416.00 | C=7543079.86 | penalty=0.0 | feasible pop=12/12
+B11_fournisseur_p0.6_max40 : plan existant décodé (absorption) T=439.0
+
+>>> [18/18] Graine 2 : B11_fournisseur_p0.6_max40 : réoptimisation
+Initial evaluation 1/12
+Initial evaluation 10/12
+Initial best | T=440.00 | C=7513106.16 | penalty=0.0
+Generation    1/8 | best T=438.00 | C=7725418.52 | penalty=0.0 | feasible pop=12/12
+Generation    2/8 | best T=436.00 | C=7472366.54 | penalty=0.0 | feasible pop=12/12
+Generation    3/8 | best T=432.00 | C=7523164.30 | penalty=0.0 | feasible pop=12/12
+Generation    4/8 | best T=429.00 | C=7530857.55 | penalty=0.0 | feasible pop=12/12
+Generation    5/8 | best T=429.00 | C=7530857.55 | penalty=0.0 | feasible pop=12/12
+Generation    7/8 | best T=428.00 | C=7527193.75 | penalty=0.0 | feasible pop=12/12
+Generation    8/8 | best T=426.00 | C=7445655.85 | penalty=0.0 | feasible pop=12/12
+
+Terminé.
