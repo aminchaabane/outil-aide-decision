@@ -120,3 +120,10 @@ are not the real designs.
 
 Assumptions to validate: only assembly is frozen at t; library probabilities/magnitudes are placeholders;
 `module_availability` is not read by the GA model; the Thesis preset follows table 6.1.
+
+## Earned value (EVM)
+
+ANALYZE › Result tables › Gantt › **💰 Earned value (EVM)** tab (scenario vs. the baseline plan of the same seed): status date t,
+PV, EV, AC, BAC, CV = EV − AC, SV = EV − PV, CPI = EV / AC, SPI = EV / PV, percent complete, earned schedule (ES), time-based SPI,
+EAC = BAC / CPI; S-curves, per-site table, CSV exports. Costed work packages: assembly activities and transport trips. Optional:
+storage costs (only known as totals) spread over a reconstructed inventory profile (assumption). Module: `evm.py`.

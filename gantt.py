@@ -584,7 +584,7 @@ def ecart_base(plan, base, sp, key):
 
 
 def onglet_gantt(plans, sp, cle_plan, L_PLAN):
-    """Sélection du plan puis sous-onglets : écart au plan de base, vue d'ensemble, usine, transport, montage."""
+    """Sélection du plan puis sous-onglets : écart au plan de base, valeur acquise, vue d'ensemble, usine, transport, montage."""
     sc_, gr, pl = cle_plan
     plan = plans[cle_plan]
     base = plans.get(("BASE", gr, "base")) if (sc_, pl) != ("BASE", "base") else None
@@ -599,13 +599,16 @@ def onglet_gantt(plans, sp, cle_plan, L_PLAN):
     sp_ = sp if sp is not None else pd.DataFrame()
     noms = [tr("Vue d'ensemble"), "🏭 " + tr("Usine"), "🚚 " + tr("Transport"), "🏗️ " + tr("Montage sur site")]
     if base is not None:
-        noms = ["⚖️ " + tr("Écart au plan de base")] + noms
+        noms = ["⚖️ " + tr("Écart au plan de base"), "💰 " + tr("Valeur acquise (EVM)")] + noms
     t = st.tabs(noms)
     k = 0
     if base is not None:
         with t[0]:
             ecart_base(plan, base, sp_, "g_ecart")
-        k = 1
+        with t[1]:
+            import evm
+            evm.onglet_evm(plan, base, "g_evm")
+        k = 2
     with t[k]:
         vue_ensemble(plan, sp_, mcol, "g_ens", base=base, mode=mode)
     with t[k + 1]:

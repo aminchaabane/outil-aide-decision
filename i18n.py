@@ -1375,6 +1375,67 @@ EN = {
     "Fermer la table": "Close table",
     "{n} tables": "{n} tables",
     "{n} tables dans {g} domaines · instance {i}": "{n} tables in {g} domains · instance {i}",
+    "- **Référence (budget)** : le plan de base de la même graine ; **réalisé** : le plan du scénario.\n- **Lots de travail** : chaque activité de montage (coût du mode retenu, réparti linéairement entre début et fin) et chaque voyage de transport (coût réparti entre départ et arrivée). La VA d'un voyage est valorisée au coût unitaire du plan de base pour le couple site × module.\n- **Ce que le modèle ne chiffre pas lot par lot** : la production en usine (aucun coût par lot) et les coûts de stockage (seulement des totaux par plan). Avec l'option « stockage », ces totaux sont répartis dans le temps au prorata d'un stock reconstitué (arrivées − consommation estimée par l'avancement du montage du site ; en usine : production − expéditions) : c'est une **hypothèse**.\n- **Pénalité de retard** (DelayCost) : exclue, ce n'est pas du travail ; elle apparaît dans le coût C du scénario.\n- **Coûts réels** : ce sont les coûts calculés par le modèle pour le plan perturbé, pas une comptabilité de chantier. Pour un suivi réel, remplacer CR par les coûts engagés et l'avancement par les relevés.": "- **Baseline (budget)**: the baseline plan of the same seed; **actual**: the scenario plan.\n- **Work packages**: each assembly activity (cost of the selected mode, spread linearly between start and finish) and each transport trip (cost spread between departure and arrival). The EV of a trip is valued at the baseline unit cost of its site × module pair.\n- **What the model does not cost package by package**: factory production (no cost per lot) and storage costs (only plan totals). With the “storage” option, these totals are spread over time in proportion to a reconstructed inventory (arrivals − consumption estimated from the site's assembly progress; at the factory: production − shipments): this is an **assumption**.\n- **Delay penalty** (DelayCost): excluded, it is not work; it appears in the scenario cost C.\n- **Actual costs**: these are the costs computed by the model for the disrupted plan, not site accounting. For real monitoring, replace AC with committed costs and progress with field measurements.",
+    "Avancement (VA / BAC)": "Percent complete (EV / BAC)",
+    "Budget (au plan de base) du travail réellement accompli dans le scénario à cette date.": "Baseline budget of the work actually completed in the scenario at this date.",
+    "Budget du travail que le plan de base prévoyait d'avoir réalisé à la date d'analyse.": "Budget of the work the baseline plan expected to have completed by the status date.",
+    "Budget à l'achèvement (BAC)": "Budget at completion (BAC)",
+    "CR — coût réel": "AC — actual cost",
+    "Courbes en S de la valeur acquise (cumul, $)": "Earned value S-curves (cumulative, $)",
+    "Courbes pour": "Curves for",
+    "Coût engagé à cette date dans le scénario (coûts calculés par le modèle).": "Cost incurred by this date in the scenario (costs computed by the model).",
+    "Coût réel (CR)": "Actual cost (AC)",
+    "Coût total du plan de base pour le périmètre choisi.": "Total baseline cost for the selected scope.",
+    "Coûts pris en compte": "Costs included",
+    "Date d'analyse (période)": "Status date (period)",
+    "Délai acquis (ES)": "Earned schedule (ES)",
+    "Délai puis coût : 🟢 ≥ 1 ; 🟡 0,90–1 ; 🔴 < 0,90": "Schedule then cost: 🟢 ≥ 1; 🟡 0.90–1; 🔴 < 0.90",
+    "Estimation à l'achèvement (EAC = BAC / IPC)": "Estimate at completion (EAC = BAC / CPI)",
+    "IPC": "CPI",
+    "IPC = VA / CR. Supérieur à 1 : sous le budget ; inférieur à 1 : dépassement.": "CPI = EV / AC. Above 1: under budget; below 1: over budget.",
+    "IPD": "SPI",
+    "IPD = VA / VP. Supérieur à 1 : en avance ; inférieur à 1 : en retard. Revient à 1 en fin de projet : lire aussi le délai acquis.": "SPI = EV / PV. Above 1: ahead of schedule; below 1: behind. Returns to 1 at project end: also read the earned schedule.",
+    "IPD en temps (ES / t)": "Time-based SPI (ES / t)",
+    "Indicateurs par site à la période {t}": "Indicators by site at period {t}",
+    "Indice de performance des coûts (IPC)": "Cost performance index (CPI)",
+    "Indice de performance des délais (IPD)": "Schedule performance index (SPI)",
+    "Le travail accompli a coûté exactement son budget (IPC = 1).": "The work performed cost exactly its budget (CPI = 1).",
+    "Le travail accompli a coûté moins que son budget (IPC = {i}, VC = {vc}).": "The work performed cost less than its budget (CPI = {i}, CV = {vc}).",
+    "Le travail accompli a coûté plus que son budget (IPC = {i}, VC = {vc}) : **dépassement de coûts**. À ce rythme, le coût final estimé (EAC = BAC / IPC) serait {eac} pour un budget de {bac}.": "The work performed cost more than its budget (CPI = {i}, CV = {vc}): **cost overrun**. At this rate, the estimate at completion (EAC = BAC / CPI) would be {eac} for a budget of {bac}.",
+    "Montage + transport": "Assembly + transport",
+    "Montage + transport + stockage (réparti, approx.)": "Assembly + transport + storage (spread, approx.)",
+    "Montage et transport sont chiffrés activité par activité et voyage par voyage par le modèle. Les coûts de stockage ne sont connus qu'en total : ils sont répartis dans le temps au prorata d'un profil de stock reconstitué (hypothèse).": "The model costs assembly activity by activity and transport trip by trip. Storage costs are only known as totals: they are spread over time in proportion to a reconstructed inventory profile (assumption).",
+    "Méthode et limites": "Method and limitations",
+    "Négative : dépassement de budget.": "Negative: over budget.",
+    "Négative : retard par rapport au plan de base (exprimé en dollars de travail).": "Negative: behind the baseline plan (expressed in dollars of work).",
+    "Par défaut : la période où le retard en valeur (VA − VP) est le plus grand.": "Default: the period where the value lag (EV − PV) is largest.",
+    "Projet": "Project",
+    "Projet (tous les sites)": "Project (all sites)",
+    "Période à laquelle le plan de base prévoyait d'avoir acquis la VA actuelle. Retard en périodes = date d'analyse − ES.": "Period by which the baseline plan expected to have earned the current EV. Delay in periods = status date − ES.",
+    "Stock en usine": "Factory inventory",
+    "Télécharger le tableau (CSV)": "Download table (CSV)",
+    "Télécharger les courbes (CSV)": "Download curves (CSV)",
+    "VA — travail acquis": "EV — earned value",
+    "VP — plan de base": "PV — baseline plan",
+    "Valeur acquise (VA)": "Earned value (EV)",
+    "Valeur planifiée (VP)": "Planned value (PV)",
+    "Variance de coût (VC = VA − CR)": "Cost variance (CV = EV − AC)",
+    "Variance de délai (VD = VA − VP)": "Schedule variance (SV = EV − PV)",
+    "Variante temporelle de l'IPD (earned schedule) : ne revient pas artificiellement à 1 en fin de projet.": "Time-based variant of the SPI (earned schedule): does not artificially return to 1 at project end.",
+    "date d'analyse": "status date",
+    "À la période {t}, l'avancement est conforme au plan de base (IPD = 1).": "At period {t}, progress matches the baseline plan (SPI = 1).",
+    "À la période {t}, le projet a réalisé {p} % du travail prévu par le plan de base (IPD = {i}) : il est **en retard**. Le travail acquis correspond à ce que le plan de base prévoyait d'avoir fait à la période {es} (retard ≈ {r} périodes).": "At period {t}, the project has completed {p}% of the work planned by the baseline (SPI = {i}): it is **behind schedule**. The earned work matches what the baseline expected by period {es} (delay ≈ {r} periods).",
+    "À la période {t}, le projet est **en avance** sur le plan de base (IPD = {i}).": "At period {t}, the project is **ahead** of the baseline plan (SPI = {i}).",
+    "Valeur acquise (EVM)": "Earned value (EVM)",
+    "VP": "PV",
+    "VA": "EV",
+    "CR": "AC",
+    "VC": "CV",
+    "VD": "SV",
+    "IPC = VA / CR": "CPI = EV / AC",
+    "IPD = VA / VP": "SPI = EV / PV",
+    "EAC = BAC / IPC": "EAC = BAC / CPI",
+    "coût final prévu si l'efficacité des coûts observée se maintient.": "forecast final cost if the observed cost efficiency continues.",
     # --- bibliothèque de modèles ---
     'Données valides': 'Valid data',
     '{n} erreur(s) dans les données': '{n} data error(s)',
@@ -1633,6 +1694,15 @@ Valider les données ; « Ouvrir » charge le modèle dans les trois sections ; 
   amélioration avant l'arrêt ; *graine* : réplication indépendante du GA stochastique.
 * *Absorption / adaptation / récupération* : capacités de résilience mesurées par la perte sans
   réordonnancement, la perte après réordonnancement et la part de la perte regagnée.
+* *Valeur acquise (EVM)* — Gantt › onglet « 💰 Valeur acquise » : à une **date d'analyse** t, la *valeur
+  planifiée* (**VP**) est le budget du travail que le plan de base prévoyait d'avoir fait ; la *valeur acquise*
+  (**VA**) est le budget du travail réellement accompli dans le scénario (ex. 50 % d'un lot de 10 000 $ =
+  5 000 $) ; le *coût réel* (**CR**) est le coût engagé à t. *Variance de coût* **VC = VA − CR** (négative =
+  dépassement) ; *variance de délai* **VD = VA − VP** (négative = retard) ; *indice de performance des coûts*
+  **IPC = VA / CR** et *des délais* **IPD = VA / VP** (> 1 favorable, < 1 défavorable) ; *budget à
+  l'achèvement* **BAC** ; *estimation à l'achèvement* **EAC = BAC / IPC** ; *délai acquis* **ES** (date où le
+  plan de base atteignait la VA actuelle). Ici, les lots chiffrés sont les activités de montage et les voyages
+  de transport ; les coûts de stockage ne sont connus qu'en total (répartition approchée en option).
 
 **Les trois plans comparés pour chaque scénario**
 
@@ -1721,6 +1791,15 @@ into the three sections; run status queue on the right.
   replication of the stochastic GA.
 * *Absorption / adaptation / recovery*: resilience capacities measured by the loss without rescheduling, the
   loss after rescheduling and the share of the loss regained.
+* *Earned value (EVM)* — Gantt › “💰 Earned value” tab: at a **status date** t, *planned value* (**PV**) is the
+  budget of the work the baseline expected to have done; *earned value* (**EV**) is the budget of the work
+  actually completed in the scenario (e.g. 50 % of a $10,000 package = $5,000); *actual cost* (**AC**) is the
+  cost incurred by t. *Cost variance* **CV = EV − AC** (negative = overrun); *schedule variance*
+  **SV = EV − PV** (negative = behind); *cost performance index* **CPI = EV / AC** and *schedule performance
+  index* **SPI = EV / PV** (> 1 favourable, < 1 unfavourable); *budget at completion* **BAC**; *estimate at
+  completion* **EAC = BAC / CPI**; *earned schedule* **ES** (date when the baseline reached the current EV).
+  Costed work packages here are assembly activities and transport trips; storage costs are only known as
+  totals (approximate spreading as an option). French labels: VP, VA, CR, VC, VD, IPC, IPD.
 
 **The three plans compared for each scenario**
 

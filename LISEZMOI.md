@@ -248,3 +248,12 @@ glossaire, scénarios du corpus, bibliothèque de modèles).
   l'onglet du navigateur, rouge ÉTS (#E40031, relevé sur le logo) comme couleur principale et gris foncé
   (#4D4D4F) pour les bandeaux secondaires. Les couleurs des graphiques (plan A bleu, plan B orange) sont
   inchangées. Logos fournis par A. Chaabane (icones/logo_ets_fr.png, logo_ets_en.png).
+
+## Valeur acquise (EVM)
+
+ANALYZE › Tables de résultats › Gantt › onglet **💰 Valeur acquise (EVM)** (scénario comparé au plan de base de la même graine) :
+date d'analyse t (curseur), tuiles VP, VA, CR, BAC, VC = VA − CR, VD = VA − VP, IPC = VA / CR, IPD = VA / VP,
+avancement, délai acquis (ES), IPD en temps (ES / t), EAC = BAC / IPC ; phrases d'interprétation ; courbes en S
+(projet ou site) ; tableau par site ; exports CSV. Lots chiffrés : activités de montage et voyages de transport
+(coûts du modèle). Option : coûts de stockage, connus seulement en total, répartis selon un stock reconstitué
+(hypothèse). Production en usine (pas de coût par lot) et pénalités de retard exclues. Module : `evm.py`.
