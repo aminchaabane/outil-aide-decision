@@ -127,3 +127,9 @@ ANALYZE › Result tables › Gantt › **💰 Earned value (EVM)** tab (scenari
 PV, EV, AC, BAC, CV = EV − AC, SV = EV − PV, CPI = EV / AC, SPI = EV / PV, percent complete, earned schedule (ES), time-based SPI,
 EAC = BAC / CPI; S-curves, per-site table, CSV exports. Costed work packages: assembly activities and transport trips. Optional:
 storage costs (only known as totals) spread over a reconstructed inventory profile (assumption). Module: `evm.py`.
+
+## Baseline plan results
+
+ANALYZE › **🧭 Baseline plan results** (`base_resultats.py`, also a tile on the home page) gathers everything the model produces
+without disruption, by run and seed: summary, sites and deadlines, schedule (Gantt), factory and transport, resources, budget
+S-curve (PV), comparison of baseline plans across runs and Excel export.

@@ -257,3 +257,11 @@ avancement, délai acquis (ES), IPD en temps (ES / t), EAC = BAC / IPC ; phrases
 (projet ou site) ; tableau par site ; exports CSV. Lots chiffrés : activités de montage et voyages de transport
 (coûts du modèle). Option : coûts de stockage, connus seulement en total, répartis selon un stock reconstitué
 (hypothèse). Production en usine (pas de coût par lot) et pénalités de retard exclues. Module : `evm.py`.
+
+## Résultats du plan de base
+
+ANALYZE › **🧭 Résultats du plan de base** (module `base_resultats.py`, aussi en tuile sur l'accueil) regroupe tout ce que le
+modèle produit sans perturbation, par exécution et graine : synthèse (T, C, faisabilité, décomposition des coûts, tableau par
+graine avec IC 95 %), sites et échéances (fenêtre de montage, marge), ordonnancement (Gantt), usine et transport, ressources
+(utilisation, périodes saturées, matières), courbe en S du budget (VP), comparaison des plans de base de plusieurs exécutions
+et export Excel.

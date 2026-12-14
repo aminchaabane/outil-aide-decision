@@ -53,6 +53,7 @@ MODULES = [  # (code de page, pictogramme, libellé, sous-titre)
     ("accueil", "modeles", "Modèles", "Bibliothèque des instances"),
     ("guide", "guide", "Parcours guidé", "Pas à pas, en 5 étapes"),
     ("explore_run", "lancer", "Lancer le modèle", "GA-SSGS et scénarios"),
+    ("analyze_base", "courbe", "Plan de base", "Résultats sans perturbation"),
     ("analyze_resil", "resilience", "Résilience", "Absorption, adaptation"),
     ("analyze_dash", "tableau", "Tableau de bord", "Indicateurs du plan"),
     ("analyze_bim", "bim", "Maquette BIM", "Avancement 4D par site"),

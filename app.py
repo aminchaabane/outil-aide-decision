@@ -356,7 +356,8 @@ MENU = [
                              ("build_scen", "⚡", "Scénarios de perturbation")]),
     ("EXPLORE", "Explorer", [("explore_run", "▶️", "Lancer le modèle"),
                              ("explore_suivi", "⏱️", "Suivi des exécutions")]),
-    ("ANALYZE", "Analyser", [("analyze_res", "📊", "Tables de résultats"),
+    ("ANALYZE", "Analyser", [("analyze_base", "🧭", "Résultats du plan de base"),
+                             ("analyze_res", "📊", "Tables de résultats"),
                              ("analyze_map", "🌍", "Carte du réseau"),
                              ("analyze_dash", "📈", "Tableau de bord"),
                              ("analyze_resil", "🛡️", "Comparaison et résilience"),
@@ -1326,6 +1327,10 @@ elif page == "analyze_res":
 # ============================================================================
 # 5. CARTE
 # ============================================================================
+elif page == "analyze_base":
+    from base_resultats import page_base
+    page_base({"D_RES": D_RES, "D_DONNEES": D_DONNEES, "PLEIN": PLEIN, "L_PLAN": L_PLAN})
+
 elif page == "analyze_map":
     from carte import page_carte
     page_carte({"D_DONNEES": D_DONNEES, "D_RES": D_RES, "CAT": CAT, "L_PLAN": L_PLAN, "PLEIN": PLEIN})
