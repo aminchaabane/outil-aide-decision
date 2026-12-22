@@ -840,6 +840,32 @@ elif page == "build_scen":
         st.session_state["_scen_charge"] = choix
         st.session_state["scen_v"] = st.session_state.get("scen_v", 0) + 1
 
+    from scen_import import bloc_import
+    imp = bloc_import({"PERTURBATIONS": PERTURBATIONS, "cibles_pour": cibles_pour, "L": dict(L, _instance=nom),
+                       "COL_SCEN": COL_SCEN,
+                       "PLEIN": PLEIN})
+    if imp:
+        nv = normaliser_scen(imp["df"])
+        if imp["mode"] == "ajouter":
+            nv = normaliser_scen(pd.concat([st.session_state["scen"], nv], ignore_index=True))
+        st.session_state["scen"] = nv
+        st.session_state["scen_v"] += 1
+        if imp["nom"]:
+            base_n, k = imp["nom"], 1
+            nom_f = base_n + ".xlsx"
+            while os.path.exists(os.path.join(D_SCEN, nom_f)):  # ne jamais écraser une bibliothèque existante
+                k += 1
+                nom_f = "%s_%d.xlsx" % (base_n, k)
+            nv.to_excel(os.path.join(D_SCEN, nom_f), index=False)
+            st.session_state["_scen_charge"] = nom_f
+            st.session_state["_scen_suivant"] = nom_f
+        st.session_state["_scen_msg"] = tr("{l} lignes importées ({n} scénarios).", l=len(nv),
+                                           n=nv["scenario"].nunique()) + \
+            (" " + tr("Enregistré sous scenarios/{f}.", f=nom_f) if imp["nom"] else "")
+        st.rerun()
+    if "_scen_msg" in st.session_state:
+        st.success(st.session_state.pop("_scen_msg"))
+
     with st.expander("➕ " + tr("Ajouter une perturbation ou une série de sensibilité"), expanded=False):
         a1, a2 = st.columns(2)
         pert = a1.selectbox(tr("Type"), list(PERTURBATIONS), format_func=lambda k: tr(PERTURBATIONS[k][0]))

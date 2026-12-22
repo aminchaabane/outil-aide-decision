@@ -133,3 +133,9 @@ storage costs (only known as totals) spread over a reconstructed inventory profi
 ANALYZE › **🧭 Baseline plan results** (`base_resultats.py`, also a tile on the home page) gathers everything the model produces
 without disruption, by run and seed: summary, sites and deadlines, schedule (Gantt), factory and transport, resources, budget
 S-curve (PV), comparison of baseline plans across runs and Excel export.
+
+## Importing scenarios from Excel
+
+BUILD › Disruption scenarios › **📥 Import scenarios from Excel** (`scen_import.py`): download the Excel template (a `scenarios`
+sheet with drop-down lists and examples, instructions, disruption list, admissible targets for the open model), fill it in, drop
+it back; each row is checked, previewed, then imported (replace or append) and saved to `scenarios/` without overwriting.

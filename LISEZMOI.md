@@ -265,3 +265,12 @@ modèle produit sans perturbation, par exécution et graine : synthèse (T, C, f
 graine avec IC 95 %), sites et échéances (fenêtre de montage, marge), ordonnancement (Gantt), usine et transport, ressources
 (utilisation, périodes saturées, matières), courbe en S du budget (VP), comparaison des plans de base de plusieurs exécutions
 et export Excel.
+
+## Import de scénarios depuis Excel
+
+BUILD › Scénarios de perturbation › **📥 Importer des scénarios depuis Excel** (module `scen_import.py`) :
+« Télécharger le modèle Excel » donne un classeur avec la feuille `scenarios` à remplir (listes déroulantes, exemples adaptés au
+modèle ouvert), un mode d'emploi, la liste des perturbations et les cibles admises. On dépose ensuite le fichier rempli : l'outil
+vérifie chaque ligne (scénario, code ou libellé de perturbation, nombres, fenêtre, cibles et sites connus), affiche un aperçu,
+puis importe en remplaçant le tableau ou en l'ajoutant, et l'enregistre dans `scenarios/` sans jamais écraser un fichier existant.
+En-têtes acceptés en français ou en anglais.
