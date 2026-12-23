@@ -1,0 +1,113 @@
+{
+ "modele": "modeles/ga_ssgs_min_time_rnr_deliveries.py",
+ "instance": "donnees/input_10_sites_echelonne.xlsx",
+ "horizon": 900,
+ "population": 16,
+ "generations": 10,
+ "arret_stagnation": 25,
+ "graines": [
+  1,
+  2,
+  3
+ ],
+ "modes_libres": true,
+ "elite": null,
+ "replanification": true,
+ "t_replanif": null,
+ "epsilon": null,
+ "plan_base": null,
+ "scenarios": [
+  {
+   "scenario": "A1_usine_moins50pct_p1-60",
+   "perturbation": "prod_capacity_loss",
+   "target": "labor;machine",
+   "site": null,
+   "from_period": 1.0,
+   "to_period": 60.0,
+   "magnitude": 0.5,
+   "prob": null
+  },
+  {
+   "scenario": "A2_trajets_plus50pct",
+   "perturbation": "travel_time_increase",
+   "target": null,
+   "site": null,
+   "from_period": null,
+   "to_period": null,
+   "magnitude": 0.5,
+   "prob": null
+  },
+  {
+   "scenario": "A3_perte_trailer",
+   "perturbation": "vehicle_unavailable",
+   "target": "trailer_2D1",
+   "site": null,
+   "from_period": null,
+   "to_period": null,
+   "magnitude": null,
+   "prob": null
+  },
+  {
+   "scenario": "A4_perte_2_vehicules",
+   "perturbation": "vehicle_unavailable",
+   "target": "trailer_2D1",
+   "site": null,
+   "from_period": null,
+   "to_period": null,
+   "magnitude": null,
+   "prob": null
+  },
+  {
+   "scenario": "A4_perte_2_vehicules",
+   "perturbation": "vehicle_unavailable",
+   "target": "truck_light1",
+   "site": null,
+   "from_period": null,
+   "to_period": null,
+   "magnitude": null,
+   "prob": null
+  },
+  {
+   "scenario": "A5_operateurs_moins50pct",
+   "perturbation": "site_crew_loss",
+   "target": "Operators",
+   "site": null,
+   "from_period": null,
+   "to_period": null,
+   "magnitude": 0.5,
+   "prob": null
+  },
+  {
+   "scenario": "A6_stockage_site_x0.5",
+   "perturbation": "site_stock_capacity",
+   "target": null,
+   "site": null,
+   "from_period": null,
+   "to_period": null,
+   "magnitude": 0.5,
+   "prob": null
+  },
+  {
+   "scenario": "B03_retard40_t81",
+   "perturbation": "delivery_delay",
+   "target": "acier",
+   "site": null,
+   "from_period": 81.0,
+   "to_period": 81.0,
+   "magnitude": 40.0,
+   "prob": null
+  }
+ ],
+ "experience_p1": {
+  "plans": [
+   "integre",
+   "projet",
+   "hierarchique"
+  ],
+  "deltas": [
+   0,
+   30
+  ],
+  "mecanisme": true
+ }
+}

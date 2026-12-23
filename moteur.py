@@ -287,7 +287,9 @@ class Execution:
                 ext["courbes"] = P1.courbes_cumulees(ext, data)
             ext["attendu"] = attendu or {}
             lignes.append(r)
-            plans_p1[(tp, nom, g, plan + (f"_d{extra['Delai_detection']}" if "Delai_detection" in extra else ""))] = ext
+            # plans_p1.pkl reste léger : la page P1 n'utilise que les courbes cumulées et les fins de site
+            plans_p1[(tp, nom, g, plan + (f"_d{extra['Delai_detection']}" if "Delai_detection" in extra else ""))] = {
+                k: ext.get(k) for k in ("courbes", "attendu", "site_completion", "raw_time", "raw_cost", "penalty")}
             return ext
 
         for g in graines:
