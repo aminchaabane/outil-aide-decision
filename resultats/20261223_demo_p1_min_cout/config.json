@@ -1,7 +1,7 @@
 {
  "modele": "modeles/ga_ssgs_min_cost_rnr_deliveries.py",
  "instance": "donnees/input_10_sites_echelonne.xlsx",
- "horizon": 900,
+ "horizon": 1300,
  "population": 16,
  "generations": 10,
  "arret_stagnation": 25,
@@ -101,7 +101,8 @@
  "experience_p1": {
   "plans": [
    "integre",
-   "projet"
+   "projet",
+   "sequentiel"
   ],
   "deltas": [
    0,

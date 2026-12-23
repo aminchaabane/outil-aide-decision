@@ -1078,9 +1078,9 @@ elif page == "explore_run":
                                         "scénario choisi. Résultats dans ANALYZE › « Intégration (P1) »."))
             if p1_on:
                 import integration_p1 as P1M
-                pl_ = st.multiselect(tr("Façons de planifier comparées au plan intégré"), ["projet", "hierarchique"],
-                                     ["projet", "hierarchique"], format_func=lambda k: tr(P1M.NOMS_PLANS[k]),
-                                     key="lp_p1_plans")
+                pl_ = st.multiselect(tr("Façons de planifier comparées au plan intégré"),
+                                     ["projet", "sequentiel", "hierarchique"], ["projet", "sequentiel"],
+                                     format_func=lambda k: tr(P1M.NOMS_PLANS[k]), key="lp_p1_plans")
                 dl_txt = st.text_input(tr("Délais de détection Δ des perturbations (périodes, plan intégré)"),
                                        "0 10 30", key="lp_p1_deltas",
                                        help=tr("Le plan intégré est replanifié à t = début de la perturbation + Δ. "
@@ -1095,7 +1095,9 @@ elif page == "explore_run":
                 if "hierarchique" in pl_ and "min_time" not in modele:
                     st.warning(tr("Le plan hiérarchique demande un modèle « Minimiser la durée »."))
                 exp_p1 = {"plans": ["integre"] + pl_, "deltas": deltas_, "mecanisme": meca}
-                st.caption(tr("Hypothèses : priorité entre projets par échéance (projet par projet) ; usine en "
+                st.caption(tr("Hypothèses : priorité entre projets par échéance (projet par projet) ; séquentiel "
+                              "par phases selon le modèle exact de Y. Hamouda (aucune livraison avant la fin de toute "
+                              "la production, aucun montage avant la fin du transport vers le site) ; usine en "
                               "production poussée et lots maximaux (hiérarchique) ; même population et mêmes "
                               "générations pour chaque décideur."))
         replan = st.checkbox(tr("Réordonnancer après chaque perturbation (comparer absorption et adaptation)"), True,
@@ -1112,7 +1114,8 @@ elif page == "explore_run":
     if exp_p1:
         n_sites_ = int(f["site_parameters"].shape[0]) if "site_parameters" in f else 10
         n_opt = len(lg) * (1 + (n_sites_ if "projet" in exp_p1["plans"] else 0)
-                           + (1 if "hierarchique" in exp_p1["plans"] else 0) + len(sel) * len(exp_p1["deltas"]))
+                           + (1 if "hierarchique" in exp_p1["plans"] else 0)
+                           + (1 if "sequentiel" in exp_p1["plans"] else 0) + len(sel) * len(exp_p1["deltas"]))
     t_opt = LC.duree_optimisation(pop, gen, MODELES[modele]["livraisons"])
 
     with c_info:

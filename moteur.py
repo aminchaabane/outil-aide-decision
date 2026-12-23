@@ -266,6 +266,7 @@ class Execution:
         types = [p for p in P1.PLANS_P1 if p in x.get("plans", P1.PLANS_P1)]
         if "integre" not in types:
             types = ["integre"] + types
+        types = [p for p in types if p in P1.PLANS_P1]
         if "hierarchique" in types and not P1.supporte_hierarchique(mod):
             raise ValueError("Le plan hiérarchique demande un modèle min-durée (option "
                              "PREPRODUCE_ALL_MODULES_FOR_TIME) : choisissez « Minimiser la durée ».")
@@ -273,13 +274,15 @@ class Execution:
         mecanisme = bool(x.get("mecanisme", True)) and "hierarchique" in types
         k_jat = int(x.get("k_jat", 5))
         n_sites = len(base_data["P"])
-        n_opt_type = {"integre": 1, "projet": n_sites, "hierarchique": 1}
+        n_opt_type = {"integre": 1, "projet": n_sites, "hierarchique": 1, "sequentiel": 1}
         self.etat["nb_etapes"] = len(graines) * (sum(n_opt_type[t] for t in types) + len(noms) * len(deltas))
         self.log(f"Expérience P1 : {', '.join(types)} | délais de détection {deltas} | scénarios {len(noms)}")
 
         lignes_std, lignes, journal_p, plans_std, plans_p1 = [], [], [], {}, {}
 
         def ligne(tp, nom, g, plan, ind, data, attendu=None, **extra):
+            if tp == "projet" and tp in isoles:
+                extra = {**extra, **isoles[tp]}
             ext = self.extraire(ind, data)
             r = {"Planification": tp, "Scenario": nom, "Graine": g, "Plan": plan, **extra, **rs.kpis(ind)}
             if r["Faisable"]:
@@ -293,7 +296,7 @@ class Execution:
             return ext
 
         for g in graines:
-            genes, attendus = {}, {}
+            genes, attendus, isoles = {}, {}, {}
             d0 = copy.deepcopy(base_data)
             for tp in types:
                 if tp == "integre":
@@ -307,7 +310,13 @@ class Execution:
                     def opt_site(m_, d_, g_):
                         self.etape(f"Graine {g} : projet par projet, {d_['P'][0]} planifié seul")
                         return optimiser(m_, d_, g_)
-                    genes[tp], attendus[tp] = P1.plan_projet_par_projet(mod, d0, g, opt_site, self.log)
+                    genes[tp], attendus[tp], couts_loc = P1.plan_projet_par_projet(mod, d0, g, opt_site, self.log)
+                    isoles[tp] = P1.agregats_isoles(attendus[tp], couts_loc)
+                elif tp == "sequentiel":
+                    self.etape(f"Graine {g} : plan séquentiel par phases (production, puis transport, puis montage)")
+                    with P1.barrieres_phases(mod, d0):
+                        best, _ = optimiser(mod, d0, g)
+                    genes[tp] = np.array(best.genes, dtype=float)
                 else:
                     self.etape(f"Graine {g} : plan hiérarchique (usine → transport → montage)")
                     with P1.regles_hierarchiques(mod, d0):
@@ -356,7 +365,10 @@ class Execution:
         res = pd.DataFrame(lignes)
         with pd.ExcelWriter(os.path.join(self.dossier, "resultats.xlsx"), engine="openpyxl", mode="a") as w:
             res.to_excel(w, sheet_name="P1_Resultats", index=False)
-            pd.DataFrame([{"Plans": ", ".join(types), "Delais_detection": str(deltas), "k_JAT": k_jat,
+            pd.DataFrame([{"Plans": ", ".join(types),
+                           "Sequentiel_par_phases": "barrières du modèle exact de Y. Hamouda : aucune livraison avant la "
+                                                    "fin de toute la production, aucun montage d'un site avant la fin du "
+                                                    "transport vers ce site ; GA sous ces barrières (plan re-daté)", "Delais_detection": str(deltas), "k_JAT": k_jat,
                            "Test_mecanisme": mecanisme,
                            "Budget": "même population et générations pour chaque décideur "
                                      "(intégré ; chaque site en projet par projet ; montage en hiérarchique)",

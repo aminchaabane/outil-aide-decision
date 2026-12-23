@@ -1,9 +1,9 @@
 Modèle : ga_ssgs_min_cost_rnr_deliveries.py (min_cost)
-Instance : input_10_sites_echelonne.xlsx | horizon 900 | pop 16 | générations 10 | graines [1]
+Instance : input_10_sites_echelonne.xlsx | horizon 1300 | pop 16 | générations 10 | graines [1]
 Sheets: ['initial_stock', 'prod_capacity', 'stock_capacity', 'renewable_resource_usage', 'nonrenewable_resource_usage', 'operation_time', 'available_renewable', 'available_nonrenewable', 'initial_nonrenewable', 'precedence', 'vehicle_availability', 'vehicle_module_mapping', 'travel_times', 'module_times', 'assembly_params', 'req_modules', 'rra_by_project', 'rnra', 'rr_usage_mode', 'rnr_usage_mode', 'precedence_assembly', 'site_parameters', 'global_parameters', 'site_module_stock_cost', 'site_module_stock_capacity']
-Expérience P1 : integre, projet | délais de détection [0, 30] | scénarios 7
+Expérience P1 : integre, projet, sequentiel | délais de détection [0, 30] | scénarios 7
 
->>> [1/25] Graine 1 : plan intégré multi-projets
+>>> [1/26] Graine 1 : plan intégré multi-projets
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5165756.50 | T=651.00 | penalty=0.0
@@ -14,7 +14,7 @@ Generation    6/10 | best C=5127814.50 | T=649.00 | penalty=0.0 | feasible pop=1
 Generation   10/10 | best C=5127814.50 | T=649.00 | penalty=0.0 | feasible pop=16/16
 Intégré multi-projets : T=649.0 C=5127814 pénalité=0
 
->>> [2/25] Graine 1 : projet par projet, site1 planifié seul
+>>> [2/26] Graine 1 : projet par projet, site1 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=327025.00 | T=84.00 | penalty=0.0
@@ -22,9 +22,9 @@ Generation    1/10 | best C=327025.00 | T=84.00 | penalty=0.0 | feasible pop=16/
 Generation    5/10 | best C=327025.00 | T=84.00 | penalty=0.0 | feasible pop=16/16
 Generation    8/10 | best C=326957.50 | T=84.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=326957.50 | T=84.00 | penalty=0.0 | feasible pop=16/16
-  site1 planifié seul : fin attendue 84
+  site1 planifié seul : fin attendue 84, coût 326958
 
->>> [3/25] Graine 1 : projet par projet, site2 planifié seul
+>>> [3/26] Graine 1 : projet par projet, site2 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=340622.50 | T=85.00 | penalty=0.0
@@ -32,36 +32,36 @@ Generation    1/10 | best C=340622.50 | T=85.00 | penalty=0.0 | feasible pop=16/
 Generation    5/10 | best C=340622.50 | T=85.00 | penalty=0.0 | feasible pop=16/16
 Generation    8/10 | best C=340545.00 | T=85.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=340545.00 | T=85.00 | penalty=0.0 | feasible pop=16/16
-  site2 planifié seul : fin attendue 85
+  site2 planifié seul : fin attendue 85, coût 340545
 
->>> [4/25] Graine 1 : projet par projet, site3 planifié seul
+>>> [4/26] Graine 1 : projet par projet, site3 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=344889.00 | T=86.00 | penalty=0.0
 Generation    1/10 | best C=344889.00 | T=86.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=344889.00 | T=86.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=344889.00 | T=86.00 | penalty=0.0 | feasible pop=16/16
-  site3 planifié seul : fin attendue 86
+  site3 planifié seul : fin attendue 86, coût 344889
 
->>> [5/25] Graine 1 : projet par projet, site4 planifié seul
+>>> [5/26] Graine 1 : projet par projet, site4 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=361031.50 | T=87.00 | penalty=0.0
 Generation    1/10 | best C=361031.50 | T=87.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=361031.50 | T=87.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=361031.50 | T=87.00 | penalty=0.0 | feasible pop=16/16
-  site4 planifié seul : fin attendue 87
+  site4 planifié seul : fin attendue 87, coût 361032
 
->>> [6/25] Graine 1 : projet par projet, site5 planifié seul
+>>> [6/26] Graine 1 : projet par projet, site5 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=378620.50 | T=89.00 | penalty=0.0
 Generation    1/10 | best C=378620.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=378620.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=378620.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
-  site5 planifié seul : fin attendue 89
+  site5 planifié seul : fin attendue 89, coût 378620
 
->>> [7/25] Graine 1 : projet par projet, site6 planifié seul
+>>> [7/26] Graine 1 : projet par projet, site6 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=388381.50 | T=89.00 | penalty=0.0
@@ -69,9 +69,9 @@ Generation    1/10 | best C=388381.50 | T=89.00 | penalty=0.0 | feasible pop=16/
 Generation    5/10 | best C=388381.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
 Generation    8/10 | best C=387453.00 | T=89.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=387453.00 | T=89.00 | penalty=0.0 | feasible pop=16/16
-  site6 planifié seul : fin attendue 89
+  site6 planifié seul : fin attendue 89, coût 387453
 
->>> [8/25] Graine 1 : projet par projet, site7 planifié seul
+>>> [8/26] Graine 1 : projet par projet, site7 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=408271.00 | T=91.00 | penalty=0.0
@@ -79,9 +79,9 @@ Generation    1/10 | best C=408271.00 | T=91.00 | penalty=0.0 | feasible pop=16/
 Generation    5/10 | best C=407347.50 | T=93.00 | penalty=0.0 | feasible pop=16/16
 Generation    7/10 | best C=406621.50 | T=91.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=406256.00 | T=93.00 | penalty=0.0 | feasible pop=16/16
-  site7 planifié seul : fin attendue 93
+  site7 planifié seul : fin attendue 93, coût 406256
 
->>> [9/25] Graine 1 : projet par projet, site8 planifié seul
+>>> [9/26] Graine 1 : projet par projet, site8 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=415378.50 | T=91.00 | penalty=0.0
@@ -90,9 +90,9 @@ Generation    3/10 | best C=411384.50 | T=91.00 | penalty=0.0 | feasible pop=16/
 Generation    5/10 | best C=411384.50 | T=91.00 | penalty=0.0 | feasible pop=16/16
 Generation    6/10 | best C=410924.50 | T=91.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=410924.50 | T=91.00 | penalty=0.0 | feasible pop=16/16
-  site8 planifié seul : fin attendue 91
+  site8 planifié seul : fin attendue 91, coût 410924
 
->>> [10/25] Graine 1 : projet par projet, site9 planifié seul
+>>> [10/26] Graine 1 : projet par projet, site9 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=441907.50 | T=96.00 | penalty=0.0
@@ -101,9 +101,9 @@ Generation    3/10 | best C=429081.00 | T=93.00 | penalty=0.0 | feasible pop=16/
 Generation    5/10 | best C=429081.00 | T=93.00 | penalty=0.0 | feasible pop=16/16
 Generation    6/10 | best C=428601.00 | T=93.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=428601.00 | T=93.00 | penalty=0.0 | feasible pop=16/16
-  site9 planifié seul : fin attendue 93
+  site9 planifié seul : fin attendue 93, coût 428601
 
->>> [11/25] Graine 1 : projet par projet, site10 planifié seul
+>>> [11/26] Graine 1 : projet par projet, site10 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=460219.00 | T=99.00 | penalty=0.0
@@ -111,10 +111,21 @@ Generation    1/10 | best C=460219.00 | T=99.00 | penalty=0.0 | feasible pop=16/
 Generation    3/10 | best C=444298.00 | T=98.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=438428.00 | T=98.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=438428.00 | T=98.00 | penalty=0.0 | feasible pop=16/16
-  site10 planifié seul : fin attendue 98
+  site10 planifié seul : fin attendue 98, coût 438428
 Projet par projet : T=660.0 C=5774620 pénalité=0
 
->>> [12/25] Graine 1 : A1_usine_moins50pct_p1-60 : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [12/26] Graine 1 : plan séquentiel par phases (production, puis transport, puis montage)
+Initial evaluation 1/16
+Initial evaluation 10/16
+Initial best | C=12146245.22 | T=1144.00 | penalty=0.0
+Generation    1/10 | best C=12146245.22 | T=1144.00 | penalty=0.0 | feasible pop=16/16
+Generation    2/10 | best C=12110080.24 | T=1139.00 | penalty=0.0 | feasible pop=16/16
+Generation    5/10 | best C=12011799.76 | T=1135.00 | penalty=0.0 | feasible pop=16/16
+Generation    7/10 | best C=11782248.32 | T=1132.00 | penalty=0.0 | feasible pop=16/16
+Generation   10/10 | best C=11782248.32 | T=1132.00 | penalty=0.0 | feasible pop=16/16
+Séquentiel par phases (production, puis transport, puis montage) : T=1132.0 C=11782248 pénalité=0
+
+>>> [13/26] Graine 1 : A1_usine_moins50pct_p1-60 : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5165756.50 | T=651.00 | penalty=0.0
@@ -124,7 +135,7 @@ Generation    5/10 | best C=5150654.00 | T=651.00 | penalty=0.0 | feasible pop=1
 Generation    6/10 | best C=5127814.50 | T=649.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=5127814.50 | T=649.00 | penalty=0.0 | feasible pop=16/16
 
->>> [13/25] Graine 1 : A1_usine_moins50pct_p1-60 : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [14/26] Graine 1 : A1_usine_moins50pct_p1-60 : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5218429.50 | T=649.00 | penalty=0.0
@@ -135,7 +146,7 @@ Generation    7/10 | best C=5080888.50 | T=649.00 | penalty=0.0 | feasible pop=1
 Generation    8/10 | best C=5078985.50 | T=649.00 | penalty=0.0 | feasible pop=15/16
 Generation   10/10 | best C=5040920.50 | T=651.00 | penalty=0.0 | feasible pop=16/16
 
->>> [14/25] Graine 1 : A2_trajets_plus50pct : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [15/26] Graine 1 : A2_trajets_plus50pct : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=4683704.00 | T=663.00 | penalty=0.0
@@ -145,7 +156,7 @@ Generation    5/10 | best C=4511972.00 | T=663.00 | penalty=0.0 | feasible pop=1
 Generation    6/10 | best C=4476839.00 | T=659.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=4476839.00 | T=659.00 | penalty=0.0 | feasible pop=16/16
 
->>> [15/25] Graine 1 : A2_trajets_plus50pct : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [16/26] Graine 1 : A2_trajets_plus50pct : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=4752161.50 | T=652.00 | penalty=0.0
@@ -154,7 +165,7 @@ Generation    2/10 | best C=4744733.50 | T=650.00 | penalty=0.0 | feasible pop=1
 Generation    5/10 | best C=4717698.00 | T=650.00 | penalty=0.0 | feasible pop=14/16
 Generation   10/10 | best C=4717698.00 | T=650.00 | penalty=0.0 | feasible pop=16/16
 
->>> [16/25] Graine 1 : A3_perte_trailer : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [17/26] Graine 1 : A3_perte_trailer : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5202372.50 | T=664.00 | penalty=0.0
@@ -164,7 +175,7 @@ Generation    3/10 | best C=5137411.00 | T=648.00 | penalty=0.0 | feasible pop=1
 Generation    5/10 | best C=5112088.00 | T=655.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=5112088.00 | T=655.00 | penalty=0.0 | feasible pop=16/16
 
->>> [17/25] Graine 1 : A3_perte_trailer : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [18/26] Graine 1 : A3_perte_trailer : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5244973.50 | T=649.00 | penalty=0.0
@@ -176,7 +187,7 @@ Generation    8/10 | best C=5138509.50 | T=651.00 | penalty=0.0 | feasible pop=1
 Generation    9/10 | best C=5137002.00 | T=651.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=5137002.00 | T=651.00 | penalty=0.0 | feasible pop=16/16
 
->>> [18/25] Graine 1 : A4_perte_2_vehicules : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [19/26] Graine 1 : A4_perte_2_vehicules : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5111979.00 | T=671.00 | penalty=0.0
@@ -187,7 +198,7 @@ Generation    4/10 | best C=4935141.00 | T=670.00 | penalty=0.0 | feasible pop=1
 Generation    5/10 | best C=4935141.00 | T=670.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=4935141.00 | T=670.00 | penalty=0.0 | feasible pop=16/16
 
->>> [19/25] Graine 1 : A4_perte_2_vehicules : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [20/26] Graine 1 : A4_perte_2_vehicules : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5353733.50 | T=698.00 | penalty=0.0
@@ -198,7 +209,7 @@ Generation    5/10 | best C=5223144.50 | T=655.00 | penalty=0.0 | feasible pop=1
 Generation    8/10 | best C=5174808.00 | T=675.00 | penalty=0.0 | feasible pop=15/16
 Generation   10/10 | best C=5174808.00 | T=675.00 | penalty=0.0 | feasible pop=16/16
 
->>> [20/25] Graine 1 : A5_operateurs_moins50pct : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [21/26] Graine 1 : A5_operateurs_moins50pct : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5173166.50 | T=651.00 | penalty=0.0
@@ -209,7 +220,7 @@ Generation    6/10 | best C=5136552.00 | T=649.00 | penalty=0.0 | feasible pop=1
 Generation    8/10 | best C=5133687.00 | T=649.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=5133687.00 | T=649.00 | penalty=0.0 | feasible pop=16/16
 
->>> [21/25] Graine 1 : A5_operateurs_moins50pct : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [22/26] Graine 1 : A5_operateurs_moins50pct : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5242699.50 | T=649.00 | penalty=0.0
@@ -219,7 +230,7 @@ Generation    6/10 | best C=5104563.50 | T=651.00 | penalty=0.0 | feasible pop=1
 Generation    7/10 | best C=5086075.00 | T=652.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=5082666.00 | T=649.00 | penalty=0.0 | feasible pop=16/16
 
->>> [22/25] Graine 1 : A6_stockage_site_x0.5 : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [23/26] Graine 1 : A6_stockage_site_x0.5 : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5165756.50 | T=651.00 | penalty=15000000000.0
@@ -229,7 +240,7 @@ Generation    5/10 | best C=5150654.00 | T=651.00 | penalty=15000000000.0 | feas
 Generation    6/10 | best C=5127814.50 | T=649.00 | penalty=15000000000.0 | feasible pop=0/16
 Generation   10/10 | best C=5127814.50 | T=649.00 | penalty=15000000000.0 | feasible pop=0/16
 
->>> [23/25] Graine 1 : A6_stockage_site_x0.5 : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [24/26] Graine 1 : A6_stockage_site_x0.5 : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5218429.50 | T=649.00 | penalty=15000000000.0
@@ -240,7 +251,7 @@ Generation    7/10 | best C=5080888.50 | T=649.00 | penalty=15000000000.0 | feas
 Generation    8/10 | best C=5078985.50 | T=649.00 | penalty=15000000000.0 | feasible pop=0/16
 Generation   10/10 | best C=5040920.50 | T=651.00 | penalty=15000000000.0 | feasible pop=0/16
 
->>> [24/25] Graine 1 : B03_retard40_t81 : plan intégré replanifié à t = 81 (détection après 0 pér.)
+>>> [25/26] Graine 1 : B03_retard40_t81 : plan intégré replanifié à t = 81 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5229035.50 | T=651.00 | penalty=0.0
@@ -252,7 +263,7 @@ Generation    7/10 | best C=5111841.50 | T=651.00 | penalty=0.0 | feasible pop=1
 Generation    9/10 | best C=5102739.00 | T=652.00 | penalty=0.0 | feasible pop=14/16
 Generation   10/10 | best C=5102739.00 | T=652.00 | penalty=0.0 | feasible pop=13/16
 
->>> [25/25] Graine 1 : B03_retard40_t81 : plan intégré replanifié à t = 111 (détection après 30 pér.)
+>>> [26/26] Graine 1 : B03_retard40_t81 : plan intégré replanifié à t = 111 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5226785.50 | T=651.00 | penalty=0.0
@@ -265,11 +276,11 @@ Generation   10/10 | best C=5102964.50 | T=651.00 | penalty=0.0 | feasible pop=1
 
 Terminé.
 Modèle : ga_ssgs_min_cost_rnr_deliveries.py (min_cost)
-Instance : input_10_sites_echelonne.xlsx | horizon 900 | pop 16 | générations 10 | graines [2]
+Instance : input_10_sites_echelonne.xlsx | horizon 1300 | pop 16 | générations 10 | graines [2]
 Sheets: ['initial_stock', 'prod_capacity', 'stock_capacity', 'renewable_resource_usage', 'nonrenewable_resource_usage', 'operation_time', 'available_renewable', 'available_nonrenewable', 'initial_nonrenewable', 'precedence', 'vehicle_availability', 'vehicle_module_mapping', 'travel_times', 'module_times', 'assembly_params', 'req_modules', 'rra_by_project', 'rnra', 'rr_usage_mode', 'rnr_usage_mode', 'precedence_assembly', 'site_parameters', 'global_parameters', 'site_module_stock_cost', 'site_module_stock_capacity']
-Expérience P1 : integre, projet | délais de détection [0, 30] | scénarios 7
+Expérience P1 : integre, projet, sequentiel | délais de détection [0, 30] | scénarios 7
 
->>> [1/25] Graine 2 : plan intégré multi-projets
+>>> [1/26] Graine 2 : plan intégré multi-projets
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5437457.00 | T=650.00 | penalty=0.0
@@ -282,7 +293,7 @@ Generation    7/10 | best C=5211329.00 | T=650.00 | penalty=0.0 | feasible pop=1
 Generation   10/10 | best C=5165763.00 | T=652.00 | penalty=0.0 | feasible pop=16/16
 Intégré multi-projets : T=652.0 C=5165763 pénalité=0
 
->>> [2/25] Graine 2 : projet par projet, site1 planifié seul
+>>> [2/26] Graine 2 : projet par projet, site1 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=327025.00 | T=84.00 | penalty=0.0
@@ -290,36 +301,36 @@ Generation    1/10 | best C=327025.00 | T=84.00 | penalty=0.0 | feasible pop=16/
 Generation    5/10 | best C=327025.00 | T=84.00 | penalty=0.0 | feasible pop=16/16
 Generation    6/10 | best C=326957.50 | T=84.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=326957.50 | T=84.00 | penalty=0.0 | feasible pop=16/16
-  site1 planifié seul : fin attendue 84
+  site1 planifié seul : fin attendue 84, coût 326958
 
->>> [3/25] Graine 2 : projet par projet, site2 planifié seul
+>>> [3/26] Graine 2 : projet par projet, site2 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=340622.50 | T=85.00 | penalty=0.0
 Generation    1/10 | best C=340622.50 | T=85.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=340545.00 | T=85.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=340545.00 | T=85.00 | penalty=0.0 | feasible pop=16/16
-  site2 planifié seul : fin attendue 85
+  site2 planifié seul : fin attendue 85, coût 340545
 
->>> [4/25] Graine 2 : projet par projet, site3 planifié seul
+>>> [4/26] Graine 2 : projet par projet, site3 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=344889.00 | T=86.00 | penalty=0.0
 Generation    1/10 | best C=344889.00 | T=86.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=344889.00 | T=86.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=344889.00 | T=86.00 | penalty=0.0 | feasible pop=16/16
-  site3 planifié seul : fin attendue 86
+  site3 planifié seul : fin attendue 86, coût 344889
 
->>> [5/25] Graine 2 : projet par projet, site4 planifié seul
+>>> [5/26] Graine 2 : projet par projet, site4 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=361031.50 | T=87.00 | penalty=0.0
 Generation    1/10 | best C=361031.50 | T=87.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=361031.50 | T=87.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=361031.50 | T=87.00 | penalty=0.0 | feasible pop=16/16
-  site4 planifié seul : fin attendue 87
+  site4 planifié seul : fin attendue 87, coût 361032
 
->>> [6/25] Graine 2 : projet par projet, site5 planifié seul
+>>> [6/26] Graine 2 : projet par projet, site5 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=378620.50 | T=89.00 | penalty=0.0
@@ -327,9 +338,9 @@ Generation    1/10 | best C=378620.50 | T=89.00 | penalty=0.0 | feasible pop=16/
 Generation    5/10 | best C=378620.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
 Generation    9/10 | best C=374963.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=374963.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
-  site5 planifié seul : fin attendue 89
+  site5 planifié seul : fin attendue 89, coût 374964
 
->>> [7/25] Graine 2 : projet par projet, site6 planifié seul
+>>> [7/26] Graine 2 : projet par projet, site6 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=388381.50 | T=89.00 | penalty=0.0
@@ -337,9 +348,9 @@ Generation    1/10 | best C=388381.50 | T=89.00 | penalty=0.0 | feasible pop=16/
 Generation    5/10 | best C=388381.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
 Generation    8/10 | best C=387883.00 | T=89.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=387883.00 | T=89.00 | penalty=0.0 | feasible pop=16/16
-  site6 planifié seul : fin attendue 89
+  site6 planifié seul : fin attendue 89, coût 387883
 
->>> [8/25] Graine 2 : projet par projet, site7 planifié seul
+>>> [8/26] Graine 2 : projet par projet, site7 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=406662.00 | T=93.00 | penalty=0.0
@@ -347,9 +358,9 @@ Generation    1/10 | best C=406662.00 | T=93.00 | penalty=0.0 | feasible pop=16/
 Generation    3/10 | best C=406117.50 | T=93.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=406117.50 | T=93.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=406117.50 | T=93.00 | penalty=0.0 | feasible pop=16/16
-  site7 planifié seul : fin attendue 93
+  site7 planifié seul : fin attendue 93, coût 406118
 
->>> [9/25] Graine 2 : projet par projet, site8 planifié seul
+>>> [9/26] Graine 2 : projet par projet, site8 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=415286.00 | T=91.00 | penalty=0.0
@@ -358,9 +369,9 @@ Generation    5/10 | best C=415286.00 | T=91.00 | penalty=0.0 | feasible pop=16/
 Generation    6/10 | best C=413165.50 | T=91.00 | penalty=0.0 | feasible pop=16/16
 Generation    9/10 | best C=411436.00 | T=91.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=411436.00 | T=91.00 | penalty=0.0 | feasible pop=16/16
-  site8 planifié seul : fin attendue 91
+  site8 planifié seul : fin attendue 91, coût 411436
 
->>> [10/25] Graine 2 : projet par projet, site9 planifié seul
+>>> [10/26] Graine 2 : projet par projet, site9 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=441571.50 | T=101.00 | penalty=0.0
@@ -370,19 +381,30 @@ Generation    5/10 | best C=441414.00 | T=101.00 | penalty=0.0 | feasible pop=16
 Generation    6/10 | best C=439230.00 | T=96.00 | penalty=0.0 | feasible pop=16/16
 Generation    9/10 | best C=437070.00 | T=95.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=437070.00 | T=95.00 | penalty=0.0 | feasible pop=16/16
-  site9 planifié seul : fin attendue 95
+  site9 planifié seul : fin attendue 95, coût 437070
 
->>> [11/25] Graine 2 : projet par projet, site10 planifié seul
+>>> [11/26] Graine 2 : projet par projet, site10 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=460219.00 | T=99.00 | penalty=0.0
 Generation    1/10 | best C=460219.00 | T=99.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=456984.50 | T=99.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=456984.50 | T=99.00 | penalty=0.0 | feasible pop=16/16
-  site10 planifié seul : fin attendue 99
+  site10 planifié seul : fin attendue 99, coût 456984
 Projet par projet : T=660.0 C=5762970 pénalité=0
 
->>> [12/25] Graine 2 : A1_usine_moins50pct_p1-60 : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [12/26] Graine 2 : plan séquentiel par phases (production, puis transport, puis montage)
+Initial evaluation 1/16
+Initial evaluation 10/16
+Initial best | C=12215952.45 | T=1162.00 | penalty=0.0
+Generation    1/10 | best C=12215952.45 | T=1162.00 | penalty=0.0 | feasible pop=16/16
+Generation    4/10 | best C=12084056.11 | T=1148.00 | penalty=0.0 | feasible pop=16/16
+Generation    5/10 | best C=12040677.04 | T=1164.00 | penalty=0.0 | feasible pop=16/16
+Generation    9/10 | best C=11979982.89 | T=1143.00 | penalty=0.0 | feasible pop=16/16
+Generation   10/10 | best C=11979982.89 | T=1143.00 | penalty=0.0 | feasible pop=16/16
+Séquentiel par phases (production, puis transport, puis montage) : T=1143.0 C=11979983 pénalité=0
+
+>>> [13/26] Graine 2 : A1_usine_moins50pct_p1-60 : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5437457.00 | T=650.00 | penalty=0.0
@@ -394,7 +416,7 @@ Generation    5/10 | best C=5231858.50 | T=650.00 | penalty=0.0 | feasible pop=1
 Generation    7/10 | best C=5211329.00 | T=650.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=5165763.00 | T=652.00 | penalty=0.0 | feasible pop=16/16
 
->>> [13/25] Graine 2 : A1_usine_moins50pct_p1-60 : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [14/26] Graine 2 : A1_usine_moins50pct_p1-60 : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5204473.50 | T=650.00 | penalty=0.0
@@ -404,7 +426,7 @@ Generation    8/10 | best C=5192609.00 | T=647.00 | penalty=0.0 | feasible pop=1
 Generation    9/10 | best C=5172978.00 | T=647.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=5172978.00 | T=647.00 | penalty=0.0 | feasible pop=16/16
 
->>> [14/25] Graine 2 : A2_trajets_plus50pct : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [15/26] Graine 2 : A2_trajets_plus50pct : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=4645799.50 | T=663.00 | penalty=0.0
@@ -415,7 +437,7 @@ Generation    6/10 | best C=4613800.00 | T=668.00 | penalty=0.0 | feasible pop=1
 Generation    7/10 | best C=4523063.00 | T=671.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=4523063.00 | T=671.00 | penalty=0.0 | feasible pop=16/16
 
->>> [15/25] Graine 2 : A2_trajets_plus50pct : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [16/26] Graine 2 : A2_trajets_plus50pct : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5308997.50 | T=683.00 | penalty=0.0
@@ -426,7 +448,7 @@ Generation    5/10 | best C=4638951.00 | T=650.00 | penalty=0.0 | feasible pop=1
 Generation    6/10 | best C=4586197.00 | T=650.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=4586197.00 | T=650.00 | penalty=0.0 | feasible pop=16/16
 
->>> [16/25] Graine 2 : A3_perte_trailer : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [17/26] Graine 2 : A3_perte_trailer : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5309971.00 | T=659.00 | penalty=0.0
@@ -439,7 +461,7 @@ Generation    7/10 | best C=5108063.50 | T=653.00 | penalty=0.0 | feasible pop=1
 Generation    8/10 | best C=5094568.50 | T=653.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=5094568.50 | T=653.00 | penalty=0.0 | feasible pop=16/16
 
->>> [17/25] Graine 2 : A3_perte_trailer : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [18/26] Graine 2 : A3_perte_trailer : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5420670.00 | T=650.00 | penalty=0.0
@@ -448,7 +470,7 @@ Generation    4/10 | best C=5094200.00 | T=655.00 | penalty=0.0 | feasible pop=1
 Generation    5/10 | best C=5094200.00 | T=655.00 | penalty=0.0 | feasible pop=13/16
 Generation   10/10 | best C=5094200.00 | T=655.00 | penalty=0.0 | feasible pop=16/16
 
->>> [18/25] Graine 2 : A4_perte_2_vehicules : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [19/26] Graine 2 : A4_perte_2_vehicules : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5173148.50 | T=671.00 | penalty=0.0
@@ -458,19 +480,19 @@ Generation    5/10 | best C=5001942.50 | T=665.00 | penalty=0.0 | feasible pop=1
 Generation    8/10 | best C=4997587.50 | T=671.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=4997587.50 | T=671.00 | penalty=0.0 | feasible pop=16/16
 
->>> [19/25] Graine 2 : A4_perte_2_vehicules : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [20/26] Graine 2 : A4_perte_2_vehicules : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5455539.50 | T=651.00 | penalty=0.0
 Generation    1/10 | best C=5404386.50 | T=665.00 | penalty=0.0 | feasible pop=5/16
 Generation    3/10 | best C=5396425.50 | T=678.00 | penalty=0.0 | feasible pop=16/16
-Generation    4/10 | best C=5319733.00 | T=667.00 | penalty=0.0 | feasible pop=15/16
-Generation    5/10 | best C=5319733.00 | T=667.00 | penalty=0.0 | feasible pop=13/16
-Generation    6/10 | best C=5291952.50 | T=667.00 | penalty=0.0 | feasible pop=14/16
-Generation    8/10 | best C=5270197.50 | T=667.00 | penalty=0.0 | feasible pop=16/16
-Generation   10/10 | best C=5270197.50 | T=667.00 | penalty=0.0 | feasible pop=15/16
+Generation    4/10 | best C=5329455.00 | T=663.00 | penalty=0.0 | feasible pop=15/16
+Generation    5/10 | best C=5329455.00 | T=663.00 | penalty=0.0 | feasible pop=13/16
+Generation    6/10 | best C=5275830.00 | T=676.00 | penalty=0.0 | feasible pop=14/16
+Generation    8/10 | best C=5257166.00 | T=676.00 | penalty=0.0 | feasible pop=16/16
+Generation   10/10 | best C=5236803.00 | T=663.00 | penalty=0.0 | feasible pop=15/16
 
->>> [20/25] Graine 2 : A5_operateurs_moins50pct : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [21/26] Graine 2 : A5_operateurs_moins50pct : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5451219.50 | T=650.00 | penalty=0.0
@@ -484,7 +506,7 @@ Generation    8/10 | best C=5174589.00 | T=655.00 | penalty=0.0 | feasible pop=1
 Generation    9/10 | best C=5148865.00 | T=655.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=5143024.50 | T=655.00 | penalty=0.0 | feasible pop=16/16
 
->>> [21/25] Graine 2 : A5_operateurs_moins50pct : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [22/26] Graine 2 : A5_operateurs_moins50pct : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5217711.00 | T=650.00 | penalty=0.0
@@ -494,7 +516,7 @@ Generation    8/10 | best C=5195752.50 | T=656.00 | penalty=0.0 | feasible pop=1
 Generation    9/10 | best C=5104120.50 | T=647.00 | penalty=0.0 | feasible pop=15/16
 Generation   10/10 | best C=5104120.50 | T=647.00 | penalty=0.0 | feasible pop=16/16
 
->>> [22/25] Graine 2 : A6_stockage_site_x0.5 : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [23/26] Graine 2 : A6_stockage_site_x0.5 : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5437457.00 | T=650.00 | penalty=15000000000.0
@@ -506,7 +528,7 @@ Generation    5/10 | best C=5231858.50 | T=650.00 | penalty=15000000000.0 | feas
 Generation    7/10 | best C=5211329.00 | T=650.00 | penalty=15000000000.0 | feasible pop=0/16
 Generation   10/10 | best C=5165763.00 | T=652.00 | penalty=15000000000.0 | feasible pop=0/16
 
->>> [23/25] Graine 2 : A6_stockage_site_x0.5 : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [24/26] Graine 2 : A6_stockage_site_x0.5 : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5204473.50 | T=650.00 | penalty=15000000000.0
@@ -516,7 +538,7 @@ Generation    8/10 | best C=5192609.00 | T=647.00 | penalty=15000000000.0 | feas
 Generation    9/10 | best C=5172978.00 | T=647.00 | penalty=15000000000.0 | feasible pop=0/16
 Generation   10/10 | best C=5172978.00 | T=647.00 | penalty=15000000000.0 | feasible pop=0/16
 
->>> [24/25] Graine 2 : B03_retard40_t81 : plan intégré replanifié à t = 81 (détection après 0 pér.)
+>>> [25/26] Graine 2 : B03_retard40_t81 : plan intégré replanifié à t = 81 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5199393.50 | T=650.00 | penalty=129000000000.0
@@ -527,7 +549,7 @@ Generation    6/10 | best C=5533567.50 | T=649.00 | penalty=81000000000.0 | feas
 Generation    9/10 | best C=5537894.00 | T=649.00 | penalty=78000000000.0 | feasible pop=0/16
 Generation   10/10 | best C=5524734.00 | T=649.00 | penalty=78000000000.0 | feasible pop=0/16
 
->>> [25/25] Graine 2 : B03_retard40_t81 : plan intégré replanifié à t = 111 (détection après 30 pér.)
+>>> [26/26] Graine 2 : B03_retard40_t81 : plan intégré replanifié à t = 111 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5199393.50 | T=650.00 | penalty=871000000000.0
@@ -543,11 +565,11 @@ Generation   10/10 | best C=5172492.00 | T=647.00 | penalty=0.0 | feasible pop=1
 
 Terminé.
 Modèle : ga_ssgs_min_cost_rnr_deliveries.py (min_cost)
-Instance : input_10_sites_echelonne.xlsx | horizon 900 | pop 16 | générations 10 | graines [3]
+Instance : input_10_sites_echelonne.xlsx | horizon 1300 | pop 16 | générations 10 | graines [3]
 Sheets: ['initial_stock', 'prod_capacity', 'stock_capacity', 'renewable_resource_usage', 'nonrenewable_resource_usage', 'operation_time', 'available_renewable', 'available_nonrenewable', 'initial_nonrenewable', 'precedence', 'vehicle_availability', 'vehicle_module_mapping', 'travel_times', 'module_times', 'assembly_params', 'req_modules', 'rra_by_project', 'rnra', 'rr_usage_mode', 'rnr_usage_mode', 'precedence_assembly', 'site_parameters', 'global_parameters', 'site_module_stock_cost', 'site_module_stock_capacity']
-Expérience P1 : integre, projet | délais de détection [0, 30] | scénarios 7
+Expérience P1 : integre, projet, sequentiel | délais de détection [0, 30] | scénarios 7
 
->>> [1/25] Graine 3 : plan intégré multi-projets
+>>> [1/26] Graine 3 : plan intégré multi-projets
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5354107.00 | T=648.00 | penalty=0.0
@@ -558,43 +580,43 @@ Generation    5/10 | best C=5106882.50 | T=648.00 | penalty=0.0 | feasible pop=1
 Generation   10/10 | best C=5106882.50 | T=648.00 | penalty=0.0 | feasible pop=16/16
 Intégré multi-projets : T=648.0 C=5106882 pénalité=0
 
->>> [2/25] Graine 3 : projet par projet, site1 planifié seul
+>>> [2/26] Graine 3 : projet par projet, site1 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=327025.00 | T=84.00 | penalty=0.0
 Generation    1/10 | best C=327025.00 | T=84.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=327025.00 | T=84.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=326957.50 | T=84.00 | penalty=0.0 | feasible pop=16/16
-  site1 planifié seul : fin attendue 84
+  site1 planifié seul : fin attendue 84, coût 326958
 
->>> [3/25] Graine 3 : projet par projet, site2 planifié seul
+>>> [3/26] Graine 3 : projet par projet, site2 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=340674.50 | T=85.00 | penalty=0.0
 Generation    1/10 | best C=340674.50 | T=85.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=340622.50 | T=85.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=340622.50 | T=85.00 | penalty=0.0 | feasible pop=16/16
-  site2 planifié seul : fin attendue 85
+  site2 planifié seul : fin attendue 85, coût 340622
 
->>> [4/25] Graine 3 : projet par projet, site3 planifié seul
+>>> [4/26] Graine 3 : projet par projet, site3 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=344889.00 | T=86.00 | penalty=0.0
 Generation    1/10 | best C=344889.00 | T=86.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=344889.00 | T=86.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=344889.00 | T=86.00 | penalty=0.0 | feasible pop=16/16
-  site3 planifié seul : fin attendue 86
+  site3 planifié seul : fin attendue 86, coût 344889
 
->>> [5/25] Graine 3 : projet par projet, site4 planifié seul
+>>> [5/26] Graine 3 : projet par projet, site4 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=361031.50 | T=87.00 | penalty=0.0
 Generation    1/10 | best C=361031.50 | T=87.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=361031.50 | T=87.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=361031.50 | T=87.00 | penalty=0.0 | feasible pop=16/16
-  site4 planifié seul : fin attendue 87
+  site4 planifié seul : fin attendue 87, coût 361032
 
->>> [6/25] Graine 3 : projet par projet, site5 planifié seul
+>>> [6/26] Graine 3 : projet par projet, site5 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=378620.50 | T=89.00 | penalty=0.0
@@ -605,18 +627,18 @@ Generation    7/10 | best C=375023.50 | T=89.00 | penalty=0.0 | feasible pop=16/
 Generation    8/10 | best C=373553.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
 Generation    9/10 | best C=370811.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=370811.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
-  site5 planifié seul : fin attendue 89
+  site5 planifié seul : fin attendue 89, coût 370812
 
->>> [7/25] Graine 3 : projet par projet, site6 planifié seul
+>>> [7/26] Graine 3 : projet par projet, site6 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=388381.50 | T=89.00 | penalty=0.0
 Generation    1/10 | best C=388381.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=388381.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=388381.50 | T=89.00 | penalty=0.0 | feasible pop=16/16
-  site6 planifié seul : fin attendue 89
+  site6 planifié seul : fin attendue 89, coût 388382
 
->>> [8/25] Graine 3 : projet par projet, site7 planifié seul
+>>> [8/26] Graine 3 : projet par projet, site7 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=406662.00 | T=93.00 | penalty=0.0
@@ -624,37 +646,49 @@ Generation    1/10 | best C=406662.00 | T=93.00 | penalty=0.0 | feasible pop=16/
 Generation    5/10 | best C=406567.50 | T=93.00 | penalty=0.0 | feasible pop=16/16
 Generation    9/10 | best C=406117.50 | T=93.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=406117.50 | T=93.00 | penalty=0.0 | feasible pop=16/16
-  site7 planifié seul : fin attendue 93
+  site7 planifié seul : fin attendue 93, coût 406118
 
->>> [9/25] Graine 3 : projet par projet, site8 planifié seul
+>>> [9/26] Graine 3 : projet par projet, site8 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=415286.00 | T=91.00 | penalty=0.0
 Generation    1/10 | best C=415286.00 | T=91.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=415286.00 | T=91.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=415286.00 | T=91.00 | penalty=0.0 | feasible pop=16/16
-  site8 planifié seul : fin attendue 91
+  site8 planifié seul : fin attendue 91, coût 415286
 
->>> [10/25] Graine 3 : projet par projet, site9 planifié seul
+>>> [10/26] Graine 3 : projet par projet, site9 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=441414.00 | T=101.00 | penalty=0.0
 Generation    1/10 | best C=441414.00 | T=101.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=441414.00 | T=101.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=441414.00 | T=101.00 | penalty=0.0 | feasible pop=16/16
-  site9 planifié seul : fin attendue 101
+  site9 planifié seul : fin attendue 101, coût 441414
 
->>> [11/25] Graine 3 : projet par projet, site10 planifié seul
+>>> [11/26] Graine 3 : projet par projet, site10 planifié seul
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=460325.00 | T=99.00 | penalty=0.0
 Generation    1/10 | best C=460325.00 | T=99.00 | penalty=0.0 | feasible pop=16/16
 Generation    5/10 | best C=460219.00 | T=99.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=457474.50 | T=99.00 | penalty=0.0 | feasible pop=16/16
-  site10 planifié seul : fin attendue 99
+  site10 planifié seul : fin attendue 99, coût 457474
 Projet par projet : T=660.0 C=5763030 pénalité=0
 
->>> [12/25] Graine 3 : A1_usine_moins50pct_p1-60 : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [12/26] Graine 3 : plan séquentiel par phases (production, puis transport, puis montage)
+Initial evaluation 1/16
+Initial evaluation 10/16
+Initial best | C=12144605.62 | T=1151.00 | penalty=0.0
+Generation    1/10 | best C=12098813.76 | T=1140.00 | penalty=0.0 | feasible pop=16/16
+Generation    2/10 | best C=11852172.41 | T=1142.00 | penalty=0.0 | feasible pop=16/16
+Generation    4/10 | best C=11703256.59 | T=1127.00 | penalty=0.0 | feasible pop=16/16
+Generation    5/10 | best C=11703256.59 | T=1127.00 | penalty=0.0 | feasible pop=16/16
+Generation    6/10 | best C=11699340.59 | T=1127.00 | penalty=0.0 | feasible pop=16/16
+Generation   10/10 | best C=11699340.59 | T=1127.00 | penalty=0.0 | feasible pop=16/16
+Séquentiel par phases (production, puis transport, puis montage) : T=1127.0 C=11699341 pénalité=0
+
+>>> [13/26] Graine 3 : A1_usine_moins50pct_p1-60 : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5354107.00 | T=648.00 | penalty=0.0
@@ -664,7 +698,7 @@ Generation    4/10 | best C=5106882.50 | T=648.00 | penalty=0.0 | feasible pop=1
 Generation    5/10 | best C=5106882.50 | T=648.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=5106882.50 | T=648.00 | penalty=0.0 | feasible pop=16/16
 
->>> [13/25] Graine 3 : A1_usine_moins50pct_p1-60 : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [14/26] Graine 3 : A1_usine_moins50pct_p1-60 : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5489127.50 | T=648.00 | penalty=0.0
@@ -676,7 +710,7 @@ Generation    7/10 | best C=5174198.50 | T=648.00 | penalty=0.0 | feasible pop=1
 Generation    8/10 | best C=5152813.50 | T=648.00 | penalty=0.0 | feasible pop=13/16
 Generation   10/10 | best C=5152813.50 | T=648.00 | penalty=0.0 | feasible pop=14/16
 
->>> [14/25] Graine 3 : A2_trajets_plus50pct : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [15/26] Graine 3 : A2_trajets_plus50pct : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=4731122.50 | T=667.00 | penalty=0.0
@@ -687,7 +721,7 @@ Generation    5/10 | best C=4440814.50 | T=663.00 | penalty=0.0 | feasible pop=1
 Generation    7/10 | best C=4395781.00 | T=680.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=4395781.00 | T=680.00 | penalty=0.0 | feasible pop=16/16
 
->>> [15/25] Graine 3 : A2_trajets_plus50pct : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [16/26] Graine 3 : A2_trajets_plus50pct : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=4827937.00 | T=659.00 | penalty=0.0
@@ -698,7 +732,7 @@ Generation    5/10 | best C=4639321.00 | T=666.00 | penalty=0.0 | feasible pop=1
 Generation    7/10 | best C=4626103.50 | T=666.00 | penalty=0.0 | feasible pop=13/16
 Generation   10/10 | best C=4626103.50 | T=666.00 | penalty=0.0 | feasible pop=12/16
 
->>> [16/25] Graine 3 : A3_perte_trailer : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [17/26] Graine 3 : A3_perte_trailer : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5231383.00 | T=653.00 | penalty=0.0
@@ -707,7 +741,7 @@ Generation    5/10 | best C=5175433.50 | T=651.00 | penalty=0.0 | feasible pop=1
 Generation    8/10 | best C=5157588.00 | T=651.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=5157588.00 | T=651.00 | penalty=0.0 | feasible pop=16/16
 
->>> [17/25] Graine 3 : A3_perte_trailer : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [18/26] Graine 3 : A3_perte_trailer : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5350715.50 | T=678.00 | penalty=0.0
@@ -718,7 +752,7 @@ Generation    7/10 | best C=5105321.00 | T=658.00 | penalty=0.0 | feasible pop=1
 Generation    8/10 | best C=5098160.50 | T=658.00 | penalty=0.0 | feasible pop=13/16
 Generation   10/10 | best C=5094341.50 | T=660.00 | penalty=0.0 | feasible pop=16/16
 
->>> [18/25] Graine 3 : A4_perte_2_vehicules : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [19/26] Graine 3 : A4_perte_2_vehicules : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5071982.50 | T=666.00 | penalty=0.0
@@ -727,7 +761,7 @@ Generation    2/10 | best C=4923173.50 | T=672.00 | penalty=0.0 | feasible pop=1
 Generation    5/10 | best C=4923173.50 | T=672.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=4923173.50 | T=672.00 | penalty=0.0 | feasible pop=16/16
 
->>> [19/25] Graine 3 : A4_perte_2_vehicules : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [20/26] Graine 3 : A4_perte_2_vehicules : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5230225.50 | T=702.00 | penalty=0.0
@@ -737,7 +771,7 @@ Generation    3/10 | best C=5121192.00 | T=702.00 | penalty=0.0 | feasible pop=1
 Generation    5/10 | best C=5121192.00 | T=702.00 | penalty=0.0 | feasible pop=15/16
 Generation   10/10 | best C=5121192.00 | T=702.00 | penalty=0.0 | feasible pop=13/16
 
->>> [20/25] Graine 3 : A5_operateurs_moins50pct : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [21/26] Graine 3 : A5_operateurs_moins50pct : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5359484.50 | T=648.00 | penalty=0.0
@@ -746,7 +780,7 @@ Generation    3/10 | best C=5119607.50 | T=648.00 | penalty=0.0 | feasible pop=1
 Generation    5/10 | best C=5119607.50 | T=648.00 | penalty=0.0 | feasible pop=16/16
 Generation   10/10 | best C=5119607.50 | T=648.00 | penalty=0.0 | feasible pop=16/16
 
->>> [21/25] Graine 3 : A5_operateurs_moins50pct : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [22/26] Graine 3 : A5_operateurs_moins50pct : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5496215.00 | T=648.00 | penalty=0.0
@@ -758,7 +792,7 @@ Generation    7/10 | best C=5233321.50 | T=648.00 | penalty=0.0 | feasible pop=1
 Generation    8/10 | best C=5232648.50 | T=648.00 | penalty=0.0 | feasible pop=13/16
 Generation   10/10 | best C=5145324.00 | T=648.00 | penalty=0.0 | feasible pop=14/16
 
->>> [22/25] Graine 3 : A6_stockage_site_x0.5 : plan intégré replanifié à t = 1 (détection après 0 pér.)
+>>> [23/26] Graine 3 : A6_stockage_site_x0.5 : plan intégré replanifié à t = 1 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5354107.00 | T=648.00 | penalty=15000000000.0
@@ -768,7 +802,7 @@ Generation    4/10 | best C=5106882.50 | T=648.00 | penalty=15000000000.0 | feas
 Generation    5/10 | best C=5106882.50 | T=648.00 | penalty=15000000000.0 | feasible pop=0/16
 Generation   10/10 | best C=5106882.50 | T=648.00 | penalty=15000000000.0 | feasible pop=0/16
 
->>> [23/25] Graine 3 : A6_stockage_site_x0.5 : plan intégré replanifié à t = 31 (détection après 30 pér.)
+>>> [24/26] Graine 3 : A6_stockage_site_x0.5 : plan intégré replanifié à t = 31 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5489127.50 | T=648.00 | penalty=15000000000.0
@@ -780,7 +814,7 @@ Generation    7/10 | best C=5174198.50 | T=648.00 | penalty=15000000000.0 | feas
 Generation    8/10 | best C=5152813.50 | T=648.00 | penalty=15000000000.0 | feasible pop=0/16
 Generation   10/10 | best C=5152813.50 | T=648.00 | penalty=15000000000.0 | feasible pop=0/16
 
->>> [24/25] Graine 3 : B03_retard40_t81 : plan intégré replanifié à t = 81 (détection après 0 pér.)
+>>> [25/26] Graine 3 : B03_retard40_t81 : plan intégré replanifié à t = 81 (détection après 0 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5778500.00 | T=660.00 | penalty=161000000000.0
@@ -792,7 +826,7 @@ Generation    8/10 | best C=5769801.00 | T=656.00 | penalty=0.0 | feasible pop=1
 Generation    9/10 | best C=5769636.00 | T=656.00 | penalty=0.0 | feasible pop=9/16
 Generation   10/10 | best C=5742467.50 | T=656.00 | penalty=0.0 | feasible pop=11/16
 
->>> [25/25] Graine 3 : B03_retard40_t81 : plan intégré replanifié à t = 111 (détection après 30 pér.)
+>>> [26/26] Graine 3 : B03_retard40_t81 : plan intégré replanifié à t = 111 (détection après 30 pér.)
 Initial evaluation 1/16
 Initial evaluation 10/16
 Initial best | C=5607381.50 | T=648.00 | penalty=1568000000000.0

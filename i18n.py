@@ -2004,3 +2004,19 @@ EN.update({
     "Hypothèses : priorité entre projets par échéance (projet par projet) ; usine en production poussée et lots maximaux (hiérarchique) ; même population et mêmes générations pour chaque décideur.":
         "Assumptions: project priority by deadline (project by project); push production and maximum lots (hierarchical); same population and generations for each decision-maker.",
 })
+
+EN.update({
+    "Séquentiel par phases (production, puis transport, puis montage)": "Sequential by phase (production, then transport, then assembly)",
+    "Plans isolés additionnés (comme le modèle exact de Y. Hamouda)": "Isolated plans added up (as in Y. Hamouda's exact model)",
+    "Indicateur": "Indicator",
+    "Fin si les projets sont exécutés l'un après l'autre": "Finish if projects run one after another",
+    "Fin si exécutés en parallèle sans conflit": "Finish if run in parallel without conflict",
+    "Fin réelle des plans locaux décodés ensemble": "Actual finish of local plans decoded together",
+    "Somme des coûts des plans isolés": "Sum of isolated plan costs",
+    "Coût réel décodé ensemble": "Actual cost decoded together",
+    "Valeur (plan de base)": "Value (base plan)",
+    "Les plans isolés supposent l'usine et la flotte réservées à chaque site ; le décodage conjoint montre ce qui arrive quand ils les partagent.":
+        "Isolated plans assume the factory and fleet are reserved for each site; joint decoding shows what happens when they share them.",
+    "Hypothèses : priorité entre projets par échéance (projet par projet) ; séquentiel par phases selon le modèle exact de Y. Hamouda (aucune livraison avant la fin de toute la production, aucun montage avant la fin du transport vers le site) ; usine en production poussée et lots maximaux (hiérarchique) ; même population et mêmes générations pour chaque décideur.":
+        "Assumptions: project priority by deadline (project by project); sequential by phase as in Y. Hamouda's exact model (no delivery before all production ends, no assembly before transport to the site ends); push production and maximum lots (hierarchical); same population and generations for each decision-maker.",
+})

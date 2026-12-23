@@ -18,7 +18,8 @@ import streamlit as st
 import integration_p1 as P1
 from i18n import tr, langue, choix_memo
 
-C_TYPE = {"integre": "#257de0", "projet": "#f2a600", "hierarchique": "#6a4ce2", "hierarchique_jat": "#00b894"}
+C_TYPE = {"integre": "#257de0", "projet": "#f2a600", "sequentiel": "#ec4647", "hierarchique": "#6a4ce2",
+          "hierarchique_jat": "#00b894"}
 SITUATION = ["base", "sans_replanif"]  # plans comparés : plan de base et plan existant sous perturbation
 VERD = [("non appuyée", "🔴"), ("non calculable", "⚪"), ("indicative", "⚪"), ("appuyée", "🟢"), ("nuancée", "🟡")]
 
@@ -202,6 +203,21 @@ def page_p1(ctx):
                        "de **{g}** périodes.",
                        n=_num(vis["Conflits_sites_decales"].get("projet", np.nan), 1),
                        g=_num(vis["Conflits_glissement_total"].get("projet", np.nan), 0)))
+        iso = sit[(sit["Planification"] == "projet") & (sit["Scenario"] == "BASE")]
+        if "Isoles_T_successif" in iso and not iso.empty:
+            c2.markdown("**" + tr("Plans isolés additionnés (comme le modèle exact de Y. Hamouda)") + "**")
+            c2.dataframe(pd.DataFrame({
+                tr("Indicateur"): [tr("Fin si les projets sont exécutés l'un après l'autre"),
+                                   tr("Fin si exécutés en parallèle sans conflit"),
+                                   tr("Fin réelle des plans locaux décodés ensemble"),
+                                   tr("Somme des coûts des plans isolés"), tr("Coût réel décodé ensemble")],
+                tr("Valeur (plan de base)"): [_num(iso["Isoles_T_successif"].mean(), 0),
+                                               _num(iso["Isoles_T_parallele_sans_conflit"].mean(), 0),
+                                               _num(iso["T_global_max"].mean(), 0),
+                                               _num(iso["Isoles_C_somme"].mean(), 0), _num(iso["C_total"].mean(), 0)]}),
+                hide_index=True, use_container_width=True)
+            c2.caption(tr("Les plans isolés supposent l'usine et la flotte réservées à chaque site ; le décodage "
+                          "conjoint montre ce qui arrive quand ils les partagent."))
         av = df[(df["Planification"] == "integre") & (df["Plan"] == "avec_replanif")]
         if not av.empty and "Delai_detection" in av:
             st.markdown("**" + tr("Délai de détection d'une perturbation (plan intégré)") + "**")

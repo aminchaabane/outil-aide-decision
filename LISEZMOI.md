@@ -302,3 +302,20 @@ interdépendances.
 - **Limites** : le modèle teste le mécanisme, pas les capacités des organisations ; le plan intégré suppose
   une information parfaite (écart = plafond) ; H1a/H1b demandent au moins 3 situations, H1c au moins 5.
   La production poussée comme « usine qui planifie seule » est une hypothèse à confirmer avec Yassine.
+
+### Séquentiel par phases et projet par projet du modèle exact (23 décembre)
+
+- **Séquentiel par phases** (nouveau, coché par défaut) : reprend la définition du modèle exact de
+  Y. Hamouda (`sequentiel_min_time.py` / `sequentiel_min_cost.py`) : aucune livraison avant la fin de
+  toute la production, aucun montage d'un site avant la fin du transport vers ce site. Le GA optimise sous
+  ces barrières : chaque plan décodé est re-daté (`integration_p1.sequentialiser` : mêmes lots, voyages
+  relancés au plus tôt après la production dans l'ordre de chaque véhicule, montage réordonnancé avec les
+  ressources du site), coûts de stock recalculés en FIFO. Marche avec les modèles min-durée et min-coût.
+  Le plan hiérarchique (production poussée) reste disponible en option.
+- **Projet par projet** : en plus du décodage conjoint, les résultats donnent les agrégats du modèle
+  exact `projets_non_integres_min_*.py` (plans isolés additionnés) : fin si les projets s'exécutent l'un
+  après l'autre, fin en parallèle sans conflit, somme des coûts isolés (onglet Visibilité).
+- **Lecture des matières non renouvelables** : l'outil lit le calendrier de la feuille
+  `initial_nonrenewable` (quantité par période) ; les scripts exacts prennent la feuille
+  `available_nonrenewable` tout entière à la période 1. Pour comparer aux sorties exactes, mettre la
+  disponibilité totale à la période 1 dans `initial_nonrenewable`.

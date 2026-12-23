@@ -33,8 +33,10 @@ from contextlib import contextmanager
 import numpy as np
 import pandas as pd
 
-PLANS_P1 = ["integre", "projet", "hierarchique"]
+PLANS_P1 = ["integre", "projet", "sequentiel", "hierarchique"]
+PLANS_DEFAUT = ["integre", "projet", "sequentiel"]
 NOMS_PLANS = {"integre": "Intégré multi-projets", "projet": "Projet par projet",
+              "sequentiel": "Séquentiel par phases (production, puis transport, puis montage)",
               "hierarchique": "Hiérarchique (production → transport → montage)",
               "hierarchique_jat": "Hiérarchique + livraisons juste-à-temps (test de mécanisme)"}
 GENE_LOTS_MAX = 0.99   # politique de livraison du décodeur : >= 0,66 -> lot = capacité de stockage du site
@@ -99,15 +101,27 @@ def reunir_genes(mod, data, plans_sites):
 
 def plan_projet_par_projet(mod, data, graine, optimiser, log=print):
     """Optimise chaque site seul, puis décode l'ensemble. Renvoie (plan conjoint, fins locales attendues)."""
-    plans_sites, attendu = {}, {}
+    plans_sites, attendu, couts = {}, {}, {}
     for p in data["P"]:
         d_p = sous_instance(data, p)
         best, _ = optimiser(mod, d_p, graine)
         plans_sites[p] = (mod.ProblemIndex(d_p), np.array(best.genes, dtype=float))
-        attendu[p] = float(best.schedule["site_completion"].get(p, np.nan)) if best.penalty <= 1e-6 else np.nan
-        log(f"  {p} planifié seul : fin attendue {attendu[p]:.0f}")
+        ok = best.penalty <= 1e-6
+        attendu[p] = float(best.schedule["site_completion"].get(p, np.nan)) if ok else np.nan
+        couts[p] = float(best.schedule["raw_cost"]) if ok else np.nan
+        log(f"  {p} planifié seul : fin attendue {attendu[p]:.0f}, coût {couts[p]:.0f}")
     genes = reunir_genes(mod, data, plans_sites)
-    return genes, attendu
+    return genes, attendu, couts
+
+
+def agregats_isoles(attendu, couts):
+    """Agrégats du modèle exact projet par projet de Y. Hamouda (projets_non_integres_min_*.py) :
+    plans isolés additionnés, sans décodage conjoint."""
+    v = [x for x in attendu.values() if not pd.isna(x)]
+    c = [x for x in couts.values() if not pd.isna(x)]
+    return {"Isoles_T_successif": float(sum(v)) if v else np.nan,
+            "Isoles_T_parallele_sans_conflit": float(max(v)) if v else np.nan,
+            "Isoles_C_somme": float(sum(c)) if len(c) == len(couts) else np.nan}
 
 
 @contextmanager
@@ -135,9 +149,133 @@ def regles_hierarchiques(mod, data, lot=GENE_LOTS_MAX):
         mod.PREPRODUCE_ALL_MODULES_FOR_TIME = pre
 
 
+# --- Séquentiel par phases (définition du modèle exact de Y. Hamouda, sequentiel_min_*.py) -------------
+#   1) aucune livraison avant la fin de TOUTE la production ;
+#   2) aucune activité d'un site avant la fin du transport vers ce site.
+# Le plan décodé par le GA est re-daté pour respecter ces deux barrières : mêmes lots de production,
+# mêmes voyages (véhicule, quantités, durées) relancés au plus tôt après la fin de la production dans
+# l'ordre d'origine de chaque véhicule, puis montage réordonnancé (SGS en série, ressources du site)
+# après la fin du transport vers le site. Les coûts de stock sont recalculés (FIFO), le transport et
+# l'assemblage gardent leur coût, les pénalités de retard suivent les nouvelles fins de site.
+
+def _fifo_cout(entrees, sorties, cout_unitaire):
+    return sum(q * w for q, w in _fifo(entrees, sorties)) * cout_unitaire
+
+
+def sequentialiser(mod, data, sched):
+    """Renvoie (schedule re-daté selon les barrières de phases, pénalité supplémentaire)."""
+    t0 = getattr(mod, "TIME_START", 1)
+    H = int(data["H"]) if "H" in data else max(data["T"])
+    prod = [dict(r) for r in sched.get("production") or []]
+    f_prod = max([float(r["Finish"]) for r in prod], default=float(t0))
+    # 1) transport : chaque véhicule reprend ses voyages dans le même ordre, au plus tôt après f_prod
+    libre = defaultdict(lambda: float(t0))
+    trans = []
+    for r in sorted(sched.get("transport") or [], key=lambda r: (float(r["Depart"]), str(r["Vehicle"]))):
+        d0 = float(r["Depart"])
+        dep = max(f_prod, libre[r["Vehicle"]])
+        n = dict(r)
+        n["Depart"] = dep
+        n["Arrive"] = dep + float(r["Arrive"]) - d0
+        n["ReturnAvailable"] = dep + float(r["ReturnAvailable"]) - d0
+        libre[r["Vehicle"]] = n["ReturnAvailable"]
+        trans.append(n)
+    fin_transport = defaultdict(lambda: float(t0))
+    for r in trans:
+        fin_transport[r["Site"]] = max(fin_transport[r["Site"]], float(r["Arrive"]))
+    # 2) montage : SGS en série par site, ordre d'origine, début >= fin du transport vers le site
+    preds = defaultdict(list)
+    for (a1, a2, p), flag in data["precedence_act"].items():
+        if flag:
+            preds[(p, a2)].append(a1)
+    occ = defaultdict(lambda: defaultdict(float))
+    fin, ass, penal = {}, [], 0.0
+    restant = sorted(sched.get("assembly") or [], key=lambda r: (float(r["Start"]), str(r["Site"])))
+    while restant:  # ordre d'origine, en respectant les précédences (déjà vraies dans le plan d'origine)
+        r = next(x for x in restant if all((x["Site"], a) in fin for a in preds[(x["Site"], x["Activity"])]))
+        restant.remove(r)
+        p, a, mo = r["Site"], r["Activity"], r["Mode"]
+        dur = float(data["t_act_mode"][(a, p, mo)])
+        st = int(math.ceil(max([fin_transport[p]] + [fin[(p, b)] for b in preds[(p, a)]])))
+        usage = {k: data["rr_usage_mode"].get((a, p, mo, k), 0.0) for k in data["RRA"]}
+
+        def libre_a(t):
+            return all(occ[(p, k)][u] + q <= data["rra_by_project"].get((p, k), 0.0) + 1e-9
+                       for k, q in usage.items() if q > 0
+                       for u in range(t, t + max(1, int(math.ceil(dur)))))
+        while not libre_a(st) and st <= H + 10 * H:
+            st += 1
+        for k, q in usage.items():
+            if q > 0:
+                for u in range(st, st + max(1, int(math.ceil(dur)))):
+                    occ[(p, k)][u] += q
+        fin[(p, a)] = st + dur
+        n = dict(r)
+        n["Start"], n["Finish"] = st, st + dur
+        ass.append(n)
+    completion = {p: max([fin[(p, a)] for a in data["A"][p] if (p, a) in fin], default=float(H))
+                  for p in data["P"]}
+    T = max(completion.values()) if completion else float(H)
+    viol = list(sched.get("violations") or [])
+    if T > H:
+        penal += getattr(mod, "BIG_PENALTY", 1e9) * (T - H)
+        viol.append({"Type": "Global horizon (séquentiel par phases)",
+                     "Detail": f"Makespan {T:g} > H {H}", "Amount": T - H})
+    # 3) coûts
+    c = dict(sched.get("costs") or {})
+    debut = {(r["Site"], r["Activity"]): float(r["Start"]) for r in ass}
+    usine = site = 0.0
+    for m in data["M"]:
+        ent = [(t0, float(data["initial_stock"].get(m, 0.0)))] + \
+              [(float(r["Finish"]), float(r["Qty"])) for r in prod if r["Module"] == m]
+        usine += _fifo_cout(ent, [(float(r["Depart"]), float(r["Qty"])) for r in trans if r["Module"] == m],
+                            data["stock_cost"].get(m, 0.0))
+        for p in data["P"]:
+            arr = [(float(r["Arrive"]), float(r["Qty"])) for r in trans if r["Site"] == p and r["Module"] == m]
+            if arr:
+                conso = [(debut[(p, a)], q) for (a, pp, mm), q in data["req_modules"].items()
+                         if pp == p and mm == m and (p, a) in debut and q > 0]
+                site += _fifo_cout(arr, conso, data["site_stock_cost"].get((p, m), 0.0))
+    c["FactoryStockCost"], c["SiteStockCost"] = usine, site
+    c["DelayCost"] = sum(max(0.0, completion[p] - data["deadline"].get(p, H)) * data["delay_cost"].get(p, 0.0)
+                         for p in data["P"])
+    out = dict(sched)
+    out.update({"production": prod, "transport": trans, "assembly": ass, "site_completion": completion,
+                "raw_time": T, "costs": c,
+                "raw_cost": sum(c.get(k, 0.0) for k in ("FactoryStockCost", "TransportCost", "SiteStockCost",
+                                                        "AssemblyCost", "DelayCost")),
+                "fin_production": f_prod, "fin_transport": dict(fin_transport), "violations": viol})
+    return out, penal
+
+
+@contextmanager
+def barrieres_phases(mod, data):
+    """Pendant le bloc, chaque décodage produit un plan séquentiel par phases (le GA optimise sous ces barrières)."""
+    origine = mod.FeasibleDecoder.decode
+
+    def decode(self, ind):
+        out = origine(self, ind)
+        res = out if out is not None else ind
+        s, pen = sequentialiser(mod, self.data, res.schedule)
+        res.schedule = s
+        res.penalty = float(res.penalty) + pen
+        res.f_time = s["raw_time"] + res.penalty
+        res.f_cost = s["raw_cost"] + res.penalty
+        return out
+
+    mod.FeasibleDecoder.decode = decode
+    try:
+        yield
+    finally:
+        mod.FeasibleDecoder.decode = origine
+
+
 def decoder(mod, data, genes, plan):
     """Décode un chromosome selon la logique de planification du plan (sans optimisation)."""
     import run_scenarios as rs
+    if plan == "sequentiel":
+        with barrieres_phases(mod, data):
+            return rs.decode_genes(mod, data, genes)
     if plan in ("hierarchique", "hierarchique_jat"):
         with regles_hierarchiques(mod, data, GENE_LOT_BESOIN if plan == "hierarchique_jat" else GENE_LOTS_MAX):
             return rs.decode_genes(mod, data, genes)
@@ -247,6 +385,7 @@ VUES = {  # familles d'interdépendances que chaque façon de planifier prend en
     "integre": {"production_montage", "transport_montage", "partage_sites"},
     "projet": {"production_montage", "transport_montage"},
     "hierarchique": {"partage_sites"},
+    "sequentiel": {"partage_sites"},
     "hierarchique_jat": {"partage_sites", "transport_montage"},
 }
 
