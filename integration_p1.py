@@ -82,6 +82,8 @@ def reunir_genes(mod, data, plans_sites):
     for p, (sub_idx, sub_genes) in plans_sites.items():
         sg = np.asarray(sub_genes, dtype=float)
         for nom_sl, cles in (("activity", "activity_keys"), ("mode", "mode_keys"), ("delivery", "delivery_keys")):
+            if not hasattr(idx, nom_sl + "_slice"):  # le modèle min-coût n'a pas de gènes de livraison
+                continue
             sl_sub, sl = getattr(sub_idx, nom_sl + "_slice"), getattr(idx, nom_sl + "_slice")
             pos = {k: j for j, k in enumerate(getattr(idx, cles))}
             for j, k in enumerate(getattr(sub_idx, cles)):

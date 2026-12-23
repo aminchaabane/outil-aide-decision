@@ -3,6 +3,7 @@ __pycache__/
 resultats/*
 !resultats/20261212_demo_resilience_base/
 !resultats/20261223_demo_p1_integration/
+!resultats/20261223_demo_p1_min_cout/
 donnees/coordonnees/
 .venv/
 venv/
