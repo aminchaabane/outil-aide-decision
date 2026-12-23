@@ -2020,3 +2020,10 @@ EN.update({
     "Hypothèses : priorité entre projets par échéance (projet par projet) ; séquentiel par phases selon le modèle exact de Y. Hamouda (aucune livraison avant la fin de toute la production, aucun montage avant la fin du transport vers le site) ; usine en production poussée et lots maximaux (hiérarchique) ; même population et mêmes générations pour chaque décideur.":
         "Assumptions: project priority by deadline (project by project); sequential by phase as in Y. Hamouda's exact model (no delivery before all production ends, no assembly before transport to the site ends); push production and maximum lots (hierarchical); same population and generations for each decision-maker.",
 })
+
+EN.update({
+    "H1c (délai usine → pose → {y}) : effet indirect a × b = {i} [{lo} ; {hi}], part médiée {p}.":
+        "H1c (factory → installation lead time → {y}): indirect effect a × b = {i} [{lo}; {hi}], share mediated {p}.",
+    "durée T": "duration T", "coût C": "cost C",
+    "Autres médiateurs et résultats : onglet Médiation.": "Other mediators and outcomes: Mediation tab.",
+})

@@ -131,22 +131,26 @@ def page_p1(ctx):
             va, ta = P1.verdict_h1a(sit, ct)
             vb, tb = P1.verdict_h1b(sit, ct)
             med = P1.mediation(sit, ct, m_def, y_def)
+            med_c = P1.mediation(sit, ct, m_def, "C_total")
             vc = P1.verdict_h1c(med)
+            vcc = P1.verdict_h1c(med_c)
             k1, k2, k3 = st.columns(3)
             k1.markdown(f"**H1a** · {tr('effet total')}<br>{_badge(va)}", unsafe_allow_html=True)
             k2.markdown(f"**H1b** · {tr('vers la synchronisation')}<br>{_badge(vb)}", unsafe_allow_html=True)
-            k3.markdown(f"**H1c** · {tr('médiation')}<br>{_badge(vc)}", unsafe_allow_html=True)
+            k3.markdown(f"**H1c** · {tr('médiation')}<br>T : {_badge(vc)}<br>C : {_badge(vcc)}", unsafe_allow_html=True)
             c1, c2 = st.columns(2)
             c1.caption(tr("H1a : performance (découplé − intégré)"))
             c1.dataframe(_tableau_ic(ta, "Ecart_moyen", P1.INDICATEURS_Y), hide_index=True, use_container_width=True)
             c2.caption(tr("H1b : désynchronisation (découplé − intégré ; taux JAT inversé)"))
             c2.dataframe(_tableau_ic(tb, "Desynchronisation_moyenne", P1.INDICATEURS_M), hide_index=True,
                          use_container_width=True)
-            if med:
-                st.caption(tr("H1c (délai usine → pose → durée T) : effet indirect a × b = {i} "
-                              "[{lo} ; {hi}], part médiée {p}. Détail et autres choix dans l'onglet Médiation.",
-                              i=_num(med["indirect"], 2), lo=_num(med["ic_bas"], 2), hi=_num(med["ic_haut"], 2),
-                              p=_num(100 * med["part_mediee"], 0) + " %" if not pd.isna(med["part_mediee"]) else "—"))
+            for m_, lab_ in ((med, "durée T"), (med_c, "coût C")):
+                if m_:
+                    st.caption(tr("H1c (délai usine → pose → {y}) : effet indirect a × b = {i} "
+                                  "[{lo} ; {hi}], part médiée {p}.", y=tr(lab_),
+                                  i=_num(m_["indirect"], 2), lo=_num(m_["ic_bas"], 2), hi=_num(m_["ic_haut"], 2),
+                                  p=_num(100 * m_["part_mediee"], 0) + " %" if not pd.isna(m_["part_mediee"]) else "—"))
+            st.caption(tr("Autres médiateurs et résultats : onglet Médiation."))
         st.info(tr("Portée : le modèle teste le mécanisme de P1 (une décision intégrée synchronise mieux les flux), "
                    "pas l'existence des capacités dans les organisations. Le plan intégré suppose une information "
                    "parfaite et un seul décideur : l'écart mesuré est un plafond."))
