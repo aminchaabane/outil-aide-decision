@@ -274,3 +274,31 @@ modèle ouvert), un mode d'emploi, la liste des perturbations et les cibles admi
 vérifie chaque ligne (scénario, code ou libellé de perturbation, nombres, fenêtre, cibles et sites connus), affiche un aperçu,
 puis importe en remplaçant le tableau ou en l'ajoutant, et l'enregistre dans `scenarios/` sans jamais écraser un fichier existant.
 En-têtes acceptés en français ou en anglais.
+
+## Expérience P1 : planification intégrée et intégration de la chaîne (23 décembre)
+
+Teste la proposition P1 (QR1) du mémoire : les capacités de planification intégrée et de coordination
+améliorent l'intégration de la chaîne hors site par la synchronisation des flux et la visibilité des
+interdépendances.
+
+- **Lancer** : EXPLORE › Launch Pad, cocher « Expérience P1 ». Choisir les façons de planifier comparées
+  au plan intégré, les délais de détection Δ et le test de mécanisme. Modèle « Minimiser la durée » requis
+  pour le plan hiérarchique.
+- **Trois façons de planifier** (`integration_p1.py`, scripts de Yassine non modifiés) :
+  - *intégré multi-projets* : le GA sur l'instance complète (référence) ;
+  - *projet par projet* : chaque site optimisé seul sur une sous-instance (il croit disposer seul de
+    l'usine et des véhicules), plans réunis avec une priorité par échéance, puis décodés ensemble ;
+  - *hiérarchique* : usine en production poussée (option `PREPRODUCE_ALL_MODULES_FOR_TIME`), livraisons
+    par lots maximaux, GA sur le montage seulement.
+  Chaque décideur reçoit la même population et le même nombre de générations.
+- **Indicateurs** : attentes usine → départ et livraison → montage, délai usine → pose, stocks moyens,
+  taux juste-à-temps (synchronisation) ; part des interdépendances prises en compte, conflits non
+  anticipés, délai de détection Δ (visibilité) ; durée, coût, retards (intégration).
+- **Résultats** : ANALYZE › « Intégration (P1) » : verdicts H1a (effet total), H1b (vers la
+  synchronisation), H1c (médiation, IC bootstrap), courbes cumulées, visibilité, médiation au choix de M et
+  Y, test de mécanisme (hiérarchique + livraisons juste-à-temps), gain par situation, export Excel.
+- **Fichiers** : feuilles `P1_Resultats` et `P1_Parametres` de resultats.xlsx, `plans_p1.pkl`. Les feuilles
+  standard ne contiennent que le plan intégré : les autres pages fonctionnent comme d'habitude.
+- **Limites** : le modèle teste le mécanisme, pas les capacités des organisations ; le plan intégré suppose
+  une information parfaite (écart = plafond) ; H1a/H1b demandent au moins 3 situations, H1c au moins 5.
+  La production poussée comme « usine qui planifie seule » est une hypothèse à confirmer avec Yassine.

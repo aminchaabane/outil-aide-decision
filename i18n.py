@@ -1910,3 +1910,97 @@ with several seeds before drawing conclusions).
 **Language**: the selector at the top of the sidebar switches the interface between French and English.
 Data, sheet names and result files are the same in both languages.
 """
+
+
+# --- Expérience P1 (integration_p1.py, p1_integration_page.py, Launch Pad) ---------------------------
+EN.update({
+    "Intégration (P1)": "Integration (P1)",
+    "Intégration de la chaîne (P1)": "Supply chain integration (P1)",
+    "P1 (QR1) : les capacités de planification intégrée et de coordination améliorent l'intégration de la chaîne d'approvisionnement hors site par la synchronisation des flux et la visibilité des interdépendances. Le plan intégré multi-projets du modèle est comparé à une planification projet par projet et à une planification hiérarchique (production → transport → montage).":
+        "P1 (RQ1): integrated planning and coordination capabilities improve offsite supply chain integration through flow synchronisation and visibility of interdependencies. The model's integrated multi-project plan is compared with project-by-project planning and with hierarchical planning (production → transport → assembly).",
+    "Expérience": "Experiment",
+    "Instance : {i} · {n} situations (plan de base et scénarios de perturbation × graines) · budget : même population et mêmes générations pour chaque décideur.":
+        "Instance: {i} · {n} situations (base plan and disruption scenarios × seeds) · budget: same population and generations for each decision-maker.",
+    "Planification": "Planning",
+    "découplée = 1, intégrée = 0": "decoupled = 1, integrated = 0",
+    "Synchronisation (M)": "Synchronisation (M)",
+    "Performance (Y)": "Performance (Y)",
+    "Aucune expérience P1. Lancez-en une dans EXPLORE › Launch Pad : cochez « Expérience P1 : comparer les façons de planifier ».":
+        "No P1 experiment yet. Launch one in EXPLORE › Launch Pad: tick “P1 experiment: compare planning approaches”.",
+    "Cette expérience ne contient que le plan intégré.": "This experiment only contains the integrated plan.",
+    "Chaque sous-hypothèse compare un plan découplé au plan intégré, situation par situation (même scénario, même graine). Un écart positif signifie que le plan découplé fait moins bien. Le verdict exige un IC 95 % qui exclut 0.":
+        "Each sub-hypothesis compares a decoupled plan with the integrated plan, situation by situation (same scenario, same seed). A positive gap means the decoupled plan does worse. A verdict requires a 95% CI that excludes 0.",
+    "Portée : le modèle teste le mécanisme de P1 (une décision intégrée synchronise mieux les flux), pas l'existence des capacités dans les organisations. Le plan intégré suppose une information parfaite et un seul décideur : l'écart mesuré est un plafond.":
+        "Scope: the model tests the mechanism of P1 (an integrated decision synchronises flows better), not whether organisations have the capabilities. The integrated plan assumes perfect information and a single decision-maker: the measured gap is an upper bound.",
+    "Situation": "Situation",
+    "L'écart horizontal entre « disponibles à l'usine » et « posés » est le délai usine → pose ; l'aire entre « livrés » et « posés » est le stock sur les sites.":
+        "The horizontal gap between “available at the factory” and “installed” is the factory → installation lead time; the area between “delivered” and “installed” is the on-site stock.",
+    "Moyennes sur toutes les situations": "Averages over all situations",
+    "Familles : production ↔ montage ({a}), transport ↔ montage ({b}) — un lien par couple site × module ; partage de l'usine et des véhicules entre sites ({c} paires). Indicateur structurel, fixé par la façon de planifier.":
+        "Families: production ↔ assembly ({a}), transport ↔ assembly ({b}) — one link per site × module pair; factory and vehicle sharing between sites ({c} pairs). Structural indicator, set by the planning approach.",
+    "En projet par projet, chaque site croyait disposer seul de l'usine et des véhicules. En moyenne, **{n}** sites finissent plus tard que leur plan local, pour un glissement cumulé de **{g}** périodes.":
+        "In project-by-project planning, each site assumed it had the factory and vehicles to itself. On average, **{n}** sites finish later than their local plan, with a cumulative slip of **{g}** periods.",
+    "Contraste": "Contrast", "Médiateur M": "Mediator M", "Résultat Y": "Outcome Y",
+    "Une barre haute = l'intégration compte beaucoup dans cette situation. Comparez les perturbations qui touchent le goulot (transport, montage) et les autres.":
+        "A tall bar = integration matters a lot in this situation. Compare disruptions that hit the bottleneck (transport, assembly) with the others.",
+    "Verdict": "Verdict", "Synchronisation": "Synchronisation", "Visibilité": "Visibility", "Médiation": "Mediation",
+    "Conditions": "Conditions", "Données": "Data",
+    "H1a : performance (découplé − intégré)": "H1a: performance (decoupled − integrated)",
+    "H1b : désynchronisation (découplé − intégré ; taux JAT inversé)": "H1b: desynchronisation (decoupled − integrated; JIT rate inverted)",
+    "Écart moyen (découplé − intégré)": "Mean gap (decoupled − integrated)",
+    "Modules cumulés": "Cumulative modules",
+    "Courbes cumulées : plus elles sont serrées, plus les flux sont synchronisés": "Cumulative curves: the closer they are, the more synchronised the flows",
+    "Part des interdépendances prises en compte au moment du plan": "Share of interdependencies considered when planning",
+    "« jamais » = aucune replanification (le plan existant absorbe la perturbation). Une courbe qui monte avec le délai montre la valeur de la visibilité.":
+        "“never” = no rescheduling (the existing plan absorbs the disruption). A curve rising with the delay shows the value of visibility.",
+    "Médiation non calculable (données manquantes ou plans infaisables).": "Mediation cannot be computed (missing data or infeasible plans).",
+    "Effet indirect a × b = **{i}** (IC bootstrap 95 % [{lo} ; {hi}], {n} situations) · verdict H1c : {v}":
+        "Indirect effect a × b = **{i}** (95% bootstrap CI [{lo}; {hi}], {n} situations) · H1c verdict: {v}",
+    "a : effet de la planification découplée sur M ; b : effet de M sur Y à planification égale ; c : effet total ; c' : effet direct (hors M). Effets fixes de situation. Dans un modèle déterministe, cette médiation décompose le gain ; elle ne prouve pas une causalité statistique.":
+        "a: effect of decoupled planning on M; b: effect of M on Y for the same planning; c: total effect; c': direct effect (excluding M). Situation fixed effects. In a deterministic model, this mediation decomposes the gain; it does not prove statistical causality.",
+    "Le plan hiérarchique avec seulement des livraisons juste-à-temps comble **{p}** de l'écart avec le plan intégré sur « {y} » (écart moyen {e}, gain du JAT {g}, {n} situations). Une part proche de 100 % désigne la synchronisation des livraisons comme le canal ; une part faible ou négative indique que l'avantage vient d'ailleurs (production tirée par les besoins, partage de l'usine entre sites).":
+        "The hierarchical plan with just-in-time deliveries only closes **{p}** of the gap with the integrated plan on “{y}” (mean gap {e}, JIT gain {g}, {n} situations). A share close to 100% points to delivery synchronisation as the channel; a small or negative share means the advantage comes from elsewhere (demand-pulled production, factory sharing between sites).",
+    "Surcroît vs plan intégré (%)": "Excess vs integrated plan (%)",
+    "Gain de l'intégration selon la situation": "Value of integration by situation",
+    "Exporter (Excel)": "Export (Excel)", "Paramètres de l'expérience : ": "Experiment parameters: ",
+    "vs intégré": "vs integrated",
+    "H1c (délai usine → pose → durée T) : effet indirect a × b = {i} [{lo} ; {hi}], part médiée {p}. Détail et autres choix dans l'onglet Médiation.":
+        "H1c (factory → installation lead time → duration T): indirect effect a × b = {i} [{lo}; {hi}], share mediated {p}. Details and other choices in the Mediation tab.",
+    "disponibles à l'usine": "available at the factory", "livrés": "delivered", "posés": "installed",
+    "Conflits non anticipés": "Unanticipated conflicts", "jamais": "never",
+    "Périodes entre le début de la perturbation et sa détection": "Periods between disruption onset and detection",
+    "Perte de durée vs plan de base (%)": "Duration loss vs base plan (%)",
+    "effet total": "total effect", "vers la synchronisation": "towards synchronisation", "médiation": "mediation",
+    "Délai de détection d'une perturbation (plan intégré)": "Disruption detection delay (integrated plan)",
+    "Test de mécanisme": "Mechanism test",
+    "Intégré multi-projets": "Integrated multi-project", "Projet par projet": "Project by project",
+    "Hiérarchique (production → transport → montage)": "Hierarchical (production → transport → assembly)",
+    "Hiérarchique + livraisons juste-à-temps (test de mécanisme)": "Hierarchical + just-in-time deliveries (mechanism test)",
+    "Délai usine → pose (périodes)": "Factory → installation lead time (periods)",
+    "Attente livraison → montage (périodes)": "Wait delivery → assembly (periods)",
+    "Attente usine → départ (périodes)": "Wait factory → dispatch (periods)",
+    "Stock moyen à l'usine (modules)": "Average factory stock (modules)",
+    "Stock moyen sur les sites (modules)": "Average on-site stock (modules)",
+    "Taux juste-à-temps (part livrée ≤ k périodes avant le besoin)": "Just-in-time rate (share delivered ≤ k periods before need)",
+    "Conflits non anticipés (glissement total des fins de site)": "Unanticipated conflicts (total slip of site completions)",
+    "Durée totale T (périodes)": "Total duration T (periods)", "Coût total C ($)": "Total cost C ($)",
+    "Retard total sur les échéances (périodes)": "Total lateness vs deadlines (periods)",
+    "Pénalités de retard ($)": "Delay penalties ($)",
+    "appuyée": "supported", "nuancée": "mixed", "non appuyée": "not supported",
+    "indicative (moins de 3 situations)": "indicative (fewer than 3 situations)",
+    "non calculable": "not computable", "non calculable (moins de 5 situations)": "not computable (fewer than 5 situations)",
+    "nuancée (effet indirect de sens opposé à l'effet total)": "mixed (indirect effect opposite to the total effect)",
+    "Expérience P1 : comparer les façons de planifier (intégré, projet par projet, hiérarchique)":
+        "P1 experiment: compare planning approaches (integrated, project by project, hierarchical)",
+    "Teste la proposition P1 (QR1) : le plan intégré multi-projets est comparé à une planification projet par projet et à une planification hiérarchique (production → transport → montage), sur le plan de base et sur chaque scénario choisi. Résultats dans ANALYZE › « Intégration (P1) ».":
+        "Tests proposition P1 (RQ1): the integrated multi-project plan is compared with project-by-project planning and hierarchical planning (production → transport → assembly), on the base plan and on each selected scenario. Results in ANALYZE › “Integration (P1)”.",
+    "Façons de planifier comparées au plan intégré": "Planning approaches compared with the integrated plan",
+    "Délais de détection Δ des perturbations (périodes, plan intégré)": "Disruption detection delays Δ (periods, integrated plan)",
+    "Le plan intégré est replanifié à t = début de la perturbation + Δ. Un Δ plus long représente une visibilité plus faible.":
+        "The integrated plan is rescheduled at t = disruption onset + Δ. A longer Δ represents lower visibility.",
+    "Test de mécanisme : plan hiérarchique avec livraisons juste-à-temps": "Mechanism test: hierarchical plan with just-in-time deliveries",
+    "Délais : entiers séparés par des espaces.": "Delays: integers separated by spaces.",
+    "Le plan hiérarchique demande un modèle « Minimiser la durée ».": "The hierarchical plan requires a “Minimise duration” model.",
+    "Hypothèses : priorité entre projets par échéance (projet par projet) ; usine en production poussée et lots maximaux (hiérarchique) ; même population et mêmes générations pour chaque décideur.":
+        "Assumptions: project priority by deadline (project by project); push production and maximum lots (hierarchical); same population and generations for each decision-maker.",
+})

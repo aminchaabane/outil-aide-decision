@@ -361,6 +361,7 @@ MENU = [
                              ("analyze_map", "🌍", "Carte du réseau"),
                              ("analyze_dash", "📈", "Tableau de bord"),
                              ("analyze_resil", "🛡️", "Comparaison et résilience"),
+                             ("analyze_p1", "🔗", "Intégration (P1)"),
                              ("analyze_bim", "🏢", "Maquette BIM (IFC)")]),
 ]
 CODES = [c for _, _, items in MENU for c, _, _ in items] + ["aide", "accueil", "guide", "bienvenue"]
@@ -1066,6 +1067,37 @@ elif page == "explore_run":
             if exclus:
                 st.caption(tr("Exclus (perturbations de livraison) : ") + ", ".join(exclus))
         sel = [n_ for n_ in noms if st.session_state.get(cles_sc[n_])]
+        # --- expérience P1 (planification intégrée vs découplée)
+        exp_p1 = None
+        with st.container(border=True):
+            p1_on = st.checkbox("🔗 " + tr("Expérience P1 : comparer les façons de planifier (intégré, projet par "
+                                           "projet, hiérarchique)"), False, key="lp_p1",
+                                help=tr("Teste la proposition P1 (QR1) : le plan intégré multi-projets est comparé à "
+                                        "une planification projet par projet et à une planification hiérarchique "
+                                        "(production → transport → montage), sur le plan de base et sur chaque "
+                                        "scénario choisi. Résultats dans ANALYZE › « Intégration (P1) »."))
+            if p1_on:
+                import integration_p1 as P1M
+                pl_ = st.multiselect(tr("Façons de planifier comparées au plan intégré"), ["projet", "hierarchique"],
+                                     ["projet", "hierarchique"], format_func=lambda k: tr(P1M.NOMS_PLANS[k]),
+                                     key="lp_p1_plans")
+                dl_txt = st.text_input(tr("Délais de détection Δ des perturbations (périodes, plan intégré)"),
+                                       "0 10 30", key="lp_p1_deltas",
+                                       help=tr("Le plan intégré est replanifié à t = début de la perturbation + Δ. "
+                                               "Un Δ plus long représente une visibilité plus faible."))
+                meca = st.checkbox(tr("Test de mécanisme : plan hiérarchique avec livraisons juste-à-temps"), True,
+                                   key="lp_p1_meca", disabled="hierarchique" not in pl_)
+                try:
+                    deltas_ = sorted({int(v) for v in dl_txt.replace(",", " ").split()}) or [0]
+                except ValueError:
+                    deltas_ = [0]
+                    st.error(tr("Délais : entiers séparés par des espaces."))
+                if "hierarchique" in pl_ and "min_time" not in modele:
+                    st.warning(tr("Le plan hiérarchique demande un modèle « Minimiser la durée »."))
+                exp_p1 = {"plans": ["integre"] + pl_, "deltas": deltas_, "mecanisme": meca}
+                st.caption(tr("Hypothèses : priorité entre projets par échéance (projet par projet) ; usine en "
+                              "production poussée et lots maximaux (hiérarchique) ; même population et mêmes "
+                              "générations pour chaque décideur."))
         replan = st.checkbox(tr("Réordonnancer après chaque perturbation (comparer absorption et adaptation)"), True,
                              help=LC.aide("replan"))
         t_replan = st.number_input(tr("Date de détection t de la perturbation (réordonnancement en cours de projet)"),
@@ -1077,6 +1109,10 @@ elif page == "explore_run":
         lg = []
     base_existante = plan_base != AUCUN
     n_opt = len(lg) * ((0 if base_existante else 1) + (len(sel) if replan else 0))
+    if exp_p1:
+        n_sites_ = int(f["site_parameters"].shape[0]) if "site_parameters" in f else 10
+        n_opt = len(lg) * (1 + (n_sites_ if "projet" in exp_p1["plans"] else 0)
+                           + (1 if "hierarchique" in exp_p1["plans"] else 0) + len(sel) * len(exp_p1["deltas"]))
     t_opt = LC.duree_optimisation(pop, gen, MODELES[modele]["livraisons"])
 
     with c_info:
@@ -1105,6 +1141,9 @@ elif page == "explore_run":
                    "replanification": replan, "t_replanif": int(t_replan) or None, "epsilon": eps,
                    "plan_base": plan_base if base_existante else None,
                    "scenarios": json.loads(sc[sc["scenario"].isin(sel)].to_json(orient="records"))}
+            if exp_p1:
+                cfg["experience_p1"] = exp_p1
+                cfg["plan_base"] = None
             st.session_state["execution"] = LC.creer_execution(ICI, D_RES, cfg, etiquette)
             st.success(tr("Calcul lancé. Il continue même si vous fermez la page ; suivez-le ci-dessous ou dans "
                           "EXPLORE › « Suivi des exécutions »."))
@@ -1374,6 +1413,10 @@ elif page == "analyze_dash":
 elif page == "analyze_resil":
     from resilience import page_resilience
     page_resilience({"D_RES": D_RES, "D_DONNEES": D_DONNEES, "PLEIN": PLEIN})
+
+elif page == "analyze_p1":
+    from p1_integration_page import page_p1
+    page_p1({"D_RES": D_RES, "D_DONNEES": D_DONNEES, "PLEIN": PLEIN})
 
 # ============================================================================
 # 7. MAQUETTE BIM (IFC)

@@ -139,3 +139,12 @@ S-curve (PV), comparison of baseline plans across runs and Excel export.
 BUILD › Disruption scenarios › **📥 Import scenarios from Excel** (`scen_import.py`): download the Excel template (a `scenarios`
 sheet with drop-down lists and examples, instructions, disruption list, admissible targets for the open model), fill it in, drop
 it back; each row is checked, previewed, then imported (replace or append) and saved to `scenarios/` without overwriting.
+
+## P1 experiment: integrated planning and supply chain integration
+
+EXPLORE › Launch Pad › “P1 experiment” compares the integrated multi-project plan with project-by-project
+planning (each site optimised alone, then decoded together) and hierarchical planning (push production,
+maximum delivery lots, assembly-only GA), on the base plan and each scenario, with disruption detection
+delays Δ for the integrated plan. Results in ANALYZE › “Integration (P1)”: H1a/H1b/H1c verdicts,
+cumulative flow curves, visibility, mediation and a mechanism test. Code in `integration_p1.py` and
+`p1_integration_page.py`; outputs in the `P1_*` sheets and `plans_p1.pkl`.

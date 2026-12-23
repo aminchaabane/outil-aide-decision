@@ -208,6 +208,8 @@ class Execution:
         self.log(f"Instance : {os.path.basename(c['instance'])} | horizon {mod.HORIZON} | "
                  f"pop {mod.POP_SIZE} | générations {mod.N_GENERATIONS} | graines {graines}")
         base_data = mod.read_excel_data(c["instance"], mod.HORIZON)
+        if c.get("experience_p1"):
+            return self.lancer_p1(mod, base_data, sc, noms, graines)
 
         lignes, journal_p, plans = [], [], {}
         for g in graines:
@@ -249,6 +251,118 @@ class Execution:
                     plans[(nom, g, "avec_replanif")] = self.extraire(avec, data, arch)
 
         self.ecrire_sorties(pd.DataFrame(lignes), sc, pd.DataFrame(journal_p), plans, mod)
+
+    # --- expérience P1 (planification intégrée vs découplée) ----------------
+    def lancer_p1(self, mod, base_data, sc, noms, graines):
+        """Compare le plan intégré, le projet par projet et le hiérarchique (voir integration_p1.py).
+
+        Feuilles standard (Resultats, plans.pkl) : le plan intégré seul, pour que les autres pages
+        fonctionnent comme d'habitude (avec_replanif = délai de détection le plus court).
+        Feuilles P1_* et plans_p1.pkl : toutes les façons de planifier.
+        """
+        import integration_p1 as P1
+        c = self.cfg
+        x = c["experience_p1"]
+        types = [p for p in P1.PLANS_P1 if p in x.get("plans", P1.PLANS_P1)]
+        if "integre" not in types:
+            types = ["integre"] + types
+        if "hierarchique" in types and not P1.supporte_hierarchique(mod):
+            raise ValueError("Le plan hiérarchique demande un modèle min-durée (option "
+                             "PREPRODUCE_ALL_MODULES_FOR_TIME) : choisissez « Minimiser la durée ».")
+        deltas = sorted({int(d) for d in x.get("deltas", [0, 10, 30])})
+        mecanisme = bool(x.get("mecanisme", True)) and "hierarchique" in types
+        k_jat = int(x.get("k_jat", 5))
+        n_sites = len(base_data["P"])
+        n_opt_type = {"integre": 1, "projet": n_sites, "hierarchique": 1}
+        self.etat["nb_etapes"] = len(graines) * (sum(n_opt_type[t] for t in types) + len(noms) * len(deltas))
+        self.log(f"Expérience P1 : {', '.join(types)} | délais de détection {deltas} | scénarios {len(noms)}")
+
+        lignes_std, lignes, journal_p, plans_std, plans_p1 = [], [], [], {}, {}
+
+        def ligne(tp, nom, g, plan, ind, data, attendu=None, **extra):
+            ext = self.extraire(ind, data)
+            r = {"Planification": tp, "Scenario": nom, "Graine": g, "Plan": plan, **extra, **rs.kpis(ind)}
+            if r["Faisable"]:
+                r.update(P1.tous_indicateurs(ext, data, tp, attendu, k_jat))
+                ext["courbes"] = P1.courbes_cumulees(ext, data)
+            ext["attendu"] = attendu or {}
+            lignes.append(r)
+            plans_p1[(tp, nom, g, plan + (f"_d{extra['Delai_detection']}" if "Delai_detection" in extra else ""))] = ext
+            return ext
+
+        for g in graines:
+            genes, attendus = {}, {}
+            d0 = copy.deepcopy(base_data)
+            for tp in types:
+                if tp == "integre":
+                    self.etape(f"Graine {g} : plan intégré multi-projets")
+                    best, arch = optimiser(mod, d0, g)
+                    genes[tp] = np.array(best.genes, dtype=float)
+                    lignes_std.append({"Scenario": "BASE", "Graine": g, "Plan": "base", **rs.kpis(best)})
+                    plans_std[("BASE", g, "base")] = self.extraire(best, d0, arch)
+                    plans_std[("BASE", g, "base")]["genes"] = [float(v) for v in best.genes]
+                elif tp == "projet":
+                    def opt_site(m_, d_, g_):
+                        self.etape(f"Graine {g} : projet par projet, {d_['P'][0]} planifié seul")
+                        return optimiser(m_, d_, g_)
+                    genes[tp], attendus[tp] = P1.plan_projet_par_projet(mod, d0, g, opt_site, self.log)
+                else:
+                    self.etape(f"Graine {g} : plan hiérarchique (usine → transport → montage)")
+                    with P1.regles_hierarchiques(mod, d0):
+                        best, _ = optimiser(mod, d0, g)
+                    genes[tp] = np.array(best.genes, dtype=float)
+                ind = P1.decoder(mod, d0, genes[tp], tp)
+                self.log(f"{P1.NOMS_PLANS[tp]} : T={ind.schedule['raw_time']:.1f} C={ind.schedule['raw_cost']:.0f}"
+                         f" pénalité={ind.penalty:g}")
+                ligne(tp, "BASE", g, "base", ind, d0, attendus.get(tp))
+            if mecanisme:
+                ind = P1.decoder(mod, d0, genes["hierarchique"], "hierarchique_jat")
+                ligne("hierarchique_jat", "BASE", g, "base", ind, d0)
+
+            for nom in noms:
+                data = copy.deepcopy(base_data)
+                rng = random.Random(f"{nom}-{g}")
+                lignes_sc = [r.to_dict() for _, r in sc[sc["scenario"] == nom].iterrows()]
+                for r in lignes_sc:
+                    for l_ in rs.apply_perturbation(data, r, rng):
+                        journal_p.append({"Scenario": nom, "Graine": g, "Detail": l_})
+                sans = {}
+                for tp in types + (["hierarchique_jat"] if mecanisme else []):
+                    src = genes["hierarchique"] if tp == "hierarchique_jat" else genes[tp]
+                    sans[tp] = P1.decoder(mod, data, src, tp)
+                    ligne(tp, nom, g, "sans_replanif", sans[tp], data, attendus.get(tp))
+                lignes_std.append({"Scenario": nom, "Graine": g, "Plan": "sans_replanif", **rs.kpis(sans["integre"])})
+                plans_std[(nom, g, "sans_replanif")] = self.extraire(sans["integre"], data)
+                t0 = P1.debut_perturbation(lignes_sc)
+                for k, dl in enumerate(deltas):
+                    t_r = t0 + dl
+                    self.etape(f"Graine {g} : {nom} : plan intégré replanifié à t = {t_r} (détection après {dl} pér.)")
+                    if t_r > 1:
+                        avec, arch, _ = optimiser_a_t(mod, data, g, genes["integre"], sans["integre"], t_r)
+                    else:
+                        avec, arch = optimiser(mod, data, g)
+                    avec = min([avec, sans["integre"]], key=mod._fitness)
+                    ligne("integre", nom, g, "avec_replanif", avec, data, Delai_detection=dl, t_replanif=t_r)
+                    if k == 0:
+                        lignes_std.append({"Scenario": nom, "Graine": g, "Plan": "avec_replanif", **rs.kpis(avec),
+                                           **({"t_replanif": t_r} if t_r > 1 else {})})
+                        plans_std[(nom, g, "avec_replanif")] = self.extraire(avec, data, arch)
+
+        self.cfg["replanification"] = bool(noms)
+        self.cfg["t_replanif"] = None
+        self.ecrire_sorties(pd.DataFrame(lignes_std), sc, pd.DataFrame(journal_p), plans_std, mod)
+        res = pd.DataFrame(lignes)
+        with pd.ExcelWriter(os.path.join(self.dossier, "resultats.xlsx"), engine="openpyxl", mode="a") as w:
+            res.to_excel(w, sheet_name="P1_Resultats", index=False)
+            pd.DataFrame([{"Plans": ", ".join(types), "Delais_detection": str(deltas), "k_JAT": k_jat,
+                           "Test_mecanisme": mecanisme,
+                           "Budget": "même population et générations pour chaque décideur "
+                                     "(intégré ; chaque site en projet par projet ; montage en hiérarchique)",
+                           "Priorite_projets_projet_par_projet": "échéance la plus proche",
+                           "Livraisons_hierarchique": "lots maximaux (capacité de stockage du site)"}]).to_excel(
+                w, sheet_name="P1_Parametres", index=False)
+        with open(os.path.join(self.dossier, "plans_p1.pkl"), "wb") as f:
+            pickle.dump(plans_p1, f)
 
     def extraire(self, ind, data=None, archive=None):
         s = ind.schedule
